@@ -3,9 +3,11 @@ package fr.naylek.proscenium.hud;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
+import fr.naylek.proscenium.hud.editor.HudEditorScreen;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -83,18 +85,74 @@ public final class Hud {
      * @throws IllegalArgumentException if no element has this identifier
      */
     public static Placement placement(ResourceLocation id) {
+        return over(defaultPlacement(id), playerLayer(id.getNamespace()).get(id.toString()));
+    }
+
+    /**
+     * Placement of an element without the player's file.
+     *
+     * @param id identifier of a declared element
+     * @return the declaration overridden by the resources
+     * @throws IllegalArgumentException if no element has this identifier
+     */
+    public static Placement defaultPlacement(ResourceLocation id) {
         HudElement element = elements.get(id);
         if (element == null) {
             throw new IllegalArgumentException("Unknown HUD element: " + id);
         }
-        Placement result = element.defaults();
-        for (Map<String, PartialPlacement> layer : List.of(packLayer(id.getNamespace()), playerLayer(id.getNamespace()))) {
-            PartialPlacement fields = layer.get(id.toString());
-            if (fields != null) {
-                result = fields.over(result);
+        return over(element.defaults(), packLayer(id.getNamespace()).get(id.toString()));
+    }
+
+    /**
+     * Saves the player's layout of a mod: only what differs from {@link #defaultPlacement}. Entries of the file about
+     * unknown elements are kept.
+     *
+     * @param modId      identifier of the mod
+     * @param placements placements by element identifier; those of other mods are ignored
+     * @throws IOException if the file cannot be written
+     */
+    public static synchronized void save(String modId, Map<ResourceLocation, Placement> placements) throws IOException {
+        Path file = playerFile(modId);
+        Map<String, PartialPlacement> content = HudStore.read(file);
+        for (HudElement element : elements(modId)) {
+            Placement placement = placements.get(element.id());
+            if (placement == null) {
+                continue;
+            }
+            PartialPlacement changes = PartialPlacement.diff(placement, defaultPlacement(element.id()));
+            if (changes.isEmpty()) {
+                content.remove(element.id().toString());
+            } else {
+                content.put(element.id().toString(), changes);
             }
         }
-        return result;
+        if (!content.isEmpty() || Files.exists(file)) {
+            HudStore.save(file, content);
+        }
+        PLAYER.remove(modId);
+    }
+
+    /**
+     * Writes complete placements as the default layout of a mod, in its sources.
+     *
+     * @param resources  resource folder of the sources, usually {@code src/main/resources}
+     * @param modId      identifier of the mod
+     * @param placements placements by element identifier; those of other mods are ignored
+     * @return the file written
+     * @throws IOException if the file cannot be written
+     */
+    public static Path export(Path resources, String modId, Map<ResourceLocation, Placement> placements) throws IOException {
+        Map<String, PartialPlacement> content = new LinkedHashMap<>();
+        for (HudElement element : elements(modId)) {
+            Placement p = placements.get(element.id());
+            if (p != null) {
+                content.put(element.id().toString(),
+                        new PartialPlacement(p.anchor(), p.x(), p.y(), p.scale(), p.model(), p.visible()));
+            }
+        }
+        Path file = resources.resolve("assets").resolve(modId).resolve("ui").resolve("hud.json");
+        HudStore.save(file, content);
+        return file;
     }
 
     /**
@@ -142,11 +200,33 @@ public final class Hud {
             if (!placement.visible() || !element.shown().test(context)) {
                 return Optional.empty();
             }
-            HudModel model = model(element, placement);
-            float s = scale(element, placement, screenH, minecraft.getWindow().getGuiScale());
-            return Optional.of(HudGeometry.box(placement, model.width(context), model.height(context), screenW, screenH, s));
         } catch (RuntimeException | LinkageError e) {
             disable(id, e);
+            return Optional.empty();
+        }
+        return layout(element, placement, context, screenW, screenH);
+    }
+
+    /**
+     * Rectangle an element would cover with a given placement, whether or not it has something to show.
+     *
+     * @param element   the element
+     * @param placement placement to try
+     * @param context   what would be drawn
+     * @param screenW   screen width in interface pixels
+     * @param screenH   screen height in interface pixels
+     * @return the rectangle, empty if the element is disabled after a failure
+     */
+    public static Optional<Box> layout(HudElement element, Placement placement, HudContext context, int screenW, int screenH) {
+        if (BROKEN.contains(element.id())) {
+            return Optional.empty();
+        }
+        try {
+            HudModel model = model(element, placement);
+            float s = scale(element, placement, screenH, context.minecraft().getWindow().getGuiScale());
+            return Optional.of(HudGeometry.box(placement, model.width(context), model.height(context), screenW, screenH, s));
+        } catch (RuntimeException | LinkageError e) {
+            disable(element.id(), e);
             return Optional.empty();
         }
     }
@@ -190,7 +270,8 @@ public final class Hud {
     /** Draws every element that has something to show. */
     static void render(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.options.hideGui) {
+        // l'éditeur dessine lui-même les éléments, aux places en cours de réglage
+        if (minecraft.player == null || minecraft.options.hideGui || minecraft.screen instanceof HudEditorScreen) {
             return;
         }
         HudContext context = new HudContext(minecraft, minecraft.player, partialTick, false);
@@ -208,6 +289,10 @@ public final class Hud {
         PACK.clear();
         PLAYER.clear();
         BROKEN.clear();
+    }
+
+    private static Placement over(Placement base, PartialPlacement fields) {
+        return fields == null ? base : fields.over(base);
     }
 
     private static Optional<HudModel> find(HudElement element, String id) {

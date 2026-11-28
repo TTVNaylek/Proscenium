@@ -53,12 +53,30 @@ public final class HudHistory<T> {
     }
 
     /**
+     * Whether there is an earlier state.
+     *
+     * @return true if {@link #undo} would change the state
+     */
+    public boolean canUndo() {
+        return index > 0;
+    }
+
+    /**
+     * Whether there is an undone state.
+     *
+     * @return true if {@link #redo} would change the state
+     */
+    public boolean canRedo() {
+        return index < states.size() - 1;
+    }
+
+    /**
      * Goes back one state.
      *
      * @return false if there was nothing to undo
      */
     public boolean undo() {
-        if (index == 0) {
+        if (!canUndo()) {
             return false;
         }
         index--;
@@ -71,7 +89,7 @@ public final class HudHistory<T> {
      * @return false if there was nothing to redo
      */
     public boolean redo() {
-        if (index == states.size() - 1) {
+        if (!canRedo()) {
             return false;
         }
         index++;
