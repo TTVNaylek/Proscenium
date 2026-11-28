@@ -7,7 +7,7 @@ package fr.naylek.proscenium.hud;
  * @param x       horizontal offset, in pixels of the element (they grow with its size)
  * @param y       vertical offset, in pixels of the element
  * @param scale   size chosen by the player, 1 for the original size
- * @param model   identifier of the chosen model
+ * @param model   identifier of the chosen {@link HudModel}
  * @param visible whether the element is shown
  */
 public record Placement(Anchor anchor, int x, int y, float scale, String model, boolean visible) {

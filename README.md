@@ -58,7 +58,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'fr.naylek.proscenium:proscenium:0.2.0'
+    implementation 'fr.naylek.proscenium:proscenium:0.3.0'
 }
 ```
 
@@ -68,7 +68,7 @@ and declare the dependency in your `neoforge.mods.toml`:
 [[dependencies.yourmod]]
 modId="proscenium"
 type="required"
-versionRange="[0.2,)"
+versionRange="[0.3,)"
 ordering="AFTER"
 side="CLIENT"
 ```
@@ -99,6 +99,33 @@ Describe your screen in `assets/yourmod/ui/title.json`: see the [theme format](d
 [showcase themes](src/main/resources/assets/proscenium/showcase).
 
 `ParallaxBackground.render` also works on its own, for instance behind the sub-screens of the main menu.
+
+## Movable HUD
+
+Declare each part of your HUD once, on the client. The library places and scales it; you only draw from `0, 0`.
+
+```java
+HudModel bar = new HudModel() {
+    public String id() { return "bar"; }
+    public Component name() { return Component.translatable("yourmod.hud.bar"); }
+    public int width(HudContext c) { return 60; }
+    public int height(HudContext c) { return 5; }
+    public void draw(GuiGraphics g, HudContext c) {
+        float health = c.sample() ? 0.7F : c.player().getHealth() / c.player().getMaxHealth();
+        g.fill(0, 0, (int) (60 * health), 5, 0xFFD0453A);
+    }
+};
+Hud.register(new HudElement(ResourceLocation.fromNamespaceAndPath("yourmod", "health"),
+        Component.translatable("yourmod.hud.health"),
+        new Placement(Anchor.TOP_LEFT, 10, 10, 1F, "bar", true), false, c -> true, List.of(bar)));
+```
+
+Ship another default layout in `assets/yourmod/ui/hud.json`; the player's own is read from
+`config/proscenium/hud/yourmod.json`. Both use the same format, every field being optional:
+
+```json
+{ "version": 1, "elements": { "yourmod:health": { "anchor": "bottom_left", "x": 10, "y": -10, "scale": 1.5 } } }
+```
 
 ## Documentation
 
