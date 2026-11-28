@@ -7,7 +7,7 @@ A feature enters the library once it has proven itself in a real mod and has not
 
 | Version | Theme | Content | Status |
 |---|---|---|---|
-| 0.2 | Title screens | JSON themes, effects engine, three-scene showcase | ready to publish |
+| 0.2 | Title screens | JSON themes, effects engine, three-scene showcase | in review on Modrinth and CurseForge |
 | 0.3 | Layout editor | Move, hide and restyle on-screen elements from an in-game screen, saved per player | planned |
 | 0.4 | Themed menus | Pause menu, menu sub-screens, tooltips, panels and widgets sharing the title theme | planned |
 | 0.5 | Big moments | Title cards and animated boss bars | planned |

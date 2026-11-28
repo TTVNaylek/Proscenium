@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 
 ## [Unreleased]
 
+### Added
+- Publication of tagged versions to GitHub, Modrinth and CurseForge (`.github/workflows/release.yml`).
+
 ## [0.2.0]
 
 ### Added

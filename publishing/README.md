@@ -2,12 +2,19 @@
 
 Replace the version numbers as releases go on.
 
-## Before the first release
+## Status of the first release (0.2.0)
 
-1. Make the GitHub repository public, or remove the source links from `description.md`, `README.md` and
-   `src/main/templates/META-INF/neoforge.mods.toml`. A public repository also shows the author e-mail stored in the commits.
-2. Check that the name "Proscenium" is free on CurseForge (not checked yet; Modrinth showed no project of that name).
-3. Build: `./gradlew build`. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sources` or `-javadoc` jar).
+Repository public; project pages created on Modrinth (`https://modrinth.com/mod/proscenium`) and CurseForge, waiting for
+review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sources` or `-javadoc` jar).
+
+## Generative AI rules (read in November 2026, check again before each submission)
+
+- **Modrinth** ([content rules](https://modrinth.com/legal/rules), section 6): the "Contains AI-generated content" disclosure
+  is required (code, assets, text). No image on the project page (icon, gallery, description) may be created or derived from
+  generative AI, and a project mostly or entirely produced by AI may not be listed publicly. This applies to this project:
+  do not add `icon.png` or `gallery/` there unless that artwork is replaced by human-made art.
+- **CurseForge** ([moderation policies](https://support.curseforge.com/en/support/solutions/articles/9000197279-moderation-policies)):
+  AI-modified showcase images that could misrepresent the mod need a visible disclaimer. Not every linked policy was read.
 
 ## Project page (both sites)
 
