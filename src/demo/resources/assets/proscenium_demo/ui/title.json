@@ -1,0 +1,28 @@
+{
+  "brand": "Proscenium Demo",
+  "modId": "proscenium",
+  "subtitleKey": "proscenium_demo.subtitle",
+  "logo": { "texture": "proscenium_demo:textures/gui/title/logo.png", "width": 198, "height": 40 },
+  "layout": { "columnPercent": 5, "logoGap": 14, "buttonWidth": 170, "buttonStep": 26, "fadeMillis": 900 },
+  "buttons": ["singleplayer", "multiplayer", "mods", "options", "quit"],
+  "iconButtons": ["realms", "language", "accessibility"],
+  "spritePrefix": "proscenium_demo:title/",
+  "colors": {
+    "veil": "0A0814", "veilAlpha": 150,
+    "text": "F2E9D8", "textHover": "FFD98A", "textDisabled": "807888",
+    "subtitle": "FFFFFF", "rule": "C99A4B", "ruleShadow": "120B14",
+    "brandText": "FFD98A", "versionText": "B4AEC4"
+  },
+  "background": {
+    "width": 512, "height": 288, "fill": "0E0C1E",
+    "layers": [
+      { "texture": "proscenium_demo:textures/gui/title/bg_sky.png", "depth": 0.15 },
+      { "texture": "proscenium_demo:textures/gui/title/bg_hills.png", "depth": 0.4 },
+      { "texture": "proscenium_demo:textures/gui/title/bg_camp.png", "depth": 0.65, "effects": true },
+      { "texture": "proscenium_demo:textures/gui/title/bg_front.png", "depth": 1.0 }
+    ],
+    "focus": { "x": 366, "y": 226 },
+    "glow": { "texture": "proscenium_demo:textures/gui/title/glow.png", "width": 128, "height": 96, "offsetY": -52 },
+    "particles": { "count": 45, "colors": ["FFB347", "FFE0A3"], "rise": 130 }
+  }
+}

@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="proscenium_demo"
+version="1.0.0"
+displayName="Proscenium Demo"
+
+[[dependencies.proscenium_demo]]
+modId="proscenium"
+type="required"
+versionRange="[0.1,)"
+ordering="AFTER"
+side="CLIENT"
