@@ -26,6 +26,8 @@ neoForge {
         minecraftVersion = project.parchment_minecraft_version
     }
 
+    addModdingDependenciesTo(sourceSets.test)
+
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
@@ -38,6 +40,15 @@ neoForge {
             gameDirectory = project.file('run')
         }
     }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
