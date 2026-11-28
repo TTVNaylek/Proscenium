@@ -1,0 +1,74 @@
+name: Release
+
+# Pushing a tag vX.Y.Z builds the mod and publishes it to GitHub, Modrinth and CurseForge.
+# Setup (once): see publishing/README.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # nothing is published unless the tag, the version, the changelog and both sites' settings agree
+      - name: Check the release
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          declared="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          minecraft="$(sed -n 's/^minecraft_version=//p' gradle.properties)"
+          if [ "$version" != "$declared" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match mod_version=$declared"; exit 1
+          fi
+          awk -v h="## [$version]" 'index($0,h)==1 {f=1; next} index($0,"## [")==1 {f=0} f' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section for $version"; exit 1
+          fi
+          for name in MODRINTH_TOKEN CURSEFORGE_TOKEN CURSEFORGE_PROJECT_ID; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set (see publishing/README.md)"; exit 1; fi
+          done
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "JAR=build/libs/proscenium-neoforge-$minecraft-$version.jar" >> "$GITHUB_ENV"
+          echo "MINECRAFT=$minecraft" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: ./gradlew build --no-daemon
+
+      # third party action that receives the tokens: pinned to the commit of v3.3.2
+      - name: Publish
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419
+        with:
+          modrinth-id: proscenium
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ github.token }}
+          files: ${{ env.JAR }}
+          name: Proscenium ${{ env.VERSION }}
+          version: ${{ env.VERSION }}
+          # beta until 1.0
+          version-type: ${{ startsWith(env.VERSION, '0.') && 'beta' || 'release' }}
+          changelog-file: notes.md
+          loaders: neoforge
+          game-versions: ${{ env.MINECRAFT }}
+          java: 21
+          environment: client
+          fail-mode: fail

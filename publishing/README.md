@@ -41,3 +41,32 @@ Both sites review new projects before they appear.
 
 Add the Maven coordinates to the README: Modrinth serves `maven.modrinth:proscenium:0.2.0` from
 `https://api.modrinth.com/maven`.
+
+## Next releases: automatic publication
+
+`.github/workflows/release.yml` publishes a version to GitHub, Modrinth and CurseForge when its tag is pushed. The first
+version (0.2.0) was uploaded by hand: do not push a `v0.2.0` tag, it would be sent twice.
+
+### Once
+
+In the repository, **Settings > Secrets and variables > Actions**:
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `MODRINTH_TOKEN` | Modrinth personal access token with the "Create versions" scope, with an expiry date |
+| Secret | `CURSEFORGE_TOKEN` | CurseForge **upload** API token (author portal, API tokens) |
+| Variable | `CURSEFORGE_PROJECT_ID` | Numeric project ID shown on the CurseForge project page |
+
+Never put a token in a file, a commit, an issue or a chat. Revoke it at once if it leaks.
+
+### For each version
+
+1. Set `mod_version` in `gradle.properties`.
+2. Move the notes of `[Unreleased]` in `CHANGELOG.md` under `## [X.Y.Z]`.
+3. Commit, push, wait for the build to pass.
+4. `git tag vX.Y.Z` then `git push origin vX.Y.Z`. **This publishes publicly.**
+5. Check the run in the Actions tab, then the pages of both sites.
+
+Versions starting with `0.` are published as beta. If one site fails, the others may already have the file: fix the cause and
+upload the missing one by hand rather than re-running everything.
+
