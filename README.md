@@ -120,6 +120,9 @@ Hud.register(new HudElement(ResourceLocation.fromNamespaceAndPath("yourmod", "he
         new Placement(Anchor.TOP_LEFT, 10, 10, 1F, "bar", true), false, c -> true, List.of(bar)));
 ```
 
+Players arrange the elements in game with **F7** (or the Config button of the mod list): see the [HUD guide](docs/hud.md).
+Open the editor from your own menu with `HudEditorScreen.open(parent, "yourmod")`.
+
 Ship another default layout in `assets/yourmod/ui/hud.json`; the player's own is read from
 `config/proscenium/hud/yourmod.json`. Both use the same format, every field being optional:
 
@@ -130,6 +133,7 @@ Ship another default layout in `assets/yourmod/ui/hud.json`; the player's own is
 ## Documentation
 
 - [Theme format](docs/theme-format.md)
+- [HUD elements and editor](docs/hud.md)
 - [Roadmap](ROADMAP.md)
 - Javadoc: `./gradlew javadoc`, then open `build/docs/javadoc/index.html`
 
