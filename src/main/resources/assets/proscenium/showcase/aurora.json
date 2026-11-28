@@ -1,0 +1,293 @@
+{
+  "brand": "Proscenium",
+  "modId": "proscenium",
+  "subtitleKey": "proscenium.subtitle.aurora",
+  "logo": {
+    "texture": "proscenium:textures/showcase/aurora/logo.png",
+    "width": 198,
+    "height": 44,
+    "bob": 2.0,
+    "shine": true
+  },
+  "layout": {
+    "columnPercent": 5,
+    "logoGap": 14,
+    "buttonWidth": 170,
+    "buttonStep": 26,
+    "fadeMillis": 900,
+    "intro": true
+  },
+  "buttons": [
+    "singleplayer",
+    "multiplayer",
+    "mods",
+    "options",
+    "quit"
+  ],
+  "iconButtons": [
+    "realms",
+    "language",
+    "accessibility"
+  ],
+  "spritePrefix": "proscenium:showcase/aurora/",
+  "colors": {
+    "veil": "060A18",
+    "veilAlpha": 120,
+    "text": "E6F4FF",
+    "textHover": "8CFFC8",
+    "textDisabled": "807C8C",
+    "subtitle": "FFFFFF",
+    "rule": "5CC8A8",
+    "ruleShadow": "08060C",
+    "brandText": "8CFFC8",
+    "versionText": "C0BCD0"
+  },
+  "background": {
+    "width": 512,
+    "height": 288,
+    "fill": "060A18",
+    "layers": [
+      {
+        "texture": "proscenium:textures/showcase/aurora/sky.png",
+        "depth": 0.05
+      },
+      {
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "width": 512,
+            "height": 170
+          },
+          "count": 90,
+          "colors": [
+            "FFFFFF",
+            "BFDcFF",
+            "FFE9C0"
+          ],
+          "speed": 1.2,
+          "size": 1
+        },
+        "depth": 0.08
+      },
+      {
+        "emitter": {
+          "style": "streak",
+          "area": {
+            "x": 160,
+            "y": 5,
+            "width": 340,
+            "height": 60
+          },
+          "count": 3,
+          "colors": [
+            "FFFFFF",
+            "BFF6FF"
+          ],
+          "speed": 190,
+          "size": 1
+        },
+        "depth": 0.08
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/halo.png",
+        "area": {
+          "x": 267,
+          "y": -11,
+          "width": 96,
+          "height": 96
+        },
+        "depth": 0.1,
+        "additive": true,
+        "pulse": {
+          "amount": 0.3,
+          "period": 7
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/moon.png",
+        "area": {
+          "x": 300,
+          "y": 22,
+          "width": 30,
+          "height": 30
+        },
+        "depth": 0.1
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/veil_a.png",
+        "depth": 0.15,
+        "additive": true,
+        "scrollX": 7,
+        "pulse": {
+          "amount": 0.45,
+          "period": 9
+        },
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/veil_b.png",
+        "depth": 0.2,
+        "additive": true,
+        "scrollX": -11,
+        "pulse": {
+          "amount": 0.6,
+          "period": 6.5,
+          "phase": 0.4
+        },
+        "drift": {
+          "x": 0,
+          "y": 7,
+          "period": 8,
+          "phase": 0.5
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/mountains.png",
+        "depth": 0.3
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/lake.png",
+        "depth": 0.45
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/shimmer.png",
+        "depth": 0.45,
+        "additive": true,
+        "scrollX": 4,
+        "pulse": {
+          "amount": 0.7,
+          "period": 3.5
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/shimmer.png",
+        "depth": 0.45,
+        "additive": true,
+        "scrollX": -6,
+        "opacity": 0.6,
+        "pulse": {
+          "amount": 0.7,
+          "period": 2.7,
+          "phase": 0.5
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/forest.png",
+        "depth": 0.5
+      },
+      {
+        "emitter": {
+          "style": "fall",
+          "area": {
+            "x": 0,
+            "y": -10,
+            "width": 512,
+            "height": 270
+          },
+          "count": 45,
+          "colors": [
+            "DCEBFF"
+          ],
+          "speed": 11,
+          "size": 1
+        },
+        "depth": 0.6,
+        "opacity": 0.7
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/ground.png",
+        "depth": 0.8
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/fireglow.png",
+        "area": {
+          "x": 252,
+          "y": 170,
+          "width": 128,
+          "height": 128
+        },
+        "depth": 0.8,
+        "additive": true,
+        "pulse": {
+          "amount": 0.35,
+          "period": 0.7
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/aurora/fire.png",
+        "area": {
+          "x": 300,
+          "y": 214,
+          "width": 32,
+          "height": 40
+        },
+        "frames": 6,
+        "frameMillis": 95,
+        "depth": 0.8
+      },
+      {
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 300,
+            "y": 130,
+            "width": 32,
+            "height": 100
+          },
+          "count": 28,
+          "colors": [
+            "FFB347",
+            "FFE0A3",
+            "FF7A30"
+          ],
+          "speed": 22,
+          "size": 1
+        },
+        "depth": 0.8
+      },
+      {
+        "emitter": {
+          "style": "wander",
+          "area": {
+            "x": 20,
+            "y": 200,
+            "width": 470,
+            "height": 70
+          },
+          "count": 26,
+          "colors": [
+            "C8FF7A",
+            "FFF59A"
+          ],
+          "speed": 1.0,
+          "size": 3,
+          "texture": "proscenium:textures/showcase/light.png"
+        },
+        "depth": 1.0,
+        "additive": true
+      }
+    ]
+  },
+  "cursor": {
+    "trail": [
+      "8CFFC8",
+      "BFF6FF",
+      "C89CFF"
+    ],
+    "burst": [
+      "FFFFFF",
+      "8CFFC8",
+      "FFE0A3",
+      "C89CFF"
+    ],
+    "light": "proscenium:textures/showcase/light.png",
+    "lightSize": 110,
+    "tint": "2A8C78"
+  }
+}

@@ -37,6 +37,10 @@ public class ThemedTitleScreen extends Screen {
     private int columnX;
     private int logoY;
     private long openedAt;
+    private CursorEffects effects;
+    /** Début de l'entrée en scène, ou 0 si elle ne se joue pas. */
+    private long introAt;
+    private boolean introDecided;
 
     /**
      * Creates the screen.
@@ -48,8 +52,24 @@ public class ThemedTitleScreen extends Screen {
         this.theme = theme;
     }
 
+    /** Rejoue le fondu et l'entrée en scène au prochain affichage. */
+    static void replayIntro() {
+        faded = false;
+    }
+
+    TitleTheme theme() {
+        return theme;
+    }
+
     @Override
     protected void init() {
+        if (effects == null) {
+            effects = new CursorEffects(theme.cursor());
+        }
+        if (!introDecided) {
+            introDecided = true;
+            introAt = !faded && theme.layout().intro() && ParallaxBackground.motion() > 0 ? Util.getMillis() : 0L;
+        }
         TitleTheme.Layout layout = theme.layout();
         TitleTheme.Logo logo = theme.logo();
         logoScale = Math.max(1, Math.min(width / 427, height / 240));
@@ -65,6 +85,9 @@ public class ThemedTitleScreen extends Screen {
         for (String id : theme.buttons()) {
             ThemedButton made = menuButton(id, x, y, layout.buttonWidth(), false);
             if (made != null) {
+                if (introAt != 0L) {
+                    made.appear(introAt + 250 + (y - logoY) * 3L, -(x + layout.buttonWidth() + 10), 0);
+                }
                 y += layout.buttonStep();
                 lock(made, id, disabled);
             }
@@ -74,6 +97,9 @@ public class ThemedTitleScreen extends Screen {
             ThemedButton made = menuButton(icons.get(i), width - 4 - (icons.size() - i) * 26, 8, 22, true);
             if (made != null) {
                 made.setTooltip(Tooltip.create(made.getMessage()));
+                if (introAt != 0L) {
+                    made.appear(introAt + 700 + i * 90L, 0, -40);
+                }
                 lock(made, icons.get(i), disabled);
             }
         }
@@ -155,6 +181,8 @@ public class ThemedTitleScreen extends Screen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         ParallaxBackground.render(g, theme.background(), width, height, mouseX * 2F / width - 1, mouseY * 2F / height - 1);
 
+        effects.light(g, mouseX, mouseY);
+
         // dark veil behind the left column, for readability
         int end = columnX * 2 + theme.logo().width() * logoScale;
         int veil = TitleTheme.rgb(theme.colors().veil());
@@ -170,23 +198,18 @@ public class ThemedTitleScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
 
-        RenderSystem.enableBlend();
-        g.pose().pushPose();
-        g.pose().translate(columnX, logoY, 0);
-        g.pose().scale(logoScale, logoScale, 1);
-        TitleTheme.Logo logo = theme.logo();
-        g.blit(ResourceLocation.parse(logo.texture()), 0, 0, 0, 0, logo.width(), logo.height(), logo.width(), logo.height());
-        g.pose().popPose();
-        RenderSystem.disableBlend();
+        logo(g);
 
         if (theme.subtitleKey() != null) {
-            subtitle(g, columnX + logo.width() * logoScale / 2, logoY + logo.height() * logoScale);
+            subtitle(g, columnX + theme.logo().width() * logoScale / 2, logoY + theme.logo().height() * logoScale);
         }
 
         g.drawString(font, theme.brand() + " " + version(theme.modId()), 4, height - 21,
                 TitleTheme.rgb(theme.colors().brandText()));
         g.drawString(font, "Minecraft " + SharedConstants.getCurrentVersion().getName() + " - NeoForge "
                 + version("neoforge"), 4, height - 11, TitleTheme.rgb(theme.colors().versionText()));
+
+        effects.sparks(g, mouseX, mouseY);
 
         if (!faded) {
             if (openedAt == 0L) {
@@ -202,6 +225,49 @@ public class ThemedTitleScreen extends Screen {
                 g.pose().popPose();
             }
         }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        effects.click(mouseX, mouseY);
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** Logo: drops in on first display, floats, and now and then catches the light. */
+    private void logo(GuiGraphics g) {
+        TitleTheme.Logo logo = theme.logo();
+        ResourceLocation texture = ResourceLocation.parse(logo.texture());
+        double motion = ParallaxBackground.motion();
+        double t = Util.getMillis() / 1000.0 % 3600.0 * motion;
+        float offset = (float) (Math.sin(t * 1.4) * logo.bob() * Math.min(1, motion * 2));
+        if (introAt != 0L) {
+            float p = Math.max(0F, Math.min(1F, (Util.getMillis() - introAt) / 800F));
+            // depasse un peu sa place puis y revient
+            float back = 1F + 2.7F * (float) Math.pow(p - 1, 3) + 1.7F * (float) Math.pow(p - 1, 2);
+            offset -= (1F - back) * (logoY + logo.height() * logoScale);
+        }
+        int w = logo.width() * logoScale;
+        RenderSystem.enableBlend();
+        g.pose().pushPose();
+        g.pose().translate(columnX, logoY + offset, 0);
+        g.pose().scale(logoScale, logoScale, 1);
+        g.blit(texture, 0, 0, 0, 0, logo.width(), logo.height(), logo.width(), logo.height());
+        double sweep = t % 4.5 / 0.9;
+        if (logo.shine() && sweep < 1) {
+            int band = (int) (columnX - 30 + sweep * (w + 30));
+            ParallaxBackground.blend(true);
+            // trois bandes de plus en plus etroites : le reflet est plus vif au centre ; la hauteur laisse de la marge au flottement
+            for (int step = 0; step < 3; step++) {
+                g.enableScissor(band + step * 5, 0, band + 30 - step * 5, height);
+                g.setColor(1, 1, 1, 0.28F);
+                g.blit(texture, 0, 0, 0, 0, logo.width(), logo.height(), logo.width(), logo.height());
+                g.disableScissor();
+            }
+            g.setColor(1, 1, 1, 1);
+            RenderSystem.defaultBlendFunc();
+        }
+        g.pose().popPose();
+        RenderSystem.disableBlend();
     }
 
     /** Letter-spaced subtitle between two rules. */

@@ -1,0 +1,254 @@
+{
+  "brand": "Proscenium",
+  "modId": "proscenium",
+  "subtitleKey": "proscenium.subtitle.theatre",
+  "logo": {
+    "texture": "proscenium:textures/showcase/theatre/logo.png",
+    "width": 198,
+    "height": 44,
+    "bob": 2.0,
+    "shine": true
+  },
+  "layout": {
+    "columnPercent": 5,
+    "logoGap": 14,
+    "buttonWidth": 170,
+    "buttonStep": 26,
+    "fadeMillis": 900,
+    "intro": true
+  },
+  "buttons": [
+    "singleplayer",
+    "multiplayer",
+    "mods",
+    "options",
+    "quit"
+  ],
+  "iconButtons": [
+    "realms",
+    "language",
+    "accessibility"
+  ],
+  "spritePrefix": "proscenium:showcase/theatre/",
+  "colors": {
+    "veil": "12060F",
+    "veilAlpha": 120,
+    "text": "FFEFD6",
+    "textHover": "FFD97A",
+    "textDisabled": "807C8C",
+    "subtitle": "FFFFFF",
+    "rule": "E2B04C",
+    "ruleShadow": "08060C",
+    "brandText": "FFD97A",
+    "versionText": "C0BCD0"
+  },
+  "background": {
+    "width": 512,
+    "height": 288,
+    "fill": "12060F",
+    "layers": [
+      {
+        "texture": "proscenium:textures/showcase/theatre/backdrop.png",
+        "depth": 0.1
+      },
+      {
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 96,
+            "y": 40,
+            "width": 330,
+            "height": 170
+          },
+          "count": 60,
+          "colors": [
+            "FFD98A",
+            "FFFFFF",
+            "FF9AC8"
+          ],
+          "speed": 1.6,
+          "size": 1
+        },
+        "depth": 0.15
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/starglow.png",
+        "area": {
+          "x": 280,
+          "y": 50,
+          "width": 160,
+          "height": 160
+        },
+        "depth": 0.25,
+        "additive": true,
+        "pulse": {
+          "amount": 0.5,
+          "period": 3.2
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/star.png",
+        "area": {
+          "x": 312,
+          "y": 80,
+          "width": 96,
+          "height": 96
+        },
+        "depth": 0.3,
+        "drift": {
+          "x": 0,
+          "y": 6,
+          "period": 4.5
+        },
+        "sway": {
+          "degrees": 8,
+          "period": 7,
+          "pivotX": 360,
+          "pivotY": 130
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/floor.png",
+        "depth": 0.4
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/beam_gold.png",
+        "depth": 0.45,
+        "additive": true,
+        "sway": {
+          "degrees": -34,
+          "period": 8.0,
+          "phase": 0.0,
+          "pivotX": 110,
+          "pivotY": -10
+        },
+        "pulse": {
+          "amount": 0.25,
+          "period": 4.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/beam_rose.png",
+        "depth": 0.45,
+        "additive": true,
+        "sway": {
+          "degrees": 30,
+          "period": 6.2,
+          "phase": 0.35,
+          "pivotX": 300,
+          "pivotY": -10
+        },
+        "pulse": {
+          "amount": 0.25,
+          "period": 3.1
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/beam_blue.png",
+        "depth": 0.45,
+        "additive": true,
+        "sway": {
+          "degrees": 36,
+          "period": 7.1,
+          "phase": 0.7,
+          "pivotX": 430,
+          "pivotY": -10
+        },
+        "pulse": {
+          "amount": 0.25,
+          "period": 3.55
+        }
+      },
+      {
+        "emitter": {
+          "style": "fall",
+          "area": {
+            "x": 60,
+            "y": 0,
+            "width": 400,
+            "height": 250
+          },
+          "count": 70,
+          "colors": [
+            "FFCF5A",
+            "FF6FA8",
+            "6FD8FF",
+            "B8FF7A"
+          ],
+          "speed": 26,
+          "size": 2
+        },
+        "depth": 0.6
+      },
+      {
+        "emitter": {
+          "style": "wander",
+          "area": {
+            "x": 100,
+            "y": 60,
+            "width": 320,
+            "height": 170
+          },
+          "count": 22,
+          "colors": [
+            "FFE6B0"
+          ],
+          "speed": 0.7,
+          "size": 5,
+          "texture": "proscenium:textures/showcase/light.png"
+        },
+        "depth": 0.65,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/curtain_left.png",
+        "depth": 0.8,
+        "drift": {
+          "x": 3,
+          "y": 0,
+          "period": 6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/curtain_right.png",
+        "depth": 0.8,
+        "drift": {
+          "x": 3,
+          "y": 0,
+          "period": 6,
+          "phase": 0.5
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/valance.png",
+        "depth": 0.7
+      },
+      {
+        "texture": "proscenium:textures/showcase/theatre/audience.png",
+        "depth": 1.0,
+        "drift": {
+          "x": 0,
+          "y": 1.5,
+          "period": 2.4
+        }
+      }
+    ]
+  },
+  "cursor": {
+    "trail": [
+      "FFD97A",
+      "FF9AC8",
+      "FFFFFF"
+    ],
+    "burst": [
+      "FFCF5A",
+      "FF6FA8",
+      "6FD8FF",
+      "B8FF7A",
+      "FFFFFF"
+    ],
+    "light": "proscenium:textures/showcase/light.png",
+    "lightSize": 130,
+    "tint": "A86A28"
+  }
+}

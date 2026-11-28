@@ -27,9 +27,10 @@ import org.slf4j.LoggerFactory;
  *                     {@code icon_<id>}), for instance {@code "mymod:title/"}
  * @param colors       text and ornament colours
  * @param background   animated background
+ * @param cursor       effects following the mouse, or {@code null}
  */
 public record TitleTheme(String brand, String modId, String subtitleKey, Logo logo, Layout layout, List<String> buttons,
-        List<String> iconButtons, String spritePrefix, Colors colors, Background background) {
+        List<String> iconButtons, String spritePrefix, Colors colors, Background background, Cursor cursor) {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("proscenium");
 
@@ -39,8 +40,10 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
      * @param texture texture of the logo
      * @param width   width of the image, in pixels
      * @param height  height of the image, in pixels
+     * @param bob     amplitude of a slow vertical float, in GUI pixels; 0 keeps it still
+     * @param shine   whether a highlight sweeps across the logo every few seconds
      */
-    public record Logo(String texture, int width, int height) {}
+    public record Logo(String texture, int width, int height, float bob, boolean shine) {}
 
     /**
      * Placement of the button column, in GUI pixels unless stated otherwise.
@@ -50,8 +53,9 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
      * @param buttonWidth   width of the buttons
      * @param buttonStep    distance between the tops of two buttons (buttons are 22 pixels high)
      * @param fadeMillis    duration of the initial fade from black, in milliseconds
+     * @param intro         whether the logo drops in and the buttons slide in one after the other on first display
      */
-    public record Layout(int columnPercent, int logoGap, int buttonWidth, int buttonStep, long fadeMillis) {}
+    public record Layout(int columnPercent, int logoGap, int buttonWidth, int buttonStep, long fadeMillis, boolean intro) {}
 
     /**
      * Text and ornament colours, as {@code "RRGGBB"}.
@@ -73,52 +77,101 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
     /**
      * Animated background. The artwork is centred and drawn at an integer scale; keep a margin of 16 pixels on the left and
      * right and 9 pixels at the top and bottom for the parallax movement (512x288 leaves 480x270 always visible on 16:9).
+     * All positions and sizes below are in artwork pixels, all periods in seconds.
      *
-     * @param width     width of every layer, in pixels
-     * @param height    height of every layer, in pixels
-     * @param fill      colour behind the layers
-     * @param layers    layers, drawn back to front
-     * @param focus     point the glow and the particles are attached to; required if a layer has effects
-     * @param glow      pulsing glow, or {@code null}
-     * @param particles rising particles, or {@code null}
+     * @param width  width of the artwork, in pixels
+     * @param height height of the artwork, in pixels
+     * @param fill   colour behind the layers
+     * @param layers layers, drawn back to front
      */
-    public record Background(int width, int height, String fill, List<Layer> layers, Point focus, Glow glow, Particles particles) {}
+    public record Background(int width, int height, String fill, List<Layer> layers) {}
 
     /**
-     * One layer of the background.
+     * One layer of the background: either an image ({@code texture}) or a particle {@code emitter}. An image covers the whole
+     * artwork, unless {@code area} places it as a sprite.
      *
-     * @param texture texture of the layer
-     * @param depth   amount of parallax: 0 does not move, 1 moves the most
-     * @param effects whether the glow and the particles are drawn right after this layer, and move with it
+     * @param texture     texture of the layer, or {@code null} for an emitter layer
+     * @param depth       amount of parallax: 0 does not move, 1 moves the most
+     * @param area        position and size of one frame of a sprite, or {@code null} for a full-size layer
+     * @param frames      number of animation frames stacked vertically in the texture; 0 or 1 for a still image
+     * @param frameMillis duration of a frame, in milliseconds
+     * @param scrollX     constant horizontal movement in pixels per second; full-size layers tile, sprites wrap around
+     * @param scrollY     constant vertical movement in pixels per second, same rules
+     * @param drift       back-and-forth movement, or {@code null}
+     * @param sway        back-and-forth rotation, or {@code null}
+     * @param pulse       breathing opacity, or {@code null}
+     * @param opacity     opacity from 0 to 1; {@code null} means 1
+     * @param additive    whether the layer adds light to what is behind instead of covering it
+     * @param emitter     particles drawn by this layer, or {@code null}
      */
-    public record Layer(String texture, float depth, boolean effects) {}
+    public record Layer(String texture, float depth, Area area, int frames, int frameMillis, float scrollX, float scrollY,
+            Drift drift, Sway sway, Pulse pulse, Float opacity, boolean additive, Emitter emitter) {}
 
     /**
-     * A point of the artwork.
+     * A rectangle of the artwork.
      *
-     * @param x horizontal position, in artwork pixels
-     * @param y vertical position, in artwork pixels
+     * @param x      left edge
+     * @param y      top edge
+     * @param width  width
+     * @param height height
      */
-    public record Point(int x, int y) {}
+    public record Area(int x, int y, int width, int height) {}
 
     /**
-     * Pulsing glow, horizontally centred on the focus point.
+     * Sinusoidal movement.
      *
-     * @param texture texture of the glow
-     * @param width   width of the image, in pixels
-     * @param height  height of the image, in pixels
-     * @param offsetY top of the glow relative to the focus point
+     * @param x      horizontal amplitude, in pixels
+     * @param y      vertical amplitude, in pixels
+     * @param period duration of a cycle
+     * @param phase  starting point of the cycle, from 0 to 1
      */
-    public record Glow(String texture, int width, int height, int offsetY) {}
+    public record Drift(float x, float y, float period, float phase) {}
 
     /**
-     * Particles rising from the focus point.
+     * Sinusoidal rotation around a pivot, for spotlights, light rays or hanging objects.
      *
-     * @param count  number of particles
-     * @param colors colours, used in turn; at least one
-     * @param rise   height travelled, in artwork pixels
+     * @param degrees amplitude of the rotation
+     * @param period  duration of a cycle
+     * @param phase   starting point of the cycle, from 0 to 1
+     * @param pivotX  horizontal position of the pivot, in artwork pixels
+     * @param pivotY  vertical position of the pivot, in artwork pixels
      */
-    public record Particles(int count, List<String> colors, int rise) {}
+    public record Sway(float degrees, float period, float phase, int pivotX, int pivotY) {}
+
+    /**
+     * Opacity going down and back up.
+     *
+     * @param amount how much opacity is lost at the lowest point, from 0 to 1
+     * @param period duration of a cycle
+     * @param phase  starting point of the cycle, from 0 to 1
+     */
+    public record Pulse(float amount, float period, float phase) {}
+
+    /**
+     * Particles. Styles: {@code rise}, {@code fall}, {@code drift} (left to right), {@code twinkle} (still, blinking),
+     * {@code wander} (fireflies) and {@code streak} (shooting stars).
+     *
+     * @param style   how the particles move
+     * @param area    region they live in
+     * @param count   number of particles; for {@code streak}, number of independent trails
+     * @param colors  colours, used in turn; at least one
+     * @param speed   pixels per second ({@code rise}, {@code fall}, {@code drift}, {@code streak}) or rate of the cycle
+     *                ({@code twinkle}, {@code wander}, 1 being normal)
+     * @param size    size in pixels; one particle in six is twice as big
+     * @param texture white image tinted and used instead of a square, or {@code null}
+     */
+    public record Emitter(String style, Area area, int count, List<String> colors, float speed, int size, String texture) {}
+
+    /**
+     * Effects attached to the mouse pointer. Every part is optional.
+     *
+     * @param trail     colours of the sparks left behind the moving pointer
+     * @param burst     colours of the sparks thrown on click
+     * @param light     white radial texture lighting the scene around the pointer
+     * @param lightSize diameter of that light, in GUI pixels
+     * @param tint      colour of the light
+     */
+    public record Cursor(List<String> trail, List<String> burst, String light, int lightSize, String tint) {}
 
     /**
      * Parses a colour.
@@ -173,22 +226,43 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
         require(background, "background");
         rgb(background.fill());
         require(background.layers(), "background.layers");
-        for (Layer layer : background.layers()) {
-            require(layer.texture(), "background.layers[].texture");
-            if (layer.effects()) {
-                require(background.focus(), "background.focus");
+        for (int i = 0; i < background.layers().size(); i++) {
+            validate(background.layers().get(i), "background.layers[" + i + "]");
+        }
+        if (cursor != null) {
+            colorList(cursor.trail(), "cursor.trail");
+            colorList(cursor.burst(), "cursor.burst");
+            if (cursor.light() != null) {
+                require(cursor.tint(), "cursor.tint");
+                rgb(cursor.tint());
             }
         }
-        if (background.glow() != null) {
-            require(background.glow().texture(), "background.glow.texture");
+    }
+
+    private static void validate(Layer layer, String name) {
+        require(layer, name);
+        Emitter emitter = layer.emitter();
+        if (emitter == null) {
+            require(layer.texture(), name + ".texture");
+            return;
         }
-        if (background.particles() != null) {
-            require(background.particles().colors(), "background.particles.colors");
-            if (background.particles().colors().isEmpty()) {
-                throw new IllegalStateException("background.particles.colors is empty");
-            }
-            background.particles().colors().forEach(TitleTheme::rgb);
+        require(emitter.style(), name + ".emitter.style");
+        if (!Emitters.STYLES.contains(emitter.style())) {
+            throw new IllegalStateException("unknown particle style in " + name + ": " + emitter.style());
         }
+        require(emitter.area(), name + ".emitter.area");
+        require(emitter.colors(), name + ".emitter.colors");
+        colorList(emitter.colors(), name + ".emitter.colors");
+    }
+
+    private static void colorList(List<String> colors, String name) {
+        if (colors == null) {
+            return;
+        }
+        if (colors.isEmpty()) {
+            throw new IllegalStateException(name + " is empty");
+        }
+        colors.forEach(TitleTheme::rgb);
     }
 
     private static void require(Object value, String name) {

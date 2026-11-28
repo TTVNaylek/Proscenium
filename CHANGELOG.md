@@ -4,6 +4,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+- **Built-in showcase** with three scenes (northern camp, grand stage, deep sea), shown while no installed mod uses the library,
+  reachable from the mod list, and switched off by one click or in the config.
+- Layers: sprites, frame animation, scrolling, drift, sway, pulse, opacity and additive blending.
+- Particle emitters: `rise`, `fall`, `drift`, `twinkle`, `wander`, `streak`, optionally textured.
+- Cursor light, spark trail and click bursts.
+- Intro animation, floating and shining logo.
+
+### Changed
+- **Breaking:** `background.focus`, `background.glow`, `background.particles` and `layers[].effects` are replaced by layers:
+  a glow is an additive pulsing sprite, particles are an emitter layer.
+
+### Removed
+- The separate demo mod, replaced by the showcase.
+
 ## [0.1.0]
 
 ### Added

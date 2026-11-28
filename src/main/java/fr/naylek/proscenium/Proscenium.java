@@ -3,7 +3,8 @@ package fr.naylek.proscenium;
 import net.neoforged.fml.common.Mod;
 
 /**
- * Mod entry point. The library does nothing by itself: a mod decides when to open a {@link ThemedTitleScreen}.
+ * Mod entry point. A mod decides when to open a {@link ThemedTitleScreen}; on its own the library only shows its built-in
+ * showcase.
  */
 @Mod(Proscenium.MOD_ID)
 public final class Proscenium {

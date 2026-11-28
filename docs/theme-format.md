@@ -18,6 +18,7 @@ press F3+T, reopen or resize the screen.
 | `spritePrefix` | yes | Prefix of the GUI sprites, for instance `yourmod:title/` |
 | `colors` | yes | Text and ornament colours |
 | `background` | yes | Animated background |
+| `cursor` | no | Effects following the mouse |
 
 Button identifiers: `singleplayer`, `multiplayer`, `mods`, `options`, `quit`, `realms`, `language`, `accessibility`. Unknown
 identifiers are ignored. Labels come from the vanilla and NeoForge translations.
@@ -31,6 +32,12 @@ identifiers are ignored. Labels come from the vanilla and NeoForge translations.
 | `buttonWidth` | Button width (height is 22) |
 | `buttonStep` | Distance between the tops of two buttons |
 | `fadeMillis` | Initial fade from black, once per session |
+| `intro` | `true`: on first display the logo drops in and the buttons slide in one after the other |
+
+## `logo`
+
+`texture`, `width`, `height`, and optionally `bob` (amplitude of a slow float, GUI pixels) and `shine` (a highlight sweeps
+across it every few seconds).
 
 The logo is drawn at an integer scale that grows with the screen. Make `buttonWidth` no wider than the logo to keep the column
 centred under it.
@@ -51,18 +58,72 @@ With `"spritePrefix": "yourmod:title/"`, put these files in `assets/yourmod/text
 
 ## `background`
 
-| Field | Required | Meaning |
-|---|---|---|
-| `width`, `height` | yes | Size of every layer, in pixels |
-| `fill` | yes | Colour behind the layers |
-| `layers` | yes | Drawn back to front |
-| `focus` | if a layer has effects | `x`, `y`: where the glow and particles are attached |
-| `glow` | no | `texture`, `width`, `height`, `offsetY` (top of the glow relative to the focus) |
-| `particles` | no | `count`, `colors` (at least one), `rise` (height travelled) |
-
-Each layer has a `texture`, a `depth` (0 stays still, 1 moves the most) and optionally `effects: true`: the glow and the
-particles are then drawn right after it and move with it.
+| Field | Meaning |
+|---|---|
+| `width`, `height` | Size of the artwork, in pixels |
+| `fill` | Colour behind the layers |
+| `layers` | Drawn back to front |
 
 The artwork is centred and scaled by the smallest integer that covers the screen while keeping 16 pixels hidden left and
 right and 9 top and bottom. With 512x288 artwork, a 480x270 area is always enough to fill a 16:9 window. Keep important
-elements well inside it: on other aspect ratios, more is cropped.
+elements well inside it: on other aspect ratios, more is cropped. The bottom corners also carry the version and credits lines.
+
+All positions below are in artwork pixels, all periods in seconds, all `phase` values from 0 to 1.
+
+## Layers
+
+A layer is either an **image** (`texture`) or a **particle emitter** (`emitter`). `depth` sets its parallax: 0 stays still, 1
+moves the most.
+
+| Field | Meaning |
+|---|---|
+| `texture` | Image covering the whole artwork, unless `area` is given |
+| `area` | `x`, `y`, `width`, `height`: places the image as a sprite (size of **one frame**) |
+| `frames`, `frameMillis` | Animation: frames stacked vertically in the texture |
+| `scrollX`, `scrollY` | Constant speed in pixels per second. Full images tile (make them seamless); sprites leave one side and come back on the other |
+| `drift` | `x`, `y` amplitudes, `period`, `phase`: back and forth movement |
+| `sway` | `degrees`, `period`, `phase`, `pivotX`, `pivotY`: back and forth rotation |
+| `opacity` | 0 to 1 |
+| `pulse` | `amount` (0 to 1) of opacity lost and regained, `period`, `phase` |
+| `additive` | `true`: adds light instead of covering |
+| `depth` | Parallax amount |
+
+```json
+{ "texture": "yourmod:textures/gui/title/beam.png", "depth": 0.4, "additive": true,
+  "sway": { "degrees": 30, "period": 7, "pivotX": 110, "pivotY": -10 } }
+```
+
+## Emitters
+
+| Field | Meaning |
+|---|---|
+| `style` | `rise`, `fall`, `drift` (left to right), `twinkle` (still, blinking), `wander` (fireflies), `streak` (shooting stars) |
+| `area` | Region the particles live in |
+| `count` | Number of particles (of independent trails for `streak`) |
+| `colors` | At least one colour, used in turn |
+| `speed` | Pixels per second for `rise`, `fall`, `drift`, `streak`; rate of the cycle for `twinkle` and `wander` (1 is normal) |
+| `size` | Size in pixels; one particle in six is twice as big |
+| `texture` | Optional white image, tinted and used instead of a square (soft dots) |
+
+`opacity`, `pulse`, `drift`, `additive` and `depth` of the layer apply to its particles. `additive` only affects textured
+particles. Squares are cheap; textured particles are drawn one by one, so keep their number to a few dozen.
+
+```json
+{ "depth": 0.8, "emitter": { "style": "rise", "area": { "x": 300, "y": 130, "width": 32, "height": 100 },
+  "count": 28, "colors": ["FFB347", "FFE0A3"], "speed": 22, "size": 1 } }
+```
+
+## `cursor`
+
+| Field | Meaning |
+|---|---|
+| `trail` | Colours of the sparks left behind the moving pointer |
+| `burst` | Colours of the sparks thrown on click |
+| `light` | White radial texture drawn additively around the pointer, under the buttons |
+| `lightSize` | Its diameter, in GUI pixels |
+| `tint` | Its colour (required with `light`) |
+
+## Accessibility
+
+The vanilla "Panorama Scroll Speed" option scales every movement of the background. At 0 the scene is still, and the intro and
+cursor sparks are disabled.

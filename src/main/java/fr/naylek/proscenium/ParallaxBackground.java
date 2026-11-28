@@ -1,31 +1,32 @@
 package fr.naylek.proscenium;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 
 /**
- * Draws the animated background described by a {@link TitleTheme.Background}: parallax layers, a pulsing glow and rising
- * particles. Everything is drawn at an integer scale in screen pixels, so pixel art stays crisp at any GUI scale.
+ * Draws the animated background described by a {@link TitleTheme.Background}: parallax layers, animated and moving sprites,
+ * swaying light beams and particles. Everything is drawn at an integer scale in screen pixels, so pixel art stays crisp at
+ * any GUI scale.
  *
  * <p>It can be used on its own, for instance behind the sub-screens of the main menu. The "Panorama Scroll Speed"
- * accessibility option dampens the motion. Call it from the render thread only.</p>
+ * accessibility option slows or stops the motion. Call it from the render thread only.</p>
  */
 public final class ParallaxBackground {
     private ParallaxBackground() {}
 
     /** How fast the background catches up with the mouse, per second: lower is smoother. */
     private static final float FOLLOW = 3.5F;
-    private static float stepX, stepY, easedX, easedY;
-    private static long lastFrame;
-
     /** Pixels of artwork kept hidden on each axis, as a reserve for the parallax movement. */
     private static final int MARGIN_X = 32, MARGIN_Y = 18;
+    private static float stepX, stepY, easedX, easedY;
+    private static long lastFrame;
 
     /**
      * Double low-pass filter based on real time: the background glides towards the mouse without jerks, even when the mouse
@@ -42,6 +43,11 @@ public final class ParallaxBackground {
         easedY += (stepY - easedY) * k;
     }
 
+    /** The speed chosen in the accessibility options, from 0 (still) to 1. */
+    static double motion() {
+        return Minecraft.getInstance().options.panoramaSpeed().get();
+    }
+
     /**
      * Draws the background over the whole screen.
      *
@@ -53,13 +59,11 @@ public final class ParallaxBackground {
      * @param mouseY vertical mouse position mapped to [-1, 1] (top to bottom)
      */
     public static void render(GuiGraphics g, TitleTheme.Background art, int width, int height, float mouseX, float mouseY) {
-        Minecraft mc = Minecraft.getInstance();
-        Window window = mc.getWindow();
+        Window window = Minecraft.getInstance().getWindow();
         float guiScale = (float) window.getGuiScale();
         int k = Math.max(1, (int) Math.ceil(Math.max(window.getWidth() / (double) Math.max(1, art.width() - MARGIN_X),
                 window.getHeight() / (double) Math.max(1, art.height() - MARGIN_Y))));
-        // the "panorama speed" accessibility option dampens our motion too
-        double motion = mc.options.panoramaSpeed().get();
+        double motion = motion();
         double t = Util.getMillis() / 1000.0 % 3600.0 * motion;
         follow(mouseX, mouseY);
         float sway = (float) ((easedX * 9 * motion) + Math.sin(t * 0.21) * 2);
@@ -72,55 +76,105 @@ public final class ParallaxBackground {
                 Math.floorDiv(window.getHeight() - art.height() * k, 2) / guiScale, 0);
         pose.scale(k / guiScale, k / guiScale, 1);
         for (TitleTheme.Layer layer : art.layers()) {
-            RenderSystem.enableBlend();
             pose.pushPose();
             pose.translate(-snap(sway * layer.depth(), k), -snap(bob * layer.depth(), k), 0);
-            g.blit(ResourceLocation.parse(layer.texture()), 0, 0, 0, 0, art.width(), art.height(), art.width(), art.height());
-            if (layer.effects()) {
-                effects(g, art, t, k);
-            }
+            layer(g, art, layer, t, k);
             pose.popPose();
         }
-        RenderSystem.disableBlend();
         pose.popPose();
+        RenderSystem.disableBlend();
     }
 
-    private static void effects(GuiGraphics g, TitleTheme.Background art, double t, int k) {
-        TitleTheme.Glow glow = art.glow();
-        if (glow != null) {
-            RenderSystem.enableBlend();
-            g.setColor(1, 1, 1, (float) (0.55 + 0.25 * Math.sin(t * 1.3) + 0.08 * Math.sin(t * 3.7)));
-            g.blit(ResourceLocation.parse(glow.texture()), art.focus().x() - glow.width() / 2, art.focus().y() + glow.offsetY(),
-                    0, 0, glow.width(), glow.height(), glow.width(), glow.height());
+    private static void layer(GuiGraphics g, TitleTheme.Background art, TitleTheme.Layer layer, double t, int k) {
+        PoseStack pose = g.pose();
+        TitleTheme.Drift drift = layer.drift();
+        if (drift != null) {
+            pose.translate(snap(drift.x() * wave(t, drift.period(), drift.phase()), k),
+                    snap(drift.y() * wave(t, drift.period(), drift.phase() + 0.25F), k), 0);
+        }
+        TitleTheme.Sway rotation = layer.sway();
+        if (rotation != null) {
+            pose.translate(rotation.pivotX(), rotation.pivotY(), 0);
+            pose.mulPose(Axis.ZP.rotationDegrees(rotation.degrees() * wave(t, rotation.period(), rotation.phase())));
+            pose.translate(-rotation.pivotX(), -rotation.pivotY(), 0);
+        }
+        float alpha = layer.opacity() == null ? 1F : layer.opacity();
+        TitleTheme.Pulse pulse = layer.pulse();
+        if (pulse != null) {
+            alpha *= 1F - pulse.amount() * (0.5F + 0.5F * wave(t, pulse.period(), pulse.phase()));
+        }
+        blend(layer.additive());
+        if (layer.emitter() != null) {
+            Emitters.draw(g, layer.emitter(), t, k, alpha);
+        } else {
+            g.setColor(1, 1, 1, Math.max(0F, Math.min(1F, alpha)));
+            image(g, art, layer, t, k);
             g.setColor(1, 1, 1, 1);
         }
-        if (art.particles() != null) {
-            g.drawManaged(() -> motes(g, art, t, k));
+        RenderSystem.defaultBlendFunc();
+    }
+
+    /** Switches between normal and light-adding blending. */
+    static void blend(boolean additive) {
+        RenderSystem.enableBlend();
+        if (additive) {
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+        } else {
+            RenderSystem.defaultBlendFunc();
         }
     }
 
-    private static float snap(float value, int k) {
+    private static void image(GuiGraphics g, TitleTheme.Background art, TitleTheme.Layer layer, double t, int k) {
+        ResourceLocation texture = ResourceLocation.parse(layer.texture());
+        TitleTheme.Area area = layer.area();
+        int w = area == null ? art.width() : area.width();
+        int h = area == null ? art.height() : area.height();
+        int frames = Math.max(1, layer.frames());
+        int frame = (int) (t * 1000 / Math.max(1, layer.frameMillis())) % frames;
+        PoseStack pose = g.pose();
+        if (area != null) {
+            // un sprite qui defile sort d'un cote et revient de l'autre
+            float x = wrap(area.x(), layer.scrollX(), t, art.width(), w);
+            float y = wrap(area.y(), layer.scrollY(), t, art.height(), h);
+            pose.pushPose();
+            pose.translate(snap(x, k), snap(y, k), 0);
+            g.blit(texture, 0, 0, 0, frame * h, w, h, w, h * frames);
+            pose.popPose();
+            return;
+        }
+        // calque plein : en defilant, une seconde copie comble le vide laisse par la premiere
+        float shiftX = tile(layer.scrollX(), t, w);
+        float shiftY = tile(layer.scrollY(), t, h);
+        int copiesX = layer.scrollX() == 0 ? 1 : 2;
+        int copiesY = layer.scrollY() == 0 ? 1 : 2;
+        for (int i = 0; i < copiesX; i++) {
+            for (int j = 0; j < copiesY; j++) {
+                pose.pushPose();
+                pose.translate(snap(shiftX - i * w, k), snap(shiftY - j * h, k), 0);
+                g.blit(texture, 0, 0, 0, frame * h, w, h, w, h * frames);
+                pose.popPose();
+            }
+        }
+    }
+
+    private static float tile(float speed, double t, int size) {
+        return speed == 0 ? 0F : (float) Math.floorMod((long) Math.floor(t * speed * 8), (long) size * 8) / 8F;
+    }
+
+    private static float wrap(int start, float speed, double t, int artSize, int size) {
+        if (speed == 0) {
+            return start;
+        }
+        double span = artSize + size;
+        double moved = (start + size + t * speed) % span;
+        return (float) ((moved < 0 ? moved + span : moved) - size);
+    }
+
+    static float wave(double t, float period, float phase) {
+        return (float) Math.sin((t / Math.max(0.01F, period) + phase) * Math.PI * 2);
+    }
+
+    static float snap(float value, int k) {
         return Math.round(value * k) / (float) k;
-    }
-
-    private static void motes(GuiGraphics g, TitleTheme.Background art, double t, int k) {
-        TitleTheme.Particles particles = art.particles();
-        RandomSource random = RandomSource.create(99L);
-        for (int i = 0; i < particles.count(); i++) {
-            // fixed seed: each particle keeps its phase, speed and spread from one frame to the next
-            float phase = random.nextFloat();
-            float speed = 0.03F + random.nextFloat() * 0.05F;
-            float spread = random.nextFloat() * 2 - 1;
-            double p = (phase + t * speed) % 1.0;
-            float x = (float) (art.focus().x() + spread * (30 + 90 * p) + Math.sin(t * 0.8 + i) * 4);
-            float y = (float) (art.focus().y() + 4 - p * particles.rise());
-            int alpha = (int) (235 * Math.sin(Math.PI * p));
-            int size = i % 6 == 0 ? 2 : 1;
-            int color = TitleTheme.rgb(particles.colors().get(i % particles.colors().size()));
-            g.pose().pushPose();
-            g.pose().translate(snap(x, k), snap(y, k), 0);
-            g.fill(0, 0, size, size, alpha << 24 | color);
-            g.pose().popPose();
-        }
     }
 }

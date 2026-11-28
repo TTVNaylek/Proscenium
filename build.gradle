@@ -17,14 +17,6 @@ java {
     withJavadocJar()
 }
 
-// A minimal consumer mod showing how to use the library. Never part of the published jar.
-sourceSets {
-    demo {
-        compileClasspath += sourceSets.main.output
-        runtimeClasspath += sourceSets.main.output
-    }
-}
-
 neoForge {
     version = project.neo_version
 
@@ -33,14 +25,9 @@ neoForge {
         minecraftVersion = project.parchment_minecraft_version
     }
 
-    addModdingDependenciesTo(sourceSets.demo)
-
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
-        }
-        "proscenium_demo" {
-            sourceSet(sourceSets.demo)
         }
     }
 
@@ -48,7 +35,6 @@ neoForge {
         client {
             client()
             gameDirectory = project.file('run')
-            sourceSet = sourceSets.demo
         }
     }
 }
@@ -84,11 +70,6 @@ tasks.withType(Javadoc).configureEach {
     options.encoding = 'UTF-8'
     options.addBooleanOption('Xdoclint:all', true)
     options.addBooleanOption('Werror', true)
-}
-
-// the demo must keep compiling against the public API
-tasks.named('check') {
-    dependsOn tasks.named('compileDemoJava')
 }
 
 publishing {

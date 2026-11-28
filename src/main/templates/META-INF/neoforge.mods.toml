@@ -10,7 +10,8 @@ displayName="${mod_name}"
 authors="Naylek"
 displayURL="https://github.com/TTVNaylek/Proscenium"
 description='''
-Themed title screens for NeoForge, described by a JSON file: parallax background, glow, particles and menu buttons.
+Animated title screens described by a JSON file: parallax, moving scenery, light, particles and mouse effects.
+Installed alone, it shows a three-scene showcase.
 '''
 
 [[dependencies.${mod_id}]]

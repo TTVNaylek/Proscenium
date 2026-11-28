@@ -1,0 +1,387 @@
+{
+  "brand": "Proscenium",
+  "modId": "proscenium",
+  "subtitleKey": "proscenium.subtitle.abyss",
+  "logo": {
+    "texture": "proscenium:textures/showcase/abyss/logo.png",
+    "width": 198,
+    "height": 44,
+    "bob": 2.0,
+    "shine": true
+  },
+  "layout": {
+    "columnPercent": 5,
+    "logoGap": 14,
+    "buttonWidth": 170,
+    "buttonStep": 26,
+    "fadeMillis": 900,
+    "intro": true
+  },
+  "buttons": [
+    "singleplayer",
+    "multiplayer",
+    "mods",
+    "options",
+    "quit"
+  ],
+  "iconButtons": [
+    "realms",
+    "language",
+    "accessibility"
+  ],
+  "spritePrefix": "proscenium:showcase/abyss/",
+  "colors": {
+    "veil": "030A18",
+    "veilAlpha": 120,
+    "text": "DDF8FF",
+    "textHover": "6CF2E4",
+    "textDisabled": "807C8C",
+    "subtitle": "FFFFFF",
+    "rule": "3CC0C8",
+    "ruleShadow": "08060C",
+    "brandText": "6CF2E4",
+    "versionText": "C0BCD0"
+  },
+  "background": {
+    "width": 512,
+    "height": 288,
+    "fill": "030A18",
+    "layers": [
+      {
+        "texture": "proscenium:textures/showcase/abyss/water.png",
+        "depth": 0.05
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/rays_a.png",
+        "depth": 0.15,
+        "additive": true,
+        "sway": {
+          "degrees": 5,
+          "period": 11,
+          "pivotX": 256,
+          "pivotY": -40
+        },
+        "pulse": {
+          "amount": 0.55,
+          "period": 6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/rays_b.png",
+        "depth": 0.2,
+        "additive": true,
+        "sway": {
+          "degrees": -6,
+          "period": 14,
+          "pivotX": 256,
+          "pivotY": -40
+        },
+        "pulse": {
+          "amount": 0.65,
+          "period": 8,
+          "phase": 0.5
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/whale.png",
+        "area": {
+          "x": 200,
+          "y": 96,
+          "width": 130,
+          "height": 52
+        },
+        "depth": 0.2,
+        "scrollX": -9,
+        "opacity": 0.85,
+        "drift": {
+          "x": 0,
+          "y": 8,
+          "period": 9
+        }
+      },
+      {
+        "emitter": {
+          "style": "drift",
+          "area": {
+            "x": 0,
+            "y": 20,
+            "width": 512,
+            "height": 230
+          },
+          "count": 70,
+          "colors": [
+            "8FE8F0",
+            "BFFFF0"
+          ],
+          "speed": 8,
+          "size": 1
+        },
+        "depth": 0.3,
+        "opacity": 0.6
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/reef_far.png",
+        "depth": 0.35
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/fish_a.png",
+        "area": {
+          "x": 20,
+          "y": 150,
+          "width": 20,
+          "height": 12
+        },
+        "depth": 0.45,
+        "scrollX": 26,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 3,
+          "phase": 0.2
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/fish_a.png",
+        "area": {
+          "x": 48,
+          "y": 164,
+          "width": 20,
+          "height": 12
+        },
+        "depth": 0.45,
+        "scrollX": 26,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 3,
+          "phase": 0.48
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/fish_a.png",
+        "area": {
+          "x": 70,
+          "y": 142,
+          "width": 20,
+          "height": 12
+        },
+        "depth": 0.45,
+        "scrollX": 26,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 3,
+          "phase": 0.7
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/fish_b.png",
+        "area": {
+          "x": 300,
+          "y": 196,
+          "width": 20,
+          "height": 12
+        },
+        "depth": 0.55,
+        "scrollX": -19,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 3,
+          "phase": 3.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/fish_b.png",
+        "area": {
+          "x": 334,
+          "y": 208,
+          "width": 20,
+          "height": 12
+        },
+        "depth": 0.55,
+        "scrollX": -19,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 3,
+          "phase": 3.34
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/jelly_violet.png",
+        "area": {
+          "x": 262,
+          "y": 150,
+          "width": 24,
+          "height": 48
+        },
+        "frames": 8,
+        "frameMillis": 140,
+        "depth": 0.5,
+        "scrollY": -5,
+        "drift": {
+          "x": 10,
+          "y": 7,
+          "period": 7,
+          "phase": 0.2
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/glow_cyan.png",
+        "area": {
+          "x": 386,
+          "y": 56,
+          "width": 72,
+          "height": 72
+        },
+        "depth": 0.65,
+        "additive": true,
+        "drift": {
+          "x": 10,
+          "y": 7,
+          "period": 6
+        },
+        "pulse": {
+          "amount": 0.5,
+          "period": 2.2
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/jelly_cyan.png",
+        "area": {
+          "x": 405,
+          "y": 74,
+          "width": 34,
+          "height": 68
+        },
+        "frames": 8,
+        "frameMillis": 140,
+        "depth": 0.65,
+        "scrollY": 0,
+        "drift": {
+          "x": 10,
+          "y": 7,
+          "period": 6,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/glow_rose.png",
+        "area": {
+          "x": 314,
+          "y": 70,
+          "width": 96,
+          "height": 96
+        },
+        "depth": 0.75,
+        "additive": true,
+        "drift": {
+          "x": 10,
+          "y": 7,
+          "period": 8,
+          "phase": 0.4
+        },
+        "pulse": {
+          "amount": 0.45,
+          "period": 2.8
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/jelly_rose.png",
+        "area": {
+          "x": 338,
+          "y": 94,
+          "width": 48,
+          "height": 96
+        },
+        "frames": 8,
+        "frameMillis": 140,
+        "depth": 0.75,
+        "scrollY": 0,
+        "drift": {
+          "x": 10,
+          "y": 7,
+          "period": 8,
+          "phase": 0.4
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/reef_near.png",
+        "depth": 0.8
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/coral_glow.png",
+        "depth": 0.8,
+        "additive": true,
+        "pulse": {
+          "amount": 0.75,
+          "period": 4
+        }
+      },
+      {
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 300,
+            "y": 20,
+            "width": 150,
+            "height": 250
+          },
+          "count": 38,
+          "colors": [
+            "CFF8FF",
+            "9FE4FF"
+          ],
+          "speed": 24,
+          "size": 2
+        },
+        "depth": 0.85
+      },
+      {
+        "emitter": {
+          "style": "wander",
+          "area": {
+            "x": 10,
+            "y": 40,
+            "width": 490,
+            "height": 220
+          },
+          "count": 34,
+          "colors": [
+            "5CFFE0",
+            "7AB8FF",
+            "FF8CE0"
+          ],
+          "speed": 0.8,
+          "size": 4,
+          "texture": "proscenium:textures/showcase/light.png"
+        },
+        "depth": 0.9,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/abyss/kelp.png",
+        "frames": 8,
+        "frameMillis": 260,
+        "depth": 1.0
+      }
+    ]
+  },
+  "cursor": {
+    "trail": [
+      "9FE4FF",
+      "CFF8FF",
+      "5CFFE0"
+    ],
+    "burst": [
+      "CFF8FF",
+      "5CFFE0",
+      "FF8CE0",
+      "7AB8FF"
+    ],
+    "light": "proscenium:textures/showcase/light.png",
+    "lightSize": 140,
+    "tint": "1E7A8C"
+  }
+}
