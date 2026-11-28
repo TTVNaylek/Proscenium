@@ -103,6 +103,7 @@ Describe your screen in `assets/yourmod/ui/title.json`: see the [theme format](d
 ## Documentation
 
 - [Theme format](docs/theme-format.md)
+- [Roadmap](ROADMAP.md)
 - Javadoc: `./gradlew javadoc`, then open `build/docs/javadoc/index.html`
 
 ## License
