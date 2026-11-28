@@ -16,7 +16,7 @@ Replace the version numbers as releases go on.
 | Name | Proscenium |
 | Slug / URL | `proscenium` |
 | Summary | Animated title screens described by a JSON file: parallax, light, particles and mouse effects. |
-| Description | `description.md`; replace the `GALLERY:` image with a link to the uploaded gallery picture |
+| Description | `description.md` (its picture only shows once the repository is public) |
 | Icon | `icon.png` (512x512) |
 | Gallery | the pictures in `gallery/` |
 | License | MIT |

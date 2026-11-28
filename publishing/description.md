@@ -3,7 +3,7 @@
 **Animated title screens described by a JSON file.** For modpack makers and mod developers: no mixins, a few lines of code,
 and your main menu comes alive.
 
-![Northern camp](GALLERY: northern camp)
+![Northern camp](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/1-aurora.png)
 
 ## See what it can do
 
