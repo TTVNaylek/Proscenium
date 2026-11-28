@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 ## [Unreleased]
 
 ### Added
+- **HUD library** (`fr.naylek.proscenium.hud`): a mod declares its HUD elements and their models; the library places,
+  scales and draws them, from the player's layout, a resource pack's or the declaration.
 - Publication of tagged versions to GitHub, Modrinth and CurseForge (`.github/workflows/release.yml`).
 
 ## [0.2.0]

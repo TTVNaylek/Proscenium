@@ -4,6 +4,7 @@ out/
 bin/
 repo/
 run/
+logs/
 .idea/
 *.iml
 .vscode/
