@@ -8,7 +8,8 @@ version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    // the file name tells the loader and game version apart on download pages
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
 }
 
 java {
@@ -75,12 +76,13 @@ tasks.withType(Javadoc).configureEach {
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
+            artifactId = mod_id
             from components.java
         }
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = layout.projectDirectory.dir('repo')
         }
     }
 }

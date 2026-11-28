@@ -7,6 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 ## [0.2.0]
 
 ### Added
+- Mod icon.
 - **Built-in showcase** with three scenes (northern camp, grand stage, deep sea), shown while no installed mod uses the library,
   reachable from the mod list, and switched off by one click or in the config.
 - Layers: sprites, frame animation, scrolling, drift, sway, pulse, opacity and additive blending.

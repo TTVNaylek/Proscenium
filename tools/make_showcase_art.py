@@ -558,9 +558,49 @@ def deep():
     buttons(s, (8, 40, 66), (14, 78, 96), (46, 118, 136), (110, 242, 228), (150, 244, 236))
 
 
+def icon():
+    """Mod and project icon: a night stage framed by its curtains (the proscenium)."""
+    size = 64
+    sky = np.array(gradient([(0, (8, 10, 34)), (0.6, (30, 52, 92)), (1, (52, 80, 108))], 4, size, size))
+    img = rgba(sky.astype(float))
+    d = ImageDraw.Draw(img)
+    for _ in range(40):
+        d.point((int(rng.integers(12, 52)), int(rng.integers(10, 34))), fill=(220, 236, 255, 255))
+    for k, color in enumerate(((60, 255, 170), (70, 214, 200), (110, 150, 230))):
+        for x in range(10, 54):
+            y = int(19 + k * 4 + 4 * math.sin(x / 7 + k * 1.7))
+            d.line([(x, y - 3), (x, y)], fill=tuple(int(c * (0.55 + 0.45 * ((x + k) % 3 > 0))) for c in color) + (255,))
+    d.ellipse([39, 13, 47, 21], fill=(244, 246, 224, 255))
+    d.polygon([(8, 50), (22, 34), (30, 44), (40, 30), (56, 50)], fill=(28, 44, 74, 255))
+    d.polygon([(34, 41), (40, 30), (46, 39), (42, 37), (40, 40), (38, 37)], fill=(226, 240, 248, 255))
+    d.rectangle([0, 49, 63, 63], fill=(132, 80, 46, 255))
+    for x in range(-40, 110, 9):
+        d.line([(32 + (x - 32) * 0.5, 49), (x, 63)], fill=(84, 48, 30, 255))
+    d.line([(0, 49), (63, 49)], fill=(240, 188, 96, 255))
+    for color, scale in (((222, 70, 32, 255), 1.0), ((255, 150, 44, 255), 0.7), ((255, 236, 150, 255), 0.4)):
+        d.polygon([(32 - 7 * scale, 54), (32 - 3 * scale, 54 - 7 * scale), (32, 54 - 15 * scale), (32 + 4 * scale, 54 - 6 * scale),
+                   (32 + 7 * scale, 54)], fill=color)
+    for side, x in ((1, 0), (-1, 64 - 17)):
+        part = curtain(17, 64, side).resize((17, 64), Image.NEAREST)
+        img.alpha_composite(part, (x, 0))
+    for x in range(size):
+        low = int(7 + 4 * abs(math.sin(x / size * math.pi * 3)))
+        for y in range(low):
+            shade = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(x / 1.6))
+            img.putpixel((x, y), (int(196 * shade), int(28 * shade), int(46 * shade), 255))
+        img.putpixel((x, low), (232, 182, 80, 255))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 63, 63], outline=(232, 182, 80, 255), width=2)
+    large = img.resize((512, 512), Image.NEAREST)
+    large.save(os.path.join(ASSETS, "..", "..", "proscenium.png"), optimize=True)
+    os.makedirs(os.path.join(ASSETS, "..", "..", "..", "..", "..", "publishing"), exist_ok=True)
+    large.save(os.path.join(ASSETS, "..", "..", "..", "..", "..", "publishing", "icon.png"), optimize=True)
+
+
 if __name__ == "__main__":
     save(radial(64, 1.5, 255), "light.png")
     northern()
     stage()
     deep()
+    icon()
     print("showcase generated")
