@@ -53,7 +53,7 @@ In the repository, **Settings > Secrets and variables > Actions**:
 
 | Kind | Name | Value |
 |---|---|---|
-| Secret | `MODRINTH_TOKEN` | Modrinth personal access token with the "Create versions" scope, with an expiry date |
+| Secret | `MODRINTH_TOKEN` | Modrinth personal access token with the "Create versions", "Read versions" and "Read projects" scopes, with an expiry date |
 | Secret | `CURSEFORGE_TOKEN` | CurseForge **upload** API token (author portal, API tokens) |
 | Variable | `CURSEFORGE_PROJECT_ID` | Numeric project ID shown on the CurseForge project page |
 
