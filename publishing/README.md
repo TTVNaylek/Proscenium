@@ -15,7 +15,7 @@ Replace the version numbers as releases go on.
 |---|---|
 | Name | Proscenium |
 | Slug / URL | `proscenium` |
-| Summary | Animated title screens described by a JSON file: parallax, light, particles and mouse effects. |
+| Summary | Animated title screens from a single JSON file: parallax layers, auroras and light beams, embers, snow, fireflies, mouse sparks and a logo that drops in. For modpack makers and mod developers. Install it alone to enjoy a three-scene showcase. |
 | Description | `description.md` (its picture only shows once the repository is public) |
 | Icon | `icon.png` (512x512) |
 | Gallery | the pictures in `gallery/` |
