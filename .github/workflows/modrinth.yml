@@ -1,0 +1,55 @@
+name: Modrinth
+
+# Sends an already tagged version to Modrinth only, when the release workflow failed there. GitHub and CurseForge are left
+# alone. Run it by pushing this file on a branch named modrinth-X.Y.Z.
+on:
+  push:
+    branches: ['modrinth-*']
+
+permissions:
+  contents: read
+
+jobs:
+  modrinth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Version
+        run: echo "VERSION=${GITHUB_REF_NAME#modrinth-}" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ env.VERSION }}
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Notes
+        run: |
+          awk -v h="## [$VERSION]" 'index($0,h)==1 {f=1; next} index($0,"## [")==1 {f=0} f' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+          echo "MINECRAFT=$(sed -n 's/^minecraft_version=//p' gradle.properties)" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: ./gradlew build --no-daemon
+
+      # third party action that receives the token: pinned to the commit of v3.3.2
+      - name: Publish
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419
+        with:
+          modrinth-id: proscenium
+          modrinth-featured: false
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: build/libs/proscenium-neoforge-${{ env.MINECRAFT }}-${{ env.VERSION }}.jar
+          name: Proscenium ${{ env.VERSION }}
+          version: ${{ env.VERSION }}
+          version-type: ${{ startsWith(env.VERSION, '0.') && 'beta' || 'release' }}
+          changelog-file: notes.md
+          loaders: neoforge
+          game-versions: ${{ env.MINECRAFT }}
+          java: 21
+          environment: client
+          fail-mode: fail
