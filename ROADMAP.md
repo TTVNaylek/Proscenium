@@ -18,6 +18,7 @@ A feature enters the library once it has proven itself in a real mod and has not
 
 ## Not tied to a version
 
+- Custom interfaces for mod and modpack makers, without or with little code. Design in progress.
 - An in-game theme editor with live preview.
 - Other Minecraft 1.21 releases.
 - Maven coordinates in the README once published.
