@@ -23,6 +23,7 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 | Name | Proscenium |
 | Slug / URL | `proscenium` |
 | Summary | Animated title screens from a single JSON file: parallax layers, auroras and light beams, embers, snow, fireflies, mouse sparks and a logo that drops in. For modpack makers and mod developers. Install it alone to enjoy a three-scene showcase. |
+| Banner | `banner.png`, at the top of the description (`python tools/make_banner.py`) |
 | Description | `description.md` (its picture only shows once the repository is public) |
 | Icon | `icon.png` (512x512) |
 | Gallery | the pictures in `gallery/` |

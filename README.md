@@ -1,3 +1,5 @@
+<p align="center"><img src="publishing/banner.png" alt="Proscenium" width="100%"></p>
+
 # Proscenium
 
 Animated title screens for **Minecraft 1.21.1 / NeoForge**, entirely described by a JSON file. No mixins, no code beyond a

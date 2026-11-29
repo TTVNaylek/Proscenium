@@ -1,3 +1,5 @@
+![Proscenium](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/banner.png)
+
 # Proscenium
 
 **Animated title screens described by a JSON file.** For modpack makers and mod developers: no mixins, a few lines of code,
