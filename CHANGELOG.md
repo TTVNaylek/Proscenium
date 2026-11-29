@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
   scales and draws them, from the player's layout, a resource pack's or the declaration.
 - **In-game HUD editor** (F7, or the Config button of the mod list while a world is open): drag, model, size,
   visibility, undo and redo, save, and export as the mod's default.
+- **Announcements** (`Announcer`): queue and timing of short on-screen messages, drawn by the mod's own elements.
 - Publication of tagged versions to GitHub, Modrinth and CurseForge (`.github/workflows/release.yml`).
 
 ## [0.2.0]

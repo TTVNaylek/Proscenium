@@ -28,6 +28,13 @@ draw representative data.
 - `Hud.LAYER`: name of the GUI layer, to draw right above or below the elements.
 - A model that throws is disabled until the next resource reload (F3+T), with one message in the log.
 
+### Announcements
+
+`Announcer` keeps a queue of short messages (a title and an optional subtitle) and their timing. Create one per kind of
+message, draw it with an element of your own, shown while `current()` has something, and send it messages with `show`.
+`entrance` and `opacity` drive the animation; `waitWhile` holds messages back behind a loading overlay. Keep one element
+per announcer: players then place and style each kind separately.
+
 ### Layouts
 
 Each field comes from the first of: the player's file, `assets/<modid>/ui/hud.json` (yours or a resource pack's), the
