@@ -8,9 +8,9 @@ A feature enters the library once it has proven itself in a real mod and has not
 | Version | Theme | Content | Status |
 |---|---|---|---|
 | 0.2 | Title screens | JSON themes, effects engine, three-scene showcase | in review on Modrinth and CurseForge |
-| 0.3 | Layout editor | Move, hide and restyle on-screen elements from an in-game screen, saved per player | planned |
+| 0.3 | Layout editor and announcements | Move, hide and restyle on-screen elements from an in-game screen, saved per player; queued on-screen messages | done, not published yet |
 | 0.4 | Themed menus | Pause menu, menu sub-screens, tooltips, panels and widgets sharing the title theme | planned |
-| 0.5 | Big moments | Title cards and animated boss bars | planned |
+| 0.5 | Big moments | Animated title cards and boss bars | planned |
 | 0.6 | Choices and voices | Card picking screen, speech bubbles above characters | planned |
 | 0.7 | Books | Illustrated journal screens with animated pages | planned |
 | 0.8 | Sound | Menu music and interface sounds described by the theme | planned |

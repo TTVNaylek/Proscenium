@@ -130,6 +130,17 @@ Ship another default layout in `assets/yourmod/ui/hud.json`; the player's own is
 { "version": 1, "elements": { "yourmod:health": { "anchor": "bottom_left", "x": 10, "y": -10, "scale": 1.5 } } }
 ```
 
+## Announcements
+
+Short messages shown one after the other, such as a title when the player enters a place. The library keeps the queue
+and the timing; your mod draws them with a HUD element of its own, so players place, size and style them.
+
+```java
+Announcer places = Announcer.create(10, 50, 10);          // ticks to appear, to stay, to leave
+places.show(Component.literal("The Roots"), null);        // client thread
+// in your HudModel: places.current() gives the message, opacity() and entrance() animate it
+```
+
 ## Documentation
 
 - [Theme format](docs/theme-format.md)
