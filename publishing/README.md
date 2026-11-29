@@ -34,7 +34,7 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 
 | Field | Value |
 |---|---|
-| Version number | 0.2.0 |
+| Version number | 0.3.0 |
 | Release channel | Beta for the first one |
 | Game version | 1.21.1 |
 | Loader | NeoForge |

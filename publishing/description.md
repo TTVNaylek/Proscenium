@@ -24,6 +24,12 @@ click, and reopen it from the **Config** button of the mod list.
 
 Everything is a **JSON file** a resource pack can replace; press F3+T to reload while you edit.
 
+## A HUD players can arrange
+
+Mod makers declare the parts of their HUD; players move, resize, restyle or hide them from an in-game editor (**F7**), and
+the layout is saved for each of them. Packs can ship their own default layout. On-screen announcements come with a queue
+and their timing.
+
 ## Nothing is lost
 
 Single player, multiplayer, Realms, mods, options, language, accessibility, credits and quit are all there, including the
