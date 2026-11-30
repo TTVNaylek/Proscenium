@@ -1,0 +1,168 @@
+package fr.naylek.proscenium.hud.custom;
+
+import com.google.gson.JsonObject;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** One thing drawn inside an element, at {@code x, y}, when its condition allows. */
+record Part(int x, int y, Condition when, Drawing drawing) {
+    /** What the drawing reads. */
+    record Frame(Function<String, Object> values, net.minecraft.client.player.AbstractClientPlayer player, Font font,
+            boolean sample) {}
+
+    @FunctionalInterface
+    interface Drawing {
+        void draw(GuiGraphics graphics, Frame frame);
+    }
+
+    private static final Set<String> DIRECTIONS = Set.of("right", "left", "up", "down");
+    private static final Set<String> ALIGNMENTS = Set.of("left", "center", "right");
+
+    static Part parse(String where, JsonObject json, Predicate<String> known) {
+        int x = Json.integer(json, where, "x", 0);
+        int y = Json.integer(json, where, "y", 0);
+        Condition when = json.has("when") ? Condition.parse(Json.path(where, "when"), json.get("when"), known)
+                : Condition.ALWAYS;
+        String type = Json.string(json, where, "type");
+        Drawing drawing = switch (type) {
+            case "text" -> text(where, json, known);
+            case "image" -> image(where, json);
+            case "bar" -> bar(where, json, known);
+            case "item" -> item(where, json);
+            default -> throw new FormatException(Json.path(where, "type"), "unknown type " + type);
+        };
+        return new Part(x, y, when, drawing);
+    }
+
+    private static Drawing text(String where, JsonObject json, Predicate<String> known) {
+        String key = Json.optionalString(json, where, "translate", null);
+        Template template = key != null ? null
+                : Template.parse(Json.path(where, "text"), Json.string(json, where, "text"), known);
+        int color = Json.color(json, where, "color", 0xFFFFFFFF);
+        boolean shadow = Json.bool(json, where, "shadow", true);
+        String align = Json.oneOf(json, where, "align", "left", ALIGNMENTS);
+        return (g, frame) -> {
+            String text = template != null ? template.fill(frame.values()) : translated(key, known, frame);
+            int width = frame.font().width(text);
+            int dx = align.equals("center") ? -width / 2 : align.equals("right") ? -width : 0;
+            g.drawString(frame.font(), text, dx, 0, color, shadow);
+        };
+    }
+
+    /** The translation may hold variables; a wrong one shows the translation as it is. */
+    private static String translated(String key, Predicate<String> known, Frame frame) {
+        String raw = Component.translatable(key).getString();
+        try {
+            return Template.parse(key, raw, known).fill(frame.values());
+        } catch (FormatException e) {
+            return raw;
+        }
+    }
+
+    private static Drawing image(String where, JsonObject json) {
+        ResourceLocation texture = location(where, json, "texture");
+        int width = Json.integer(json, where, "width");
+        int height = Json.integer(json, where, "height");
+        int u = Json.integer(json, where, "u", 0);
+        int v = Json.integer(json, where, "v", 0);
+        int sheetW = Json.integer(json, where, "textureWidth", width);
+        int sheetH = Json.integer(json, where, "textureHeight", height);
+        return (g, frame) -> g.blit(texture, 0, 0, u, v, width, height, sheetW, sheetH);
+    }
+
+    private static Drawing bar(String where, JsonObject json, Predicate<String> known) {
+        var value = Json.amount(Json.path(where, "value"), json.get("value"), known);
+        var max = Json.amount(Json.path(where, "max"), json.get("max"), known);
+        int width = Json.integer(json, where, "width");
+        int height = Json.integer(json, where, "height");
+        int color = Json.color(json, where, "color", 0xFFFFFFFF);
+        int background = Json.color(json, where, "background", 0);
+        ResourceLocation texture = json.has("texture") ? location(where, json, "texture") : null;
+        String direction = Json.oneOf(json, where, "direction", "right", DIRECTIONS);
+        return (g, frame) -> {
+            double top = max.apply(frame.values());
+            double part = top > 0 ? Math.clamp(value.apply(frame.values()) / top, 0.0, 1.0) : 0.0;
+            if (background != 0) {
+                g.fill(0, 0, width, height, background);
+            }
+            boolean vertical = direction.equals("up") || direction.equals("down");
+            int filled = (int) Math.round(part * (vertical ? height : width));
+            if (filled <= 0) {
+                return;
+            }
+            int left = direction.equals("left") ? width - filled : 0;
+            int up = direction.equals("up") ? height - filled : 0;
+            int w = vertical ? width : filled;
+            int h = vertical ? filled : height;
+            if (texture != null) {   // l'image garde sa place : la jauge en découvre une partie
+                g.blit(texture, left, up, left, up, w, h, width, height);
+            } else {
+                g.fill(left, up, left + w, up + h, color);
+            }
+        };
+    }
+
+    private static Drawing item(String where, JsonObject json) {
+        String slotName = Json.optionalString(json, where, "slot", null);
+        boolean count = Json.bool(json, where, "count", false);
+        if (slotName != null) {
+            EquipmentSlot slot = switch (slotName) {
+                case "mainhand" -> EquipmentSlot.MAINHAND;
+                case "offhand" -> EquipmentSlot.OFFHAND;
+                case "head" -> EquipmentSlot.HEAD;
+                case "chest" -> EquipmentSlot.CHEST;
+                case "legs" -> EquipmentSlot.LEGS;
+                case "feet" -> EquipmentSlot.FEET;
+                default -> throw new FormatException(Json.path(where, "slot"),
+                        "expected mainhand, offhand, head, chest, legs or feet");
+            };
+            // dans l'éditeur, un emplacement vide montrerait du vide
+            return (g, frame) -> {
+                ItemStack worn = frame.player().getItemBySlot(slot);
+                render(g, frame, worn.isEmpty() && frame.sample() ? new ItemStack(sample(slot)) : worn, count);
+            };
+        }
+        ResourceLocation id = location(where, json, "item");
+        return (g, frame) -> render(g, frame, new ItemStack(BuiltInRegistries.ITEM.get(id)), count);
+    }
+
+    /** What the editor shows for an empty slot. */
+    private static Item sample(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> Items.IRON_HELMET;
+            case CHEST -> Items.IRON_CHESTPLATE;
+            case LEGS -> Items.IRON_LEGGINGS;
+            case FEET -> Items.IRON_BOOTS;
+            case OFFHAND -> Items.SHIELD;
+            default -> Items.IRON_SWORD;
+        };
+    }
+
+    private static void render(GuiGraphics g, Frame frame, ItemStack stack, boolean count) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        g.renderItem(stack, 0, 0);
+        if (count) {
+            g.renderItemDecorations(frame.font(), stack, 0, 0);
+        }
+    }
+
+    private static ResourceLocation location(String where, JsonObject json, String key) {
+        ResourceLocation id = ResourceLocation.tryParse(Json.string(json, where, key));
+        if (id == null) {
+            throw new FormatException(Json.path(where, key), "expected namespace:path in lower case");
+        }
+        return id;
+    }
+}

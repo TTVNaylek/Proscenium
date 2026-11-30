@@ -37,6 +37,8 @@ public final class Hud {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static volatile Map<ResourceLocation, HudElement> elements = Map.of();
+    /** Elements described by files, replaced at each reload; drawn after those declared in code. */
+    private static volatile Map<ResourceLocation, HudElement> fromFiles = Map.of();
     private static final Map<String, Map<String, PartialPlacement>> PACK = new LinkedHashMap<>();
     private static final Map<String, Map<String, PartialPlacement>> PLAYER = new LinkedHashMap<>();
     private static final Set<ResourceLocation> BROKEN = new HashSet<>();
@@ -59,12 +61,51 @@ public final class Hud {
     }
 
     /**
+     * Replaces the elements described by files. Used by the library when resources are reloaded; one using the identifier
+     * of an element declared in code is ignored.
+     *
+     * @param read the elements read from the files
+     */
+    public static synchronized void replaceFileElements(List<HudElement> read) {
+        Map<ResourceLocation, HudElement> next = new LinkedHashMap<>();
+        for (HudElement element : read) {
+            if (elements.containsKey(element.id())) {
+                LOGGER.warn("HUD element {} of a file ignored: a mod declares it", element.id());
+            } else {
+                next.put(element.id(), element);
+            }
+        }
+        fromFiles = next;
+        BROKEN.clear();
+    }
+
+    /**
+     * Whether some elements come from files.
+     *
+     * @return true if at least one element is described by a file
+     */
+    public static boolean hasFileElements() {
+        return !fromFiles.isEmpty();
+    }
+
+    private static List<HudElement> all() {
+        List<HudElement> all = new ArrayList<>(elements.values());
+        all.addAll(fromFiles.values());
+        return all;
+    }
+
+    private static HudElement find(ResourceLocation id) {
+        HudElement element = elements.get(id);
+        return element != null ? element : fromFiles.get(id);
+    }
+
+    /**
      * Mods having declared elements.
      *
      * @return their identifiers, in order of declaration
      */
     public static List<String> mods() {
-        return elements.keySet().stream().map(ResourceLocation::getNamespace).distinct().toList();
+        return all().stream().map(e -> e.id().getNamespace()).distinct().toList();
     }
 
     /**
@@ -74,7 +115,7 @@ public final class Hud {
      * @return its elements, in order of declaration
      */
     public static List<HudElement> elements(String modId) {
-        return new ArrayList<>(elements.values()).stream().filter(e -> e.id().getNamespace().equals(modId)).toList();
+        return all().stream().filter(e -> e.id().getNamespace().equals(modId)).toList();
     }
 
     /**
@@ -96,7 +137,7 @@ public final class Hud {
      * @throws IllegalArgumentException if no element has this identifier
      */
     public static Placement defaultPlacement(ResourceLocation id) {
-        HudElement element = elements.get(id);
+        HudElement element = find(id);
         if (element == null) {
             throw new IllegalArgumentException("Unknown HUD element: " + id);
         }
@@ -190,7 +231,7 @@ public final class Hud {
      */
     public static Optional<Box> bounds(ResourceLocation id, int screenW, int screenH) {
         Minecraft minecraft = Minecraft.getInstance();
-        HudElement element = elements.get(id);
+        HudElement element = find(id);
         if (element == null || minecraft.player == null || BROKEN.contains(id)) {
             return Optional.empty();
         }
@@ -275,7 +316,7 @@ public final class Hud {
             return;
         }
         HudContext context = new HudContext(minecraft, minecraft.player, partialTick, false);
-        for (HudElement element : elements.values()) {
+        for (HudElement element : all()) {
             bounds(element.id(), graphics.guiWidth(), graphics.guiHeight()).ifPresent(box -> {
                 Placement placement = placement(element.id());
                 draw(graphics, element, model(element, placement), box,
