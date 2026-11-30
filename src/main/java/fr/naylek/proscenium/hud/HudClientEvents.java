@@ -1,5 +1,6 @@
 package fr.naylek.proscenium.hud;
 
+import fr.naylek.proscenium.hud.custom.CustomHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
@@ -23,7 +24,10 @@ public final class HudClientEvents {
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CROSSHAIR, Hud.LAYER,
                 (graphics, delta) -> Hud.render(graphics, delta.getGameTimeDeltaPartialTick(false))));
         modBus.addListener((RegisterClientReloadListenersEvent event) ->
-                event.registerReloadListener((ResourceManagerReloadListener) manager -> Hud.reload()));
+                event.registerReloadListener((ResourceManagerReloadListener) manager -> {
+                    Hud.reload();
+                    CustomHud.reload(manager);
+                }));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             if (!Minecraft.getInstance().isPaused()) {
                 Announcer.tickAll();

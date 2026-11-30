@@ -9,10 +9,13 @@ Every element is shown with sample data, even where it would normally be empty.
 |---|---|
 | Select | click an element |
 | Move | drag it; it sticks to the edges, the center and the other elements (hold **Alt** to move freely) |
-| Move precisely | arrow keys: 1 pixel, 10 with **Shift** |
+| Move precisely | arrow keys (rebindable): 1 pixel, 10 with **Shift** |
 | Model, size, hide, reset | panel on the opposite side of the screen |
-| Undo, redo | buttons, **Ctrl+Z**, **Ctrl+Y** |
+| Undo, redo | buttons, **Ctrl+Z**, **Ctrl+Y** or **Ctrl+Shift+Z** (rebindable) |
 | Save | "Save": the layout goes to `config/proscenium/hud/<modid>.json` |
+
+Every key of the editor is changed in **Options > Controls**, category Proscenium. Undo and redo start on the Z and Y of
+your keyboard, AZERTY included.
 
 Sizes go from 50 % to 200 %, in steps that always land on whole screen pixels, so how many there are depends on the screen
 and the interface scale.

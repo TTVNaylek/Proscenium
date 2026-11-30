@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Equipment",
+  "anchor": "bottom_right",
+  "x": -4,
+  "y": -4,
+  "width": 62,
+  "height": 88,
+  "when": { "var": "gamemode", "is": ["survival", "adventure"] },
+  "parts": [
+    { "type": "item", "x": 0, "y": 0, "slot": "head", "count": true },
+    { "type": "text", "x": 20, "y": 5, "text": "{head_durability}", "when": { "var": "head_max_durability", "above": 0 } },
+    { "type": "item", "x": 0, "y": 18, "slot": "chest", "count": true },
+    { "type": "text", "x": 20, "y": 23, "text": "{chest_durability}", "when": { "var": "chest_max_durability", "above": 0 } },
+    { "type": "item", "x": 0, "y": 36, "slot": "legs", "count": true },
+    { "type": "text", "x": 20, "y": 41, "text": "{legs_durability}", "when": { "var": "legs_max_durability", "above": 0 } },
+    { "type": "item", "x": 0, "y": 54, "slot": "feet", "count": true },
+    { "type": "text", "x": 20, "y": 59, "text": "{feet_durability}", "when": { "var": "feet_max_durability", "above": 0 } },
+    { "type": "text", "x": 62, "y": 78, "align": "right", "text": "{ping} ms  {fps} fps", "color": "AAAAAA" }
+  ]
+}

@@ -2,7 +2,7 @@
 
 # Proscenium
 
-**Animated title screens described by a JSON file.** For modpack makers and mod developers: no mixins, a few lines of code,
+**Title screens and HUD described by JSON files.** For modpack makers and mod developers: no mixins, a few lines of code,
 and your main menu comes alive.
 
 ![Northern camp](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/1-aurora.png)
@@ -32,6 +32,14 @@ Mod makers declare the parts of their HUD; players move, resize, restyle or hide
 the layout is saved for each of them. Packs can ship their own default layout. On-screen announcements come with a queue
 and their timing.
 
+## A HUD written in JSON
+
+No Java needed: one file adds an element with texts, bars, images and items. Show your position, the time, the ping, the
+armor left, or a warning when health is low. Press F3+T to reload, F7 to place it.
+[Read the guide](https://github.com/TTVNaylek/Proscenium/wiki/Custom-HUD).
+
+![Custom HUD](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/custom-hud.png)
+
 ## Nothing is lost
 
 Single player, multiplayer, Realms, mods, options, language, accessibility, credits and quit are all there, including the
@@ -49,3 +57,8 @@ Full instructions, theme format and examples: https://github.com/TTVNaylek/Prosc
 ## Requirements
 
 Minecraft 1.21.1, NeoForge 21.1.267 or newer. Client side. No other dependency. MIT license.
+
+## Modpacks, videos and other mods
+
+**Use it freely**: include it in any modpack, public, private or monetised, ship it with your mod, record and monetise
+videos. No need to ask. The full terms are the [MIT license](https://github.com/TTVNaylek/Proscenium/blob/main/LICENSE).

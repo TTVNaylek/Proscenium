@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- **Custom HUD**: elements described by JSON files, with texts, images, bars and items, from `config/proscenium/elements/`
+  or `assets/<namespace>/proscenium/hud/`. Read again by F3+T.
+- Variables for the player, the place, the world, the held item, the armor, potion effects and the ping, and display
+  conditions written in JSON.
+- `HudVariables`: mods add their own variables.
+- Every key of the HUD editor can be changed in the controls menu; undo and redo follow the keyboard layout.
+- Full documentation in `docs/wiki` and examples in `docs/examples`.
+
+### Changed
+- The built-in showcase also steps aside when elements come from files.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

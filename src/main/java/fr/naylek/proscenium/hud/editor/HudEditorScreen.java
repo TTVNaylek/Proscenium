@@ -1,5 +1,6 @@
 package fr.naylek.proscenium.hud.editor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.ProsceniumConfig;
 import fr.naylek.proscenium.hud.Box;
@@ -16,8 +17,10 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -111,9 +114,17 @@ public final class HudEditorScreen extends Screen {
 
     private Button barButton(List<Button> bar, String key, int width, Runnable action) {
         Button button = Button.builder(Component.translatable("proscenium.hud." + key), b -> action.run())
-                .size(width, 16).tooltip(Tooltip.create(Component.translatable("proscenium.hud." + key + ".tooltip"))).build();
+                .size(width, 16).tooltip(Tooltip.create(tooltip(key))).build();
         bar.add(button);
         return button;
+    }
+
+    /** Undo and redo name the shortcut the player chose. */
+    private static Component tooltip(String key) {
+        HudKeys.all();
+        KeyMapping shortcut = key.equals("undo") ? HudKeys.undo : key.equals("redo") ? HudKeys.redo : null;
+        return shortcut == null ? Component.translatable("proscenium.hud." + key + ".tooltip")
+                : Component.translatable("proscenium.hud." + key + ".tooltip", shortcut.getTranslatedKeyMessage());
     }
 
     /** One row at the top, or two where the screen is too narrow to leave the corners free. */
@@ -395,8 +406,9 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        int dx = keyCode == GLFW.GLFW_KEY_LEFT ? -1 : keyCode == GLFW.GLFW_KEY_RIGHT ? 1 : 0;
-        int dy = keyCode == GLFW.GLFW_KEY_UP ? -1 : keyCode == GLFW.GLFW_KEY_DOWN ? 1 : 0;
+        HudKeys.all();
+        int dx = HudKeys.is(HudKeys.left, keyCode, scanCode) ? -1 : HudKeys.is(HudKeys.right, keyCode, scanCode) ? 1 : 0;
+        int dy = HudKeys.is(HudKeys.up, keyCode, scanCode) ? -1 : HudKeys.is(HudKeys.down, keyCode, scanCode) ? 1 : 0;
         if ((dx != 0 || dy != 0) && selected != null && !dragging) {
             int step = hasShiftDown() ? 10 : 1;
             boxes(0F).forEach((element, box) -> {
@@ -406,14 +418,15 @@ public final class HudEditorScreen extends Screen {
             });
             return true;
         }
-        if (hasControlDown() && !dragging) {
-            // les codes de touche suivent le clavier américain : le nom donne la lettre du clavier du joueur (AZERTY)
-            String letter = GLFW.glfwGetKeyName(keyCode, scanCode);
-            boolean z = letter == null ? keyCode == GLFW.GLFW_KEY_Z : letter.equalsIgnoreCase("z");
-            boolean y = letter == null ? keyCode == GLFW.GLFW_KEY_Y : letter.equalsIgnoreCase("y");
-            if (z || y) {
+        if (!dragging) {
+            var key = InputConstants.getKey(keyCode, scanCode);
+            boolean undoes = HudKeys.undo.isActiveAndMatches(key);
+            boolean redoes = HudKeys.redo.isActiveAndMatches(key)
+                    // l'habitude Ctrl+Maj+Z rétablit aussi
+                    || hasShiftDown() && hasControlDown() && HudKeys.is(HudKeys.undo, keyCode, scanCode);
+            if (undoes || redoes) {
                 commit();
-                step(y || hasShiftDown() ? history.redo() : history.undo());
+                step(redoes ? history.redo() : history.undo());
                 return true;
             }
         }
@@ -422,7 +435,8 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (!dragging && keyCode >= GLFW.GLFW_KEY_RIGHT && keyCode <= GLFW.GLFW_KEY_UP) {
+        if (!dragging && Stream.of(HudKeys.left, HudKeys.right, HudKeys.up, HudKeys.down)
+                .anyMatch(mapping -> HudKeys.is(mapping, keyCode, scanCode))) {
             commit();
         }
         return super.keyReleased(keyCode, scanCode, modifiers);
