@@ -68,6 +68,8 @@ jobs:
           version: ${{ env.VERSION }}
           # beta until 1.0
           version-type: ${{ startsWith(env.VERSION, '0.') && 'beta' || 'release' }}
+          # on GitHub the published version stays the "Latest" one, even before 1.0
+          github-prerelease: false
           changelog-file: notes.md
           loaders: neoforge
           game-versions: ${{ env.MINECRAFT }}

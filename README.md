@@ -2,12 +2,17 @@
 
 # Proscenium
 
-Animated title screens for **Minecraft 1.21.1 / NeoForge**, entirely described by a JSON file. No mixins, no code beyond a
-few lines; client side only.
+A client side interface library for **Minecraft 1.21.1 / NeoForge**:
+
+- **Animated title screens**, entirely described by a JSON file;
+- a **movable HUD**: your mod declares its elements and their styles, players arrange them with an in-game editor (**F7**);
+- queued **on-screen announcements**.
+
+No mixins, a few lines of code. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
 
 ![The three scenes of the built-in showcase](docs/showcase.png)
 
-## What you can build
+## Title screens: what you can build
 
 - **Parallax** layers that follow the mouse.
 - **Moving scenery**: endless scrolling, floating, swaying spotlights, animated sprite sheets, breathing opacity.
