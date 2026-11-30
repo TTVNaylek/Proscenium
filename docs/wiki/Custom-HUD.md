@@ -26,6 +26,14 @@ like any other element. Everything is read on the client: it works on servers th
 }
 ```
 
+The [`vitals.json`](https://github.com/TTVNaylek/Proscenium/blob/main/docs/examples/vitals.json) example, when health is low:
+
+![Position, direction, time, health and food bars, with a low health warning](images/custom-hud-vitals.png)
+
+The [`equipment.json`](https://github.com/TTVNaylek/Proscenium/blob/main/docs/examples/equipment.json) example: worn armor, uses left, ping and frame rate.
+
+![Four armor pieces with their durability, then ping and frames per second](images/custom-hud-equipment.png)
+
 More complete examples: [`docs/examples`](https://github.com/TTVNaylek/Proscenium/tree/main/docs/examples).
 
 ## Where the files go

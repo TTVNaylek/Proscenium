@@ -2,6 +2,8 @@
 
 A client side interface library for **Minecraft 1.21.1 / NeoForge**.
 
+![A custom HUD element with a low health warning](images/custom-hud-vitals.png)
+
 | I want to... | Page |
 |---|---|
 | Add my own HUD with JSON, no Java (modpacks, resource packs) | [Custom HUD](Custom-HUD) |
