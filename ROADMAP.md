@@ -7,9 +7,9 @@ A feature enters the library once it has proven itself in a real mod and has not
 
 | Version | Theme | Content | Status |
 |---|---|---|---|
-| 0.2 | Title screens | JSON themes, effects engine, three-scene showcase | in review on Modrinth and CurseForge |
-| 0.3 | Layout editor and announcements | Move, hide and restyle on-screen elements from an in-game screen, saved per player; queued on-screen messages | done, not published yet |
-| 0.4 | Custom HUD | Texts, images, bars and items described in JSON, with variables and display conditions, arranged in the editor; developers add their own variables | planned |
+| 0.2 | Title screens | JSON themes, effects engine, three-scene showcase | published |
+| 0.3 | Layout editor and announcements | Move, hide and restyle on-screen elements from an in-game screen, saved per player; queued on-screen messages | published (2026-11-29) |
+| 0.4 | Custom HUD | Texts, images, bars and items described in JSON, with variables and display conditions, arranged in the editor; developers add their own variables; rebindable editor shortcuts; full documentation | in design |
 | 0.5 | Custom screens | Panels and buttons described in JSON (command, link, open a screen, close), opened by a key or a command; developers add their own actions | planned |
 | 0.6 | Themed menus | Pause menu, menu sub-screens, tooltips, panels and widgets sharing the title theme | planned |
 | 0.7 | Big moments | Animated title cards and boss bars | planned |
