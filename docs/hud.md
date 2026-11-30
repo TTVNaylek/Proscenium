@@ -5,6 +5,8 @@
 Open the editor with **F7** (rebindable) or with the **Config** button of Proscenium in the mod list while a world is open.
 Every element is shown with sample data, even where it would normally be empty.
 
+![The editor: a selected element, its panel, and the Undo, Redo, Reset, Save and Close buttons](wiki/images/hud-editor.png)
+
 | Action | How |
 |---|---|
 | Select | click an element |

@@ -29,7 +29,10 @@ def main():
         pages = sorted((ROOT / "docs" / "wiki").glob("*.md"))
         for page in pages:
             shutil.copy(page, wiki / page.name)
-        shutil.copy(ROOT / "docs" / "hud.md", wiki / "HUD-Editor.md")
+        shutil.copytree(ROOT / "docs" / "wiki" / "images", wiki / "images", dirs_exist_ok=True)
+        # the editor guide lives one folder up in the repository
+        editor = (ROOT / "docs" / "hud.md").read_text(encoding="utf-8").replace("](wiki/images/", "](images/")
+        (wiki / "HUD-Editor.md").write_text(editor, encoding="utf-8", newline="\n")
         names = sorted([page.stem for page in pages] + ["HUD-Editor"], key=lambda name: (name != "Home", name))
         (wiki / "_Sidebar.md").write_text("".join(f"- [{n.replace('-', ' ')}]({n})\n" for n in names), encoding="utf-8",
                                           newline="\n")

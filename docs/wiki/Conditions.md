@@ -2,6 +2,8 @@
 
 `when` decides whether an element, or one of its parts, is shown. It is plain JSON.
 
+![The same element at full health, then at low health where a warning appears](images/conditions-low-health.png)
+
 | Form | True when |
 |---|---|
 | `{ "var": "health", "below": 6 }` | the value is lower (also `above`) |
