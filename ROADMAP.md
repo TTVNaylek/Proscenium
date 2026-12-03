@@ -22,4 +22,5 @@ A feature enters the library once it has proven itself in a real mod and has not
 
 - An in-game theme editor with live preview.
 - Other Minecraft 1.21 releases.
+- **Fabric**, from the same sources (common code plus a small NeoForge part and a small Fabric part).
 - Maven coordinates in the README once published.
