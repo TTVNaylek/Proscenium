@@ -2,7 +2,7 @@
 
 # Proscenium
 
-**Title screens and HUD described by JSON files.** For modpack makers and mod developers: no mixins, a few lines of code,
+**Title screens and HUD described by JSON files.** For modpack makers and mod developers: no mixins on NeoForge, a few lines of code,
 and your main menu comes alive.
 
 ![Northern camp](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/1-aurora.png)
@@ -56,7 +56,7 @@ Full instructions, theme format and examples: https://github.com/TTVNaylek/Prosc
 
 ## Requirements
 
-Minecraft 1.21.1, NeoForge 21.1.267 or newer. Client side. No other dependency. MIT license.
+Minecraft 1.21.1, NeoForge 21.1.267 or newer, or Fabric with Fabric API (Mod Menu optional). Client side. MIT license.
 
 ## Modpacks, videos and other mods
 
