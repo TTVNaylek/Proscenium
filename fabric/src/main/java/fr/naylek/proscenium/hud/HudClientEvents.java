@@ -1,0 +1,39 @@
+package fr.naylek.proscenium.hud;
+
+import fr.naylek.proscenium.hud.custom.CustomHud;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+/** Hooks the HUD into the game. Used by the library itself; mods have nothing to call here. */
+public final class HudClientEvents {
+    private HudClientEvents() {}
+
+    /** Registers the drawing, the reloading of layout files and the announcements. */
+    public static void register() {
+        HudRenderCallback.EVENT.register((graphics, delta) -> Hud.render(graphics, delta.getGameTimeDeltaPartialTick(false)));
+        ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+            @Override
+            public ResourceLocation getFabricId() {
+                return Hud.LAYER;
+            }
+
+            @Override
+            public void onResourceManagerReload(ResourceManager manager) {
+                Hud.reload();
+                CustomHud.reload(manager);
+            }
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+            if (!minecraft.isPaused()) {
+                Announcer.tickAll();
+            }
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> Announcer.clearAll());
+    }
+}

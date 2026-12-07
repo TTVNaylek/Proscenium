@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "proscenium",
+  "version": "${version}",
+  "name": "Proscenium",
+  "description": "Animated title screens described by a JSON file, a HUD players can arrange, and a HUD written in JSON. Installed alone, it shows a three-scene showcase.",
+  "authors": ["Naylek"],
+  "contact": {
+    "homepage": "https://github.com/TTVNaylek/Proscenium",
+    "issues": "https://github.com/TTVNaylek/Proscenium/issues",
+    "sources": "https://github.com/TTVNaylek/Proscenium"
+  },
+  "license": "MIT",
+  "icon": "proscenium.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["fr.naylek.proscenium.ProsceniumClient"],
+    "modmenu": ["fr.naylek.proscenium.fabric.ModMenuEntry"]
+  },
+  "mixins": ["proscenium.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft}",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

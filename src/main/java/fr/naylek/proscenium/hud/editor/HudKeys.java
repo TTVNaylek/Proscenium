@@ -3,6 +3,8 @@ package fr.naylek.proscenium.hud.editor;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.lwjgl.glfw.GLFW;
@@ -40,8 +42,39 @@ public final class HudKeys {
         return mappings;
     }
 
+    /** -1, 0 or 1: the horizontal step of this key. */
+    static int horizontal(int keyCode, int scanCode) {
+        all();
+        return is(left, keyCode, scanCode) ? -1 : is(right, keyCode, scanCode) ? 1 : 0;
+    }
+
+    /** -1, 0 or 1: the vertical step of this key. */
+    static int vertical(int keyCode, int scanCode) {
+        all();
+        return is(up, keyCode, scanCode) ? -1 : is(down, keyCode, scanCode) ? 1 : 0;
+    }
+
+    static boolean undoes(int keyCode, int scanCode) {
+        all();
+        return undo.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode));
+    }
+
+    static boolean redoes(int keyCode, int scanCode) {
+        all();
+        return redo.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))
+                // l'habitude Ctrl+Maj+Z rétablit aussi
+                || Screen.hasShiftDown() && Screen.hasControlDown() && is(undo, keyCode, scanCode);
+    }
+
+    /** Name of the shortcut of {@code "undo"} or {@code "redo"}, null for anything else. */
+    static Component shortcutName(String action) {
+        all();
+        KeyMapping mapping = action.equals("undo") ? undo : action.equals("redo") ? redo : null;
+        return mapping == null ? null : mapping.getTranslatedKeyMessage();
+    }
+
     /** True if this key is the one of the mapping, whatever the modifiers held. */
-    static boolean is(KeyMapping mapping, int keyCode, int scanCode) {
+    private static boolean is(KeyMapping mapping, int keyCode, int scanCode) {
         return mapping.getKey().equals(InputConstants.getKey(keyCode, scanCode));
     }
 

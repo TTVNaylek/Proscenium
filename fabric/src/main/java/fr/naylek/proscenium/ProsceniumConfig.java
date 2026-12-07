@@ -1,0 +1,101 @@
+package fr.naylek.proscenium;
+
+import fr.naylek.proscenium.platform.Platform;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Client settings ({@code config/proscenium-client.toml}), the same file as on NeoForge. */
+public final class ProsceniumConfig {
+    private static final Logger LOGGER = LoggerFactory.getLogger("proscenium");
+    private static final Pattern LINE = Pattern.compile("^\\s*(\\w+)\\s*=\\s*\"(.*)\"\\s*$");
+
+    enum Showcase {
+        /** Only while no other installed mod depends on the library. */
+        AUTO,
+        ALWAYS,
+        NEVER
+    }
+
+    private static Showcase showcase = Showcase.AUTO;
+    private static String hudSources = "";
+
+    private ProsceniumConfig() {}
+
+    private static Path file() {
+        return Platform.configDir().resolve("proscenium-client.toml");
+    }
+
+    static void load() {
+        try {
+            if (!Files.exists(file())) {
+                save();
+                return;
+            }
+            for (String line : Files.readAllLines(file(), StandardCharsets.UTF_8)) {
+                Matcher found = LINE.matcher(line);
+                if (!found.matches()) {
+                    continue;
+                }
+                if (found.group(1).equals("showcase")) {
+                    try {
+                        showcase = Showcase.valueOf(found.group(2).toUpperCase(Locale.ROOT));
+                    } catch (IllegalArgumentException e) {
+                        LOGGER.warn("Unknown value for showcase: {}", found.group(2));
+                    }
+                } else if (found.group(1).equals("hudSourcePath")) {
+                    hudSources = found.group(2);
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Could not read {}", file(), e);
+        }
+    }
+
+    private static void save() {
+        String text = """
+                #Replace the title screen with the Proscenium showcase.
+                #AUTO: only while no installed mod uses the library. ALWAYS or NEVER: as stated.
+                showcase = "%s"
+                #For mod makers: resource folder of your sources, such as D:/mymod/src/main/resources.
+                hudSourcePath = "%s"
+                """.formatted(showcase.name(), hudSources);
+        try {
+            Files.createDirectories(file().getParent());
+            Files.writeString(file(), text, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            LOGGER.warn("Could not write {}", file(), e);
+        }
+    }
+
+    static Showcase showcase() {
+        return showcase;
+    }
+
+    /**
+     * Resource folder where the HUD editor exports default layouts.
+     *
+     * @return the configured folder, empty if none is set or it does not exist
+     */
+    public static Optional<Path> hudSourceFolder() {
+        String path = hudSources.trim();
+        try {
+            return path.isEmpty() ? Optional.empty() : Optional.of(Path.of(path)).filter(Files::isDirectory);
+        } catch (InvalidPathException e) {
+            return Optional.empty();
+        }
+    }
+
+    static void hideShowcase() {
+        showcase = Showcase.NEVER;
+        save();
+    }
+}

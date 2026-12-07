@@ -4,6 +4,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Added
+- **Fabric** version for Minecraft 1.21.1 (needs Fabric API; Mod Menu optional, for the mod list button and "Config").
+- `TitleScreens.use(theme)`: replace the title screen in one line, the same on both loaders.
+
+### Differences on Fabric
+- The editor shortcuts (arrows, Ctrl+Z, Ctrl+Y) are fixed; only the key opening the editor can be changed.
+- The "Mods" button of a themed title screen shows only when Mod Menu is installed.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added

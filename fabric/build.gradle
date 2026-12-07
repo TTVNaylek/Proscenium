@@ -1,0 +1,63 @@
+plugins {
+    id 'java-library'
+    id 'fabric-loom' version "${loom_version}"
+}
+
+// version, game version and names come from the NeoForge project: one place to change them
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+
+version = shared.mod_version
+group = shared.mod_group_id
+
+base {
+    archivesName = "${shared.mod_id}-fabric-${shared.minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+repositories {
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${shared.minecraft_version}"
+    // the same names as the NeoForge sources
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modCompileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+}
+
+// the shared sources, without the classes that only make sense on NeoForge (this project has its own)
+def common = tasks.register('commonSources', Sync) {
+    from '../src/main/java'
+    into layout.buildDirectory.dir('common')
+    exclude 'fr/naylek/proscenium/platform/Platform.java'
+    exclude 'fr/naylek/proscenium/Proscenium.java'
+    exclude 'fr/naylek/proscenium/ProsceniumClient.java'
+    exclude 'fr/naylek/proscenium/ProsceniumConfig.java'
+    exclude 'fr/naylek/proscenium/hud/HudClientEvents.java'
+    exclude 'fr/naylek/proscenium/hud/editor/HudKeys.java'
+}
+
+sourceSets.main {
+    java.srcDir common
+    resources.srcDir '../src/main/resources'
+}
+
+processResources {
+    def values = [version: version, minecraft: shared.minecraft_version]
+    inputs.properties values
+    filesMatching('fabric.mod.json') { expand values }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    from('../LICENSE')
+}

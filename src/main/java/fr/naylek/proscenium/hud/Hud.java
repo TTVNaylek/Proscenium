@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import fr.naylek.proscenium.platform.Platform;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +21,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 /**
@@ -347,7 +347,7 @@ public final class Hud {
     }
 
     private static Path playerFile(String modId) {
-        return FMLPaths.CONFIGDIR.get().resolve("proscenium").resolve("hud").resolve(modId + ".json");
+        return Platform.configDir().resolve("proscenium").resolve("hud").resolve(modId + ".json");
     }
 
     private static synchronized Map<String, PartialPlacement> playerLayer(String modId) {

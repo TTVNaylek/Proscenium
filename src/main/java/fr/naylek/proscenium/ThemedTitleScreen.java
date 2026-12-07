@@ -3,6 +3,7 @@ package fr.naylek.proscenium;
 import com.mojang.authlib.minecraft.BanDetails;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.realmsclient.RealmsMainScreen;
+import fr.naylek.proscenium.platform.Platform;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,8 +20,6 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.gui.ModListScreen;
 
 /**
  * A title screen entirely described by a {@link TitleTheme}: logo and button column on the left, animated background behind.
@@ -125,8 +124,11 @@ public class ThemedTitleScreen extends Screen {
                         minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this));
             }
             case "mods" -> {
-                key = "fml.menu.mods";
-                action = () -> minecraft.setScreen(new ModListScreen(this));
+                if (!Platform.hasModList()) {
+                    return null;
+                }
+                key = "proscenium.menu.mods";
+                action = () -> Platform.modList(this).ifPresent(minecraft::setScreen);
             }
             case "options" -> {
                 key = "menu.options";
@@ -206,8 +208,7 @@ public class ThemedTitleScreen extends Screen {
 
         g.drawString(font, theme.brand() + " " + version(theme.modId()), 4, height - 21,
                 TitleTheme.rgb(theme.colors().brandText()));
-        g.drawString(font, "Minecraft " + SharedConstants.getCurrentVersion().getName() + " - NeoForge "
-                + version("neoforge"), 4, height - 11, TitleTheme.rgb(theme.colors().versionText()));
+        g.drawString(font, "Minecraft " + SharedConstants.getCurrentVersion().getName() + " - " + Platform.loader(), 4, height - 11, TitleTheme.rgb(theme.colors().versionText()));
 
         effects.sparks(g, mouseX, mouseY);
 
@@ -289,8 +290,7 @@ public class ThemedTitleScreen extends Screen {
     }
 
     private static String version(String modId) {
-        return ModList.get().getModContainerById(modId)
-                .map(mod -> mod.getModInfo().getVersion().toString()).orElse("?");
+        return Platform.modVersion(modId);
     }
 
     @Override

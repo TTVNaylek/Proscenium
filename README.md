@@ -2,14 +2,14 @@
 
 # Proscenium
 
-A client side interface library for **Minecraft 1.21.1 / NeoForge**:
+A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **Fabric**:
 
 - **Animated title screens**, entirely described by a JSON file;
 - a **movable HUD**: your mod declares its elements and their styles, players arrange them with an in-game editor (**F7**);
 - a **custom HUD** written in JSON, no Java needed ([guide](docs/wiki/Custom-HUD.md));
 - queued **on-screen announcements**.
 
-No mixins, a few lines of code. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
+A few lines of code; no mixin on NeoForge, a single small one on Fabric. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
 
 ![The three scenes of the built-in showcase](docs/showcase.png)
 
@@ -107,6 +107,20 @@ Describe your screen in `assets/yourmod/ui/title.json`: see the [theme format](d
 [showcase themes](src/main/resources/assets/proscenium/showcase).
 
 `ParallaxBackground.render` also works on its own, for instance behind the sub-screens of the main menu.
+
+## On Fabric
+
+The jar is `proscenium-fabric-1.21.1-<version>.jar`, with Fabric API; Mod Menu is optional. Build it with
+`./gradlew -p fabric build`, run it with `./gradlew -p fabric runClient`.
+
+In your mod, in your client initializer (the same call works on NeoForge):
+
+```java
+TitleScreens.use(ResourceLocation.fromNamespaceAndPath("yourmod", "ui/title.json"));
+```
+
+Declare the dependency in `fabric.mod.json` (`"depends": { "proscenium": ">=0.5.0" }`), which also switches the showcase
+off. Themes, HUD elements, custom HUD files and announcements are the same as on NeoForge.
 
 ## Movable HUD
 
