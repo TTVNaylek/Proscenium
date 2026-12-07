@@ -10,13 +10,14 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
  * The only mixin of the library: Fabric has no event letting a mod replace a screen that opens. It acts right before the
- * game stores the screen, so that the title screen the game creates itself is seen too.
+ * game stores the screen, so that the title screen the game creates itself is seen too; two instructions earlier than the
+ * field write, which has already read the argument by then.
  */
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
     @ModifyVariable(method = "setScreen", argsOnly = true, at = @At(value = "FIELD",
             target = "Lnet/minecraft/client/Minecraft;screen:Lnet/minecraft/client/gui/screens/Screen;",
-            opcode = Opcodes.PUTFIELD))
+            opcode = Opcodes.PUTFIELD, shift = At.Shift.BY, by = -2))
     private Screen proscenium$replace(Screen screen) {
         return ProsceniumClient.opening(screen);
     }
