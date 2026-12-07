@@ -1,8 +1,8 @@
 package fr.naylek.proscenium.hud.editor;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.ProsceniumConfig;
+import fr.naylek.proscenium.platform.Platform;
 import fr.naylek.proscenium.hud.Box;
 import fr.naylek.proscenium.hud.Hud;
 import fr.naylek.proscenium.hud.HudContext;
@@ -17,10 +17,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -28,7 +26,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.ModList;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
@@ -121,10 +118,9 @@ public final class HudEditorScreen extends Screen {
 
     /** Undo and redo name the shortcut the player chose. */
     private static Component tooltip(String key) {
-        HudKeys.all();
-        KeyMapping shortcut = key.equals("undo") ? HudKeys.undo : key.equals("redo") ? HudKeys.redo : null;
+        Component shortcut = HudKeys.shortcutName(key);
         return shortcut == null ? Component.translatable("proscenium.hud." + key + ".tooltip")
-                : Component.translatable("proscenium.hud." + key + ".tooltip", shortcut.getTranslatedKeyMessage());
+                : Component.translatable("proscenium.hud." + key + ".tooltip", shortcut);
     }
 
     /** One row at the top, or two where the screen is too narrow to leave the corners free. */
@@ -202,7 +198,7 @@ public final class HudEditorScreen extends Screen {
         if (modId == null) {
             graphics.drawCenteredString(font, Component.translatable("proscenium.hud.empty"), width / 2, height / 2 - 20, 0xFFFFFFFF);
         } else if (Hud.mods().size() > 1) {
-            String name = ModList.get().getModContainerById(modId).map(c -> c.getModInfo().getDisplayName()).orElse(modId);
+            String name = Platform.modName(modId).orElse(modId);
             graphics.drawCenteredString(font, font.plainSubstrByWidth(name, 140), width / 2, height - 17, 0xFFFFFFFF);
         }
         // assez bas pour que l'infobulle du bouton qui vient d'être cliqué ne le recouvre pas
@@ -406,9 +402,8 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        HudKeys.all();
-        int dx = HudKeys.is(HudKeys.left, keyCode, scanCode) ? -1 : HudKeys.is(HudKeys.right, keyCode, scanCode) ? 1 : 0;
-        int dy = HudKeys.is(HudKeys.up, keyCode, scanCode) ? -1 : HudKeys.is(HudKeys.down, keyCode, scanCode) ? 1 : 0;
+        int dx = HudKeys.horizontal(keyCode, scanCode);
+        int dy = HudKeys.vertical(keyCode, scanCode);
         if ((dx != 0 || dy != 0) && selected != null && !dragging) {
             int step = hasShiftDown() ? 10 : 1;
             boxes(0F).forEach((element, box) -> {
@@ -419,11 +414,8 @@ public final class HudEditorScreen extends Screen {
             return true;
         }
         if (!dragging) {
-            var key = InputConstants.getKey(keyCode, scanCode);
-            boolean undoes = HudKeys.undo.isActiveAndMatches(key);
-            boolean redoes = HudKeys.redo.isActiveAndMatches(key)
-                    // l'habitude Ctrl+Maj+Z rétablit aussi
-                    || hasShiftDown() && hasControlDown() && HudKeys.is(HudKeys.undo, keyCode, scanCode);
+            boolean undoes = HudKeys.undoes(keyCode, scanCode);
+            boolean redoes = HudKeys.redoes(keyCode, scanCode);
             if (undoes || redoes) {
                 commit();
                 step(redoes ? history.redo() : history.undo());
@@ -435,8 +427,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (!dragging && Stream.of(HudKeys.left, HudKeys.right, HudKeys.up, HudKeys.down)
-                .anyMatch(mapping -> HudKeys.is(mapping, keyCode, scanCode))) {
+        if (!dragging && (HudKeys.horizontal(keyCode, scanCode) != 0 || HudKeys.vertical(keyCode, scanCode) != 0)) {
             commit();
         }
         return super.keyReleased(keyCode, scanCode, modifiers);

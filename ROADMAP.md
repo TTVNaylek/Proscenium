@@ -10,17 +10,17 @@ A feature enters the library once it has proven itself in a real mod and has not
 | 0.2 | Title screens | JSON themes, effects engine, three-scene showcase | published |
 | 0.3 | Layout editor and announcements | Move, hide and restyle on-screen elements from an in-game screen, saved per player; queued on-screen messages | published (2026-11-29) |
 | 0.4 | Custom HUD | Texts, images, bars and items described in JSON, with variables and display conditions, arranged in the editor; developers add their own variables; rebindable editor shortcuts; full documentation | published |
-| 0.5 | Custom screens | Panels and buttons described in JSON (command, link, open a screen, close), opened by a key or a command; developers add their own actions | planned |
-| 0.6 | Themed menus | Pause menu, menu sub-screens, tooltips, panels and widgets sharing the title theme | planned |
-| 0.7 | Big moments | Animated title cards and boss bars | planned |
-| 0.8 | Choices and voices | Card picking screen, speech bubbles above characters | planned |
-| 0.9 | Books | Illustrated journal screens with animated pages | planned |
-| 0.10 | Sound | Menu music and interface sounds described by the theme | planned |
+| 0.5 | Fabric | The whole library on Fabric 1.21.1, from the same sources; one-line title screen replacement | ready |
+| 0.6 | Custom screens | Panels and buttons described in JSON (command, link, open a screen, close), opened by a key or a command; developers add their own actions | planned |
+| 0.7 | Themed menus | Pause menu, menu sub-screens, tooltips, panels and widgets sharing the title theme | planned |
+| 0.8 | Big moments | Animated title cards and boss bars | planned |
+| 0.9 | Choices and voices | Card picking screen, speech bubbles above characters | planned |
+| 0.10 | Books | Illustrated journal screens with animated pages | planned |
+| 0.11 | Sound | Menu music and interface sounds described by the theme | planned |
 | 1.0 | Stable | Frozen theme format and API, migration notes | planned |
 
 ## Not tied to a version
 
 - An in-game theme editor with live preview.
 - Other Minecraft 1.21 releases.
-- **Fabric**, from the same sources (common code plus a small NeoForge part and a small Fabric part).
 - Maven coordinates in the README once published.

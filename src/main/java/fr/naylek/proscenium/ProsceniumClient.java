@@ -61,6 +61,7 @@ public final class ProsceniumClient {
     }
 
     private static void onScreenOpening(ScreenEvent.Opening event) {
+        TitleScreens.replacement(event.getNewScreen()).ifPresent(event::setNewScreen);
         if (event.getNewScreen() != null && event.getNewScreen().getClass() == TitleScreen.class && wanted()
                 && !Minecraft.getInstance().isDemo()) {
             ShowcaseScreen.create(null).ifPresent(event::setNewScreen);
@@ -75,7 +76,7 @@ public final class ProsceniumClient {
             case ALWAYS -> true;
             case NEVER -> false;
             // un modpack qui n'utilise que le HUD garde son menu
-            case AUTO -> !Hud.hasFileElements() && ModList.get().getMods().stream().noneMatch(mod ->
+            case AUTO -> !TitleScreens.used() && !Hud.hasFileElements() && ModList.get().getMods().stream().noneMatch(mod ->
                     !mod.getModId().equals(Proscenium.MOD_ID)
                     && mod.getDependencies().stream().anyMatch(d -> d.getModId().equals(Proscenium.MOD_ID)));
         };

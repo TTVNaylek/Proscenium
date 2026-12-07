@@ -1,0 +1,15 @@
+// Fabric build of the library: it compiles the sources of the NeoForge project, apart from a few loader classes of its own.
+// From the repository root: ./gradlew -p fabric build
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'proscenium-fabric'

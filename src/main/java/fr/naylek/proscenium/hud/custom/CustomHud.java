@@ -3,6 +3,7 @@ package fr.naylek.proscenium.hud.custom;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.hud.Hud;
+import fr.naylek.proscenium.platform.Platform;
 import fr.naylek.proscenium.hud.HudContext;
 import fr.naylek.proscenium.hud.HudElement;
 import fr.naylek.proscenium.hud.HudModel;
@@ -22,7 +23,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 
 /**
@@ -50,7 +50,7 @@ public final class CustomHud {
             String name = file.getPath().substring(FOLDER.length() + 1, file.getPath().length() - ".json".length());
             read(found, ResourceLocation.fromNamespaceAndPath(file.getNamespace(), name), file.toString(), text(resource));
         });
-        Path folder = FMLPaths.CONFIGDIR.get().resolve("proscenium").resolve("elements");
+        Path folder = Platform.configDir().resolve("proscenium").resolve("elements");
         for (Path file : files(folder)) {
             String fileName = file.getFileName().toString();
             String name = fileName.substring(0, fileName.length() - ".json".length());
