@@ -54,6 +54,10 @@ public final class Capture {
     private static final List<String> REPORT = new ArrayList<>();
     /** Start of the scripted pointer path, or 0 when the real pointer is left alone. */
     private static volatile long pointerAt;
+    /** Title of the showcase the script expects ("5/6  Sky islands"), or null while it does not watch. */
+    private static volatile String expected;
+    /** Last time the script itself pressed a button. */
+    private static volatile long pressedAt;
 
     private Capture() {}
 
@@ -127,6 +131,11 @@ public final class Capture {
         }
         Index index = index(mc);
         check("showcase lists " + index.scenes().size() + " scenes", index.scenes().size() == 6);
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(800);
+        note("info  window is " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight()
+                + (mc.getWindow().getWidth() == 1280 ? "" : " (the window manager decides its size: stills are not 1280x720)"));
+        watch(mc);
         startPointer(mc);
         // one step forward and one back: the first scene plays its entrance again
         press(mc, ">");
@@ -135,14 +144,17 @@ public final class Capture {
         String template = text("proscenium.showcase.template");
         for (int i = 0; i < index.scenes().size(); i++) {
             String name = index.scenes().get(i);
+            expect(mc, index, i);
             frames("intro-" + name, 20, 4500);
             Thread.sleep(1500);
             still("scene-" + (i + 1) + "-" + name);
             frames("loop-" + name, 15, 4000);
             cost(mc, name);
+            expect(mc, index, i);
+            Path pack = mc.getResourcePackDirectory().resolve("mytitle-" + name);
+            deleteTree(pack);
             press(mc, template);
             Thread.sleep(300);
-            Path pack = mc.getResourcePackDirectory().resolve("mytitle-" + name);
             check("template of " + name + " written with its theme and images",
                     Files.exists(pack.resolve("assets/mytitle/ui/title.json")) && Files.exists(pack.resolve("README.txt"))
                     && Files.exists(pack.resolve("assets/mytitle/textures/title/logo.png"))
@@ -155,6 +167,7 @@ public final class Capture {
                 check("demo HUD files are in config/proscenium/elements",
                         Files.exists(mc.gameDirectory.toPath().resolve("config/proscenium/elements/demo_vitals.json")));
             }
+            expected = null;
             press(mc, ">");
             Thread.sleep(200);
         }
@@ -183,16 +196,96 @@ public final class Capture {
     private static void smallWindow(Minecraft mc, Index index) throws Exception {
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 854, 480));
         Thread.sleep(800);
+        if (mc.getWindow().getWidth() != 854) {
+            note("skip  small window: the window manager kept " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+            return;
+        }
         for (int i = 0; i < index.scenes().size(); i++) {
+            expect(mc, index, i);
             if (i % 2 == 0) {
                 Thread.sleep(2500);
                 still("small-" + index.scenes().get(i));
             }
+            expected = null;
             press(mc, ">");
             Thread.sleep(200);
         }
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
         Thread.sleep(800);
+    }
+
+    private static String label(Index index, int i) {
+        return Component.translatable("proscenium.showcase.scene", i + 1, index.scenes().size(),
+                Component.translatable("proscenium.scene." + index.scenes().get(i))).getString();
+    }
+
+    private static String shown(Minecraft mc) throws Exception {
+        return call(() -> mc.screen == null ? "" : mc.screen.getTitle().getString());
+    }
+
+    /** Checks that the showcase is on the scene the script counts on, and walks back to it if it is not. */
+    private static void expect(Minecraft mc, Index index, int i) throws Exception {
+        String wanted = label(index, i);
+        if (!shown(mc).equals(wanted)) {
+            check("showcase is on \"" + wanted + "\" (it shows \"" + shown(mc) + "\")", false);
+            expected = null;
+            for (int k = 0; k < index.scenes().size() && !shown(mc).equals(wanted); k++) {
+                press(mc, ">");
+                Thread.sleep(250);
+            }
+            Thread.sleep(5000);
+        }
+        expected = wanted;
+    }
+
+    /**
+     * Watches for a scene change the script did not ask for, and says what the real mouse was doing at that moment: a
+     * click of the person in front of the screen is the usual cause.
+     */
+    private static void watch(Minecraft mc) {
+        Thread thread = new Thread(() -> {
+            String reported = null;
+            while (true) {
+                try {
+                    Thread.sleep(40);
+                    String wanted = expected;
+                    if (wanted == null || System.currentTimeMillis() - pressedAt < 700) {
+                        reported = null;
+                        continue;
+                    }
+                    String now = shown(mc);
+                    if (!now.equals(wanted) && !now.equals(reported) && now.contains("/")) {
+                        reported = now;
+                        note(call(() -> {
+                            long window = mc.getWindow().getWindow();
+                            double[] x = new double[1];
+                            double[] y = new double[1];
+                            GLFW.glfwGetCursorPos(window, x, y);
+                            return "FAIL  scene changed from \"" + wanted + "\" to \"" + now + "\" without the script: window focused="
+                                    + (GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE) + ", real pointer at "
+                                    + (int) x[0] + "," + (int) y[0] + " of " + mc.getWindow().getScreenWidth() + "x"
+                                    + mc.getWindow().getScreenHeight() + ", left button down="
+                                    + (GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS)
+                                    + ", focused widget=" + (mc.screen.getFocused() == null ? "none" : mc.screen.getFocused().getClass().getSimpleName());
+                        }));
+                    }
+                } catch (Exception e) {
+                    return;
+                }
+            }
+        }, "proscenium-capture-watch");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static void deleteTree(Path folder) throws Exception {
+        if (Files.exists(folder)) {
+            try (var paths = Files.walk(folder)) {
+                for (Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                    Files.delete(path);
+                }
+            }
+        }
     }
 
     private static void world(Minecraft mc) throws Exception {
@@ -361,6 +454,7 @@ public final class Capture {
 
     /** Presses the button of the current screen that carries this label, as a click would. */
     private static void press(Minecraft mc, String label) throws Exception {
+        pressedAt = System.currentTimeMillis();
         boolean found = call(() -> {
             for (GuiEventListener child : List.copyOf(mc.screen.children())) {
                 if (child instanceof AbstractButton button && button.getMessage().getString().equals(label)) {

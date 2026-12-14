@@ -205,7 +205,7 @@ def held():
     parts = [image(panel("panel_held", 150, 18), 0, 0, 150, 18),
              text("{held}", 75, 5, "FFE8B0", align="center", when=when("held_count", below=2)),
              text("{held}  x{held_count}", 75, 5, "FFE8B0", align="center", when=when("held_count", above=1))]
-    element("held", "Held item", "bottom", 0, -62, 150, 18, parts, when=when("held_count", above=0))
+    element("held", "Held item", "bottom", 0, -88, 150, 18, parts, when=when("held_count", above=0))
 
 
 def warnings():

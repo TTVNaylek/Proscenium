@@ -248,6 +248,13 @@ final class ShowcaseScreen extends ThemedTitleScreen {
         }
     }
 
+    /** Read aloud by the narrator: the place in the tour, such as "5/6  Sky islands". */
+    @Override
+    public Component getTitle() {
+        return Component.translatable("proscenium.showcase.scene", current + 1, index.scenes().size(),
+                Component.translatable("proscenium.scene." + sceneName()));
+    }
+
     @Override
     public boolean shouldCloseOnEsc() {
         return parent != null;
