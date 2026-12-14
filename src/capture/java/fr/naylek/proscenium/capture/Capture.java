@@ -99,8 +99,19 @@ public final class Capture {
             Thread.sleep(200);
         }
         Minecraft mc = Minecraft.getInstance();
+        // a fresh game folder opens on the accessibility welcome, and an unfocused window would pause the world
+        for (int i = 0; i < 1800 && !call(() -> mc.screen != null && mc.getOverlay() == null); i++) {
+            Thread.sleep(100);
+        }
+        run(() -> {
+            mc.options.pauseOnLostFocus = false;
+            mc.options.onboardAccessibility = false;
+            if (!mc.screen.getClass().getName().startsWith("fr.naylek.proscenium.")) {
+                mc.setScreen(new TitleScreen());
+            }
+        });
         waitFor(() -> mc.screen != null && mc.screen.getClass().getName().startsWith("fr.naylek.proscenium.")
-                && mc.getOverlay() == null, 180);
+                && mc.getOverlay() == null, 60);
         run(() -> {
             mc.options.guiScale().set(2);
             mc.resizeDisplay();
