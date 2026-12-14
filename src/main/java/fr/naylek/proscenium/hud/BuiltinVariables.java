@@ -3,6 +3,7 @@ package fr.naylek.proscenium.hud;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
+import net.minecraft.Util;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,9 @@ final class BuiltinVariables {
         text("dimension", c -> c.player().level().dimension().location().toString(), "minecraft:overworld");
         text("biome", c -> c.player().level().getBiome(c.player().blockPosition()).unwrapKey()
                 .map(key -> key.location().toString()).orElse(""), "minecraft:plains");
+        text("biome_name", c -> c.player().level().getBiome(c.player().blockPosition()).unwrapKey()
+                .map(key -> I18n.get(Util.makeDescriptionId("biome", key.location())))
+                .orElse(""), "Plains");
         number("light", c -> {
             BlockPos at = c.player().blockPosition();
             return c.player().level().getMaxLocalRawBrightness(at);

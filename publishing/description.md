@@ -35,19 +35,6 @@ is low. Players move, resize or hide every element from an in-game editor (**F7*
 
 ![Demo HUD](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/8-json-hud.png)
 
-## Proscenium or FancyMenu?
-
-| | Proscenium | FancyMenu |
-|---|---|---|
-| How you work | Edit a JSON file, reload with F3+T | Visual editor in game |
-| Screens covered | Title screen and HUD | Almost every menu, loading screen and HUD with its addons |
-| Starting point | Six scenes to export and edit | Blank layout |
-| Parallax, particles, pointer effects | Built in | Through elements and animations you assemble |
-| For mod developers | Small API, one line to set a title screen | Not its purpose |
-
-Pick FancyMenu to restyle every menu by hand. Pick Proscenium for a lively title screen and a HUD you can read, diff and
-ship as plain files.
-
 ## Nothing is lost
 
 Single player, multiplayer, Realms, mods, options, language, accessibility, credits and quit are all there, including the

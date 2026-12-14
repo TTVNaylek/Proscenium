@@ -148,6 +148,8 @@ final class ShowcaseScreen extends ThemedTitleScreen {
 
     private void turn(int step) {
         current = Math.floorMod(current + step, index.scenes().size());
+        // a message about the scene left behind would read as one about the new scene
+        notice = null;
         replayIntro();
         create(parent).ifPresent(minecraft::setScreen);
     }

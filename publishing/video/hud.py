@@ -174,7 +174,7 @@ def location():
         parts.append(text(label, 94, 7, color, align="center", when=cond))
     other = {"not": when("biome", **{"is": known})}
     parts += [{"type": "item", "x": 8, "y": 9, "item": "minecraft:filled_map", "when": other},
-              text("{biome}", 94, 7, "FFFFFF", align="center", when=other),
+              text("{biome_name}", 94, 7, "FFFFFF", align="center", when=other),
               text("Day {day}  -  {time}", 94, 20, "C8C0E0", align="center")]
     element("location", "Location", "top", 0, 4, 164, 34, parts)
 

@@ -334,6 +334,13 @@ public final class Capture {
         still("hud-effects");
         commands(server, "effect clear @p");
 
+        // a new item in hand: the demo panel names it, the game's name above the hotbar must stay hidden
+        run(() -> mc.player.getInventory().selected = 1);
+        Thread.sleep(500);
+        still("hud-item-name");
+        run(() -> mc.player.getInventory().selected = 0);
+        Thread.sleep(2500);
+
         // under water: the demo breath gauge, without the bubbles of the game
         commands(server, "execute at @p run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:glass hollow",
                 "execute at @p run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:water");

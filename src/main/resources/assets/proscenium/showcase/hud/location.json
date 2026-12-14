@@ -469,7 +469,7 @@
       "type": "text",
       "x": 94,
       "y": 7,
-      "text": "{biome}",
+      "text": "{biome_name}",
       "color": "FFFFFF",
       "align": "center",
       "when": {

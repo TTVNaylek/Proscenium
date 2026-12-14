@@ -452,10 +452,10 @@ def build():
     layers += [
         layer(flock, 0.28, (60, 70, 78, 48), frames=8, frameMillis=95, scrollX=15, drift=drift(0, 7, 9)),
         layer(t("balloon_far", haze(balloon([(240, 96, 96), (255, 226, 150)], 0.55), 0.35)), 0.3, (170, 150, 25, 40),
-              scrollX=-2.5, drift=drift(0, 5, 12)),
+              drift=drift(6, 5, 12)),
         layer(t("cloud_mid", cumulus(5, 6, 214, 50, 20, mid_c, 240)), 0.34, scrollX=-5),
         layer(t("balloon_mid", haze(balloon([(64, 150, 196), (250, 244, 230), (255, 190, 90)], 0.8), 0.15)), 0.45,
-              (392, 22, 36, 59), scrollX=4, drift=drift(0, 7, 10, 0.3)),
+              (392, 22, 36, 59), drift=drift(8, 7, 10, 0.3)),
     ]
     # the main island, its bridge and what moves with it
     art, at = main_island()
@@ -481,7 +481,7 @@ def build():
         layer(stone, 0.9, (276, 236, rock.width, rock.height), drift=drift(2, 7, 6.5, 0.2)),
         layer(stone, 1.0, (598, 262, rock.width, rock.height), drift=drift(-2, 6, 8, 0.6)),
         layer(t("balloon_near", balloon([(236, 84, 100), (255, 220, 120), (250, 246, 236)], 1.25)), 1.0, (236, 24, 57, 92),
-              scrollX=6, drift=drift(0, 9, 9, 0.6)),
+              drift=drift(10, 9, 9, 0.6)),
         layer(flock, 0.95, (430, 300, 78, 48), frames=8, frameMillis=75, scrollX=-30),
         layer(t("cloud_sea_mid", cumulus(7, 13, 338, 8, 26, mid_c, 255, sea=True)), 1.05, scrollX=-9),
         emitter("fall", (220, -10, 460, 380), 26, ["F6C254", "E8903C", "FFE9A0", "B8DC68"], 15, 7, 1.1, leaf),

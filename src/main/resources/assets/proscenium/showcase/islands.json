@@ -208,9 +208,8 @@
           "width": 25,
           "height": 40
         },
-        "scrollX": -2.5,
         "drift": {
-          "x": 0,
+          "x": 6,
           "y": 5,
           "period": 12,
           "phase": 0.0
@@ -230,9 +229,8 @@
           "width": 36,
           "height": 59
         },
-        "scrollX": 4,
         "drift": {
-          "x": 0,
+          "x": 8,
           "y": 7,
           "period": 10,
           "phase": 0.3
@@ -450,9 +448,8 @@
           "width": 57,
           "height": 92
         },
-        "scrollX": 6,
         "drift": {
-          "x": 0,
+          "x": 10,
           "y": 9,
           "period": 9,
           "phase": 0.6
