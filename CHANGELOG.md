@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 - Showcase: "Try the demo HUD" installs a HUD made of JSON files in `config/proscenium/elements`.
 - Modpacks: `titleScreen` in `config/proscenium-client.toml` replaces the title screen with a theme, without any Java.
 - Themes: `layout.align` puts the column on the left, in the centre or on the right.
+- Custom HUD: `replaces` lists the parts of the vanilla HUD (health, armor, food, air, experience...) the game stops drawing while the element is shown; `Hud.replace` does the same for elements declared in code.
 - Development: `./gradlew runCapture` films the showcase into `build/capture`.
 
 

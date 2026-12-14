@@ -10,6 +10,9 @@
     "var": "effect_count",
     "above": 0
   },
+  "replaces": [
+    "effects"
+  ],
   "parts": [
     {
       "type": "text",

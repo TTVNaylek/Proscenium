@@ -42,6 +42,11 @@ public final class Hud {
     private static final Map<String, Map<String, PartialPlacement>> PACK = new LinkedHashMap<>();
     private static final Map<String, Map<String, PartialPlacement>> PLAYER = new LinkedHashMap<>();
     private static final Set<ResourceLocation> BROKEN = new HashSet<>();
+    /** Parts of the vanilla HUD an element stands in for, see {@link #replace}. */
+    public static final Set<String> VANILLA_PARTS = VanillaParts.NAMES;
+    private static final Map<ResourceLocation, Set<String>> REPLACES = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Vanilla parts hidden right now: those of the elements drawn in the last frame. */
+    private static volatile Set<String> hidden = Set.of();
 
     private Hud() {}
 
@@ -61,6 +66,37 @@ public final class Hud {
     }
 
     /**
+     * Says that an element stands in for parts of the vanilla HUD: while the element is shown, the game does not draw them.
+     * They come back as soon as the element has nothing to show or the player hides it in the editor.
+     *
+     * @param id    identifier of the element
+     * @param parts names from {@link #VANILLA_PARTS}; an empty set forgets the element
+     * @throws IllegalArgumentException if a name is unknown
+     */
+    public static void replace(ResourceLocation id, Set<String> parts) {
+        for (String part : parts) {
+            if (!VANILLA_PARTS.contains(part)) {
+                throw new IllegalArgumentException("unknown vanilla HUD part: " + part);
+            }
+        }
+        if (parts.isEmpty()) {
+            REPLACES.remove(id);
+        } else {
+            REPLACES.put(id, Set.copyOf(parts));
+        }
+    }
+
+    /**
+     * Whether the game should leave a part of its HUD undrawn. Asked by the library's own hooks.
+     *
+     * @param part a name from {@link #VANILLA_PARTS}
+     * @return true while an element replacing it is shown
+     */
+    public static boolean hides(String part) {
+        return hidden.contains(part);
+    }
+
+    /**
      * Replaces the elements described by files. Used by the library when resources are reloaded; one using the identifier
      * of an element declared in code is ignored.
      *
@@ -75,6 +111,7 @@ public final class Hud {
                 next.put(element.id(), element);
             }
         }
+        REPLACES.keySet().removeIf(id -> fromFiles.containsKey(id) && !next.containsKey(id));
         fromFiles = next;
         BROKEN.clear();
     }
@@ -312,17 +349,26 @@ public final class Hud {
     /** Draws every element that has something to show. */
     static void render(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        // l'éditeur dessine lui-même les éléments, aux places en cours de réglage
-        if (minecraft.player == null || minecraft.options.hideGui || minecraft.screen instanceof HudEditorScreen) {
+        if (minecraft.player == null || minecraft.options.hideGui) {
+            hidden = Set.of();
+            return;
+        }
+        // l'éditeur dessine lui-même les éléments, aux places en cours de réglage ; le jeu reste masqué comme avant lui
+        if (minecraft.screen instanceof HudEditorScreen) {
             return;
         }
         HudContext context = new HudContext(minecraft, minecraft.player, partialTick, false);
+        Set<String> replaced = new HashSet<>();
         for (HudElement element : all()) {
             bounds(element.id(), graphics.guiWidth(), graphics.guiHeight()).ifPresent(box -> {
                 Placement placement = placement(element.id());
                 draw(graphics, element, model(element, placement), box,
                         scale(element, placement, graphics.guiHeight(), minecraft.getWindow().getGuiScale()), context);
+                replaced.addAll(REPLACES.getOrDefault(element.id(), Set.of()));
             });
+        }
+        if (!replaced.equals(hidden)) {
+            hidden = Set.copyOf(replaced);
         }
     }
 

@@ -1,18 +1,28 @@
 package fr.naylek.proscenium.hud;
 
 import fr.naylek.proscenium.hud.custom.CustomHud;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Hooks the HUD into the game. Used by the library itself; mods have nothing to call here. */
 public final class HudClientEvents {
+    private static final Map<ResourceLocation, String> VANILLA = Map.ofEntries(
+            Map.entry(VanillaGuiLayers.PLAYER_HEALTH, "health"), Map.entry(VanillaGuiLayers.ARMOR_LEVEL, "armor"),
+            Map.entry(VanillaGuiLayers.FOOD_LEVEL, "food"), Map.entry(VanillaGuiLayers.AIR_LEVEL, "air"),
+            Map.entry(VanillaGuiLayers.EXPERIENCE_BAR, "experience"), Map.entry(VanillaGuiLayers.EXPERIENCE_LEVEL, "experience"),
+            Map.entry(VanillaGuiLayers.VEHICLE_HEALTH, "mount_health"), Map.entry(VanillaGuiLayers.EFFECTS, "effects"),
+            Map.entry(VanillaGuiLayers.SELECTED_ITEM_NAME, "item_name"), Map.entry(VanillaGuiLayers.HOTBAR, "hotbar"));
+
     private HudClientEvents() {}
 
     /**
@@ -34,5 +44,12 @@ public final class HudClientEvents {
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> Announcer.clearAll());
+        // the game leaves out the parts of its HUD that a shown element replaces
+        NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre event) -> {
+            String part = VANILLA.get(event.getName());
+            if (part != null && Hud.hides(part)) {
+                event.setCanceled(true);
+            }
+        });
     }
 }

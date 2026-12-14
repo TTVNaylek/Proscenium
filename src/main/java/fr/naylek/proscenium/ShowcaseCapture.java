@@ -133,7 +133,7 @@ final class ShowcaseCapture {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, spot.getX(), spot.getZ()) + 6;
             player.teleportTo(level, spot.getX() + 0.5, y + 1, spot.getZ() + 0.5, 0F, 14F);
             for (String command : new String[] {
-                    "gamerule announceAdvancements false", "gamerule doDaylightCycle false", "time set 23200", "weather clear",
+                    "gamerule announceAdvancements false", "gamerule naturalRegeneration false", "gamerule doDaylightCycle false", "time set 23200", "weather clear",
                     "execute at @p run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:cherry_planks", "gamemode survival @p",
                     "item replace entity @p armor.head with minecraft:iron_helmet",
                     "item replace entity @p armor.chest with minecraft:diamond_chestplate[damage=180]",
@@ -157,7 +157,7 @@ final class ShowcaseCapture {
         }
         frames("hud-world", 15, 3000);
         server.submit(() -> server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack().withSuppressedOutput(), "damage @p 14")).get();
+                server.createCommandSourceStack().withSuppressedOutput(), "damage @p 15")).get();
         Thread.sleep(1500);
         still("hud-low-health");
         run(() -> HudEditorScreen.open(null, null));

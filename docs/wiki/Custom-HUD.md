@@ -66,6 +66,7 @@ When files exist, the built-in showcase of Proscenium steps aside: your main men
 | `visible` | no | true | `false`: hidden until the player shows it |
 | `enlarge` | no | false | Also grows on screens that are large for the interface scale |
 | `when` | no | always | [Condition](Conditions) for the whole element |
+| `replaces` | no | nothing | Parts of the vanilla HUD the game stops drawing while this element is shown: `health`, `armor`, `food`, `air`, `experience`, `mount_health`, `effects`, `item_name`, `hotbar`. They come back when the element has nothing to show or the player hides it |
 
 ## Parts
 

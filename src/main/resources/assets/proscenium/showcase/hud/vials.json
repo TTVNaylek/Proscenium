@@ -7,6 +7,10 @@
   "width": 40,
   "height": 62,
   "visible": false,
+  "replaces": [
+    "health",
+    "food"
+  ],
   "parts": [
     {
       "type": "image",

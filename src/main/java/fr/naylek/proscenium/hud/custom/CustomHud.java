@@ -96,6 +96,7 @@ public final class CustomHud {
         try {
             Definition definition = Definition.parse(text.read(), id.getPath(), HudVariables::exists);
             found.put(id, element(id, definition));
+            Hud.replace(id, definition.replaces());
         } catch (IOException | FormatException e) {
             LOGGER.error("HUD element {} ignored ({}): {}", id, file, e.getMessage());
         }

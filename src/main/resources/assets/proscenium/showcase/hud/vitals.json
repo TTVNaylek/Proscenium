@@ -13,6 +13,12 @@
       "adventure"
     ]
   },
+  "replaces": [
+    "health",
+    "armor",
+    "food",
+    "experience"
+  ],
   "parts": [
     {
       "type": "image",

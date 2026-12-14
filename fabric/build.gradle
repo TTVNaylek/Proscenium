@@ -43,6 +43,18 @@ def common = tasks.register('commonSources', Sync) {
     exclude 'fr/naylek/proscenium/hud/editor/HudKeys.java'
 }
 
+// films the showcase by itself into build/capture (see ShowcaseCapture)
+loom {
+    runs {
+        capture {
+            client()
+            runDir 'run-capture'
+            vmArg "-Dproscenium.capture=${file('build/capture').absolutePath}"
+            programArgs '--width', '1280', '--height', '720'
+        }
+    }
+}
+
 sourceSets.main {
     java.srcDir common
     resources.srcDir '../src/main/resources'

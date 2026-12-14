@@ -76,7 +76,14 @@ def compass(direction):
     return t("compass_" + direction, img)
 
 
+# parts of the vanilla HUD each element stands in for: the game stops drawing them while the element is shown
+REPLACES = {"vitals": ["health", "armor", "food", "experience"], "vials": ["health", "food"], "breath": ["air"],
+            "effects": ["effects"], "held": ["item_name"]}
+
+
 def element(name, title, anchor, x, y, w, h, parts, **extra):
+    if name in REPLACES:
+        extra["replaces"] = REPLACES[name]
     assert 1 <= len(parts) <= 64, name
     write_json({"version": 1, "name": title, "anchor": anchor, "x": x, "y": y, "width": w, "height": h, **extra,
                 "parts": parts}, ELEMENTS, name + ".json")
