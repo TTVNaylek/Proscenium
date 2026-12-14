@@ -4,7 +4,7 @@
   "anchor": "bottom_left",
   "x": 4,
   "y": -4,
-  "width": 164,
+  "width": 176,
   "height": 64,
   "when": {
     "var": "gamemode",
@@ -25,7 +25,7 @@
       "x": 0,
       "y": 0,
       "texture": "proscenium:textures/showcase/hud/panel_vitals.png",
-      "width": 164,
+      "width": 176,
       "height": 64
     },
     {
@@ -37,7 +37,7 @@
     },
     {
       "type": "text",
-      "x": 156,
+      "x": 168,
       "y": 6,
       "text": "Lv {level}",
       "color": "8CF08C",
@@ -55,7 +55,7 @@
       "type": "bar",
       "x": 22,
       "y": 19,
-      "width": 108,
+      "width": 100,
       "height": 9,
       "value": "health",
       "max": "max_health",
@@ -64,7 +64,7 @@
     },
     {
       "type": "text",
-      "x": 156,
+      "x": 168,
       "y": 20,
       "text": "{health}/{max_health}",
       "color": "FFB4B4",
@@ -76,7 +76,7 @@
     },
     {
       "type": "text",
-      "x": 156,
+      "x": 168,
       "y": 20,
       "text": "{health}+{absorption}",
       "color": "FFE060",
@@ -98,7 +98,7 @@
       "type": "bar",
       "x": 22,
       "y": 32,
-      "width": 108,
+      "width": 100,
       "height": 7,
       "value": "food",
       "max": 20,
@@ -107,7 +107,7 @@
     },
     {
       "type": "text",
-      "x": 156,
+      "x": 168,
       "y": 32,
       "text": "{food}",
       "color": "FFD498",
@@ -125,7 +125,7 @@
       "type": "bar",
       "x": 22,
       "y": 44,
-      "width": 108,
+      "width": 100,
       "height": 7,
       "value": "armor",
       "max": 20,
@@ -134,7 +134,7 @@
     },
     {
       "type": "text",
-      "x": 156,
+      "x": 168,
       "y": 44,
       "text": "{armor}",
       "color": "C8E0FF",
@@ -144,7 +144,7 @@
       "type": "bar",
       "x": 8,
       "y": 56,
-      "width": 148,
+      "width": 160,
       "height": 3,
       "value": "xp",
       "max": 1,

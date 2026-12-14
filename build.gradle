@@ -18,6 +18,14 @@ java {
     withJavadocJar()
 }
 
+sourceSets {
+    // the capture tool: a second mod loaded by the "capture" run only, built on the public API of the first
+    capture {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -27,10 +35,15 @@ neoForge {
     }
 
     addModdingDependenciesTo(sourceSets.test)
+    addModdingDependenciesTo(sourceSets.capture)
 
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+        }
+        // development tool, never packaged: see src/capture
+        proscenium_capture {
+            sourceSet(sourceSets.capture)
         }
     }
 
@@ -38,12 +51,15 @@ neoForge {
         client {
             client()
             gameDirectory = project.file('run')
+            loadedMods = [mods."${mod_id}"]
         }
-        // films the showcase by itself into build/capture (see ShowcaseCapture)
+        // plays through the showcase and the demo HUD by itself and writes stills, frames and a report to build/capture
         capture {
             client()
+            sourceSet = sourceSets.capture
             gameDirectory = project.file('run-capture')
             systemProperty 'proscenium.capture', project.file('build/capture').absolutePath
+            systemProperty 'proscenium.quiet', 'true'
             programArguments.addAll '--width', '1280', '--height', '720'
         }
     }

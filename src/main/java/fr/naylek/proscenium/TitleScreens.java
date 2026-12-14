@@ -39,7 +39,6 @@ public final class TitleScreens {
         if (chosen == null || opening == null || opening.getClass() != TitleScreen.class) {
             return Optional.empty();
         }
-        ShowcaseCapture.start();
         return TitleTheme.load(chosen).map(ThemedTitleScreen::new);
     }
 }

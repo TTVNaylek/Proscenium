@@ -12,8 +12,8 @@ logoFile="proscenium.png"
 logoBlur=false
 displayURL="https://github.com/TTVNaylek/Proscenium"
 description='''
-Animated title screens described by a JSON file: parallax, moving scenery, light, particles and mouse effects.
-Installed alone, it shows a three-scene showcase.
+Animated title screens and a custom HUD described by JSON files: parallax, moving scenery, light, particles and mouse effects.
+Installed alone, it shows a six-scene showcase.
 '''
 
 [[dependencies.${mod_id}]]

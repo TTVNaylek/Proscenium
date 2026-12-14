@@ -111,25 +111,26 @@ def vitals():
     food = icon("food", lambda d: (d.ellipse([2, 0, 8, 6], fill=(214, 142, 62, 255)),
                 d.line([(1, 7), (4, 4)], fill=(240, 232, 210, 255), width=2)))
     armor = icon("armor", lambda d: d.polygon([(0, 1), (4, 0), (8, 1), (7, 6), (4, 8), (1, 6)], fill=(170, 200, 232, 255)))
+    # the bars stop at x=122 and the numbers are right-aligned at x=168: "100/100" still fits between them
     parts = [
-        image(panel("panel_vitals", 164, 64), 0, 0, 164, 64),
-        text("{name}", 8, 6, "FFE2A8"), text("Lv {level}", 156, 6, "8CF08C", align="right"),
+        image(panel("panel_vitals", 176, 64), 0, 0, 176, 64),
+        text("{name}", 8, 6, "FFE2A8"), text("Lv {level}", 168, 6, "8CF08C", align="right"),
         image(heart, 8, 19, 9, 9),
-        bar(22, 19, 108, 9, "health", "max_health", texture=gauge("health", 108, 9, (244, 92, 92), (140, 24, 44)),
+        bar(22, 19, 100, 9, "health", "max_health", texture=gauge("health", 100, 9, (244, 92, 92), (140, 24, 44)),
             background="C0200810"),
-        text("{health}/{max_health}", 156, 20, "FFB4B4", align="right", when=when("absorption", below=1)),
-        text("{health}+{absorption}", 156, 20, "FFE060", align="right", when=when("absorption", above=0)),
+        text("{health}/{max_health}", 168, 20, "FFB4B4", align="right", when=when("absorption", below=1)),
+        text("{health}+{absorption}", 168, 20, "FFE060", align="right", when=when("absorption", above=0)),
         image(food, 8, 31, 9, 9),
-        bar(22, 32, 108, 7, "food", 20, texture=gauge("hunger", 108, 7, (240, 178, 80), (146, 86, 30)),
+        bar(22, 32, 100, 7, "food", 20, texture=gauge("hunger", 100, 7, (240, 178, 80), (146, 86, 30)),
             background="C0201408"),
-        text("{food}", 156, 32, "FFD498", align="right"),
+        text("{food}", 168, 32, "FFD498", align="right"),
         image(armor, 8, 43, 9, 9),
-        bar(22, 44, 108, 7, "armor", 20, texture=gauge("shield", 108, 7, (196, 222, 250), (74, 106, 156), 20),
+        bar(22, 44, 100, 7, "armor", 20, texture=gauge("shield", 100, 7, (196, 222, 250), (74, 106, 156), 20),
             background="C00C1420"),
-        text("{armor}", 156, 44, "C8E0FF", align="right"),
-        bar(8, 56, 148, 3, "xp", 1, color="7CF060", background="C0102008"),
+        text("{armor}", 168, 44, "C8E0FF", align="right"),
+        bar(8, 56, 160, 3, "xp", 1, color="7CF060", background="C0102008"),
     ]
-    element("vitals", "Vitals", "bottom_left", 4, -4, 164, 64, parts, when=when("gamemode", **{"is": ["survival", "adventure"]}))
+    element("vitals", "Vitals", "bottom_left", 4, -4, 176, 64, parts, when=when("gamemode", **{"is": ["survival", "adventure"]}))
 
 
 def compass_card():

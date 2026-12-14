@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="proscenium_capture"
+version="1"
+displayName="Proscenium capture tool"
+description="Development tool: plays through the showcase and writes stills. Never shipped."

@@ -52,13 +52,37 @@ final class ShowcaseScreen extends ThemedTitleScreen {
 
     /** The showcase on the current scene, or empty if its resources are broken. */
     static Optional<Screen> create(Screen parent) {
-        ShowcaseCapture.start();
         Optional<Index> index = index();
         if (index.isEmpty()) {
             return Optional.empty();
         }
         current = Math.floorMod(current, index.get().scenes().size());
-        return TitleTheme.load(file(index.get().scenes().get(current))).map(theme -> new ShowcaseScreen(theme, index.get(), parent));
+        return TitleTheme.load(file(index.get().scenes().get(current)))
+                .map(theme -> new ShowcaseScreen(fitted(theme), index.get(), parent));
+    }
+
+    /**
+     * A centred column leaves no room for the panel of the showcase in a narrow window: the scene is then shown with its
+     * column on the left. Only the showcase does this; a theme used as a title screen keeps its layout.
+     */
+    private static TitleTheme fitted(TitleTheme theme) {
+        var window = Minecraft.getInstance().getWindow();
+        int width = window.getGuiScaledWidth();
+        int scale = Math.max(1, Math.min(width / 427, window.getGuiScaledHeight() / 240));
+        TitleTheme.Layout layout = theme.layout();
+        if (layout.side() != 0 || width >= theme.logo().width() * scale + 2 * (BAR_WIDTH + 16)) {
+            return theme;
+        }
+        TitleTheme.Layout left = new TitleTheme.Layout(5, layout.logoGap(), layout.buttonWidth(), layout.buttonStep(),
+                layout.fadeMillis(), layout.intro(), "left");
+        return new TitleTheme(theme.brand(), theme.modId(), theme.subtitleKey(), theme.logo(), left, theme.buttons(),
+                theme.iconButtons(), theme.spritePrefix(), theme.colors(), theme.background(), theme.cursor());
+    }
+
+    /** The window changed size: the layout that fits may have changed too. */
+    @Override
+    public void resize(Minecraft minecraft, int width, int height) {
+        create(parent).ifPresentOrElse(minecraft::setScreen, () -> super.resize(minecraft, width, height));
     }
 
     private static ResourceLocation file(String scene) {
@@ -79,12 +103,7 @@ final class ShowcaseScreen extends ThemedTitleScreen {
         }
     }
 
-    /** Number of scenes, for the capture tool. */
-    int sceneCount() {
-        return index.scenes().size();
-    }
-
-    String sceneName() {
+    private String sceneName() {
         return index.scenes().get(current);
     }
 
@@ -127,7 +146,7 @@ final class ShowcaseScreen extends ThemedTitleScreen {
         addRenderableWidget(new PlainTextButton(width - leaveWidth - 3, height - 23, leaveWidth, 10, leave, b -> leave(), mc.font));
     }
 
-    void turn(int step) {
+    private void turn(int step) {
         current = Math.floorMod(current + step, index.scenes().size());
         replayIntro();
         create(parent).ifPresent(minecraft::setScreen);
@@ -148,11 +167,11 @@ final class ShowcaseScreen extends ThemedTitleScreen {
     }
 
     /** Writes the scene as a resource pack a pack maker can edit, and says where. */
-    void exportTemplate() {
+    private void exportTemplate() {
         try {
             Path pack = ShowcaseTemplate.write(sceneName(), file(sceneName()), Minecraft.getInstance().getResourcePackDirectory());
             say(Component.translatable("proscenium.showcase.template.done", "resourcepacks/" + pack.getFileName()));
-            if (!ShowcaseCapture.active()) {
+            if (!Boolean.getBoolean("proscenium.quiet")) {
                 Util.getPlatform().openFile(pack.toFile());
             }
         } catch (IOException e) {
@@ -171,7 +190,7 @@ final class ShowcaseScreen extends ThemedTitleScreen {
     }
 
     /** Copies the demonstration elements to the config folder, where a pack maker would put theirs, or removes them. */
-    void toggleDemoHud() {
+    private void toggleDemoHud() {
         if (index.demoHud() == null) {
             return;
         }
@@ -211,8 +230,7 @@ final class ShowcaseScreen extends ThemedTitleScreen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        int[] mouse = ShowcaseCapture.mouse(width, height, mouseX, mouseY);
-        super.render(g, mouse[0], mouse[1], partialTick);
+        super.render(g, mouseX, mouseY, partialTick);
         var font = Minecraft.getInstance().font;
         int color = 0xFF000000 | TitleTheme.rgb(theme().colors().textHover());
         int soft = 0xFF000000 | TitleTheme.rgb(theme().colors().text());
