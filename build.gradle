@@ -39,6 +39,13 @@ neoForge {
             client()
             gameDirectory = project.file('run')
         }
+        // films the showcase by itself into build/capture (see ShowcaseCapture)
+        capture {
+            client()
+            gameDirectory = project.file('run-capture')
+            systemProperty 'proscenium.capture', project.file('build/capture').absolutePath
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
     }
 }
 

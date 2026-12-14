@@ -1,54 +1,134 @@
 package fr.naylek.proscenium;
 
+import com.google.gson.Gson;
+import fr.naylek.proscenium.hud.custom.CustomHud;
+import fr.naylek.proscenium.platform.Platform;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlainTextButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * The built-in tour of the library: a working title screen with a scene switcher. Shown at startup while no installed mod
- * uses Proscenium, and from the "Config" button of the mod list.
+ * The built-in tour of the library: a working title screen with a scene switcher, an export of the scene as a starter
+ * resource pack and a demonstration HUD. Shown at startup while no installed mod uses Proscenium, and from the "Config"
+ * button of the mod list. The scenes are listed by {@code assets/proscenium/showcase/scenes.json}.
  */
 final class ShowcaseScreen extends ThemedTitleScreen {
-    static final List<String> SCENES = List.of("aurora", "theatre", "abyss");
-    private static final int BAR_WIDTH = 150;
+    private static final Logger LOGGER = LoggerFactory.getLogger("proscenium");
+    private static final int BAR_WIDTH = 170;
+    private static final int PANEL_HEIGHT = 73;
+    private static final String DEMO_PREFIX = "demo_";
     private static int current;
+    /** Line shown above the switcher after an action, and until when. */
+    private static Component notice;
+    private static long noticeUntil;
 
+    /** Content of {@code scenes.json}. */
+    private record Index(List<String> scenes, List<String> demoHud) {}
+
+    private final Index index;
     /** Screen to go back to when opened from the mod list; {@code null} when it replaces the title screen. */
     private final Screen parent;
 
-    private ShowcaseScreen(TitleTheme theme, Screen parent) {
+    private ShowcaseScreen(TitleTheme theme, Index index, Screen parent) {
         super(theme);
+        this.index = index;
         this.parent = parent;
     }
 
     /** The showcase on the current scene, or empty if its resources are broken. */
     static Optional<Screen> create(Screen parent) {
-        ResourceLocation file = ResourceLocation.fromNamespaceAndPath(Proscenium.MOD_ID, "showcase/" + SCENES.get(current) + ".json");
-        return TitleTheme.load(file).map(theme -> new ShowcaseScreen(theme, parent));
+        ShowcaseCapture.start();
+        Optional<Index> index = index();
+        if (index.isEmpty()) {
+            return Optional.empty();
+        }
+        current = Math.floorMod(current, index.get().scenes().size());
+        return TitleTheme.load(file(index.get().scenes().get(current))).map(theme -> new ShowcaseScreen(theme, index.get(), parent));
+    }
+
+    private static ResourceLocation file(String scene) {
+        return ResourceLocation.fromNamespaceAndPath(Proscenium.MOD_ID, "showcase/" + scene + ".json");
+    }
+
+    private static Optional<Index> index() {
+        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file("scenes"));
+        if (resource.isEmpty()) {
+            return Optional.empty();
+        }
+        try (Reader reader = resource.get().openAsReader()) {
+            Index read = new Gson().fromJson(reader, Index.class);
+            return read == null || read.scenes() == null || read.scenes().isEmpty() ? Optional.empty() : Optional.of(read);
+        } catch (Exception e) {
+            LOGGER.error("Invalid showcase index", e);
+            return Optional.empty();
+        }
+    }
+
+    /** Number of scenes, for the capture tool. */
+    int sceneCount() {
+        return index.scenes().size();
+    }
+
+    String sceneName() {
+        return index.scenes().get(current);
+    }
+
+    /** The showcase panel sits in the bottom corner away from the column: left edge and top of its 170 pixels. */
+    private int panelX() {
+        return theme().layout().side() == 1 ? 4 : width - BAR_WIDTH - 4;
+    }
+
+    private int panelY() {
+        return height - 28 - PANEL_HEIGHT;
+    }
+
+    /** Text of the panel hugs the screen edge. */
+    private int alignedX(int textWidth) {
+        return theme().layout().side() == 1 ? panelX() : panelX() + BAR_WIDTH - textWidth;
     }
 
     @Override
     protected void init() {
         super.init();
-        int x = width - BAR_WIDTH - 4;
-        // sous les boutons à icône : le bas de l'écran reste au décor
-        int y = 34;
+        Minecraft mc = Minecraft.getInstance();
+        int x = panelX();
+        int y = panelY() + 24;
         addRenderableWidget(new ThemedButton(theme(), x, y, 22, Component.literal("<"), null, false, () -> turn(-1)));
         addRenderableWidget(new ThemedButton(theme(), x + BAR_WIDTH - 22, y, 22, Component.literal(">"), null, false, () -> turn(1)));
+
+        Component template = Component.translatable("proscenium.showcase.template");
+        Component hud = Component.translatable(demoHudInstalled() ? "proscenium.showcase.hud.on" : "proscenium.showcase.hud.off");
+        int templateW = mc.font.width(template);
+        int hudW = mc.font.width(hud);
+        PlainTextButton templateLink = new PlainTextButton(alignedX(templateW), y + 27, templateW, 10, template, b -> exportTemplate(), mc.font);
+        templateLink.setTooltip(Tooltip.create(Component.translatable("proscenium.showcase.template.tooltip")));
+        addRenderableWidget(templateLink);
+        PlainTextButton hudLink = new PlainTextButton(alignedX(hudW), y + 39, hudW, 10, hud, b -> toggleDemoHud(), mc.font);
+        hudLink.setTooltip(Tooltip.create(Component.translatable("proscenium.showcase.hud.tooltip")));
+        addRenderableWidget(hudLink);
+
         Component leave = Component.translatable(parent == null ? "proscenium.showcase.hide" : "gui.back");
-        int leaveWidth = Minecraft.getInstance().font.width(leave);
-        addRenderableWidget(new PlainTextButton(width - leaveWidth - 3, height - 23, leaveWidth, 10, leave, b -> leave(),
-                Minecraft.getInstance().font));
+        int leaveWidth = mc.font.width(leave);
+        addRenderableWidget(new PlainTextButton(width - leaveWidth - 3, height - 23, leaveWidth, 10, leave, b -> leave(), mc.font));
     }
 
-    private void turn(int step) {
-        current = Math.floorMod(current + step, SCENES.size());
+    void turn(int step) {
+        current = Math.floorMod(current + step, index.scenes().size());
         replayIntro();
         create(parent).ifPresent(minecraft::setScreen);
     }
@@ -62,13 +142,92 @@ final class ShowcaseScreen extends ThemedTitleScreen {
         }
     }
 
+    private static void say(Component line) {
+        notice = line;
+        noticeUntil = Util.getMillis() + 9000;
+    }
+
+    /** Writes the scene as a resource pack a pack maker can edit, and says where. */
+    void exportTemplate() {
+        try {
+            Path pack = ShowcaseTemplate.write(sceneName(), file(sceneName()), Minecraft.getInstance().getResourcePackDirectory());
+            say(Component.translatable("proscenium.showcase.template.done", "resourcepacks/" + pack.getFileName()));
+            if (!ShowcaseCapture.active()) {
+                Util.getPlatform().openFile(pack.toFile());
+            }
+        } catch (IOException e) {
+            LOGGER.error("Could not export the scene", e);
+            say(Component.translatable("proscenium.hud.save_failed", String.valueOf(e.getMessage())));
+        }
+    }
+
+    private static Path elements() {
+        return Platform.configDir().resolve("proscenium").resolve("elements");
+    }
+
+    private boolean demoHudInstalled() {
+        return index.demoHud() != null && !index.demoHud().isEmpty()
+                && Files.exists(elements().resolve(DEMO_PREFIX + index.demoHud().get(0) + ".json"));
+    }
+
+    /** Copies the demonstration elements to the config folder, where a pack maker would put theirs, or removes them. */
+    void toggleDemoHud() {
+        if (index.demoHud() == null) {
+            return;
+        }
+        boolean remove = demoHudInstalled();
+        try {
+            Files.createDirectories(elements());
+            for (String name : index.demoHud()) {
+                Path target = elements().resolve(DEMO_PREFIX + name + ".json");
+                if (remove) {
+                    Files.deleteIfExists(target);
+                    continue;
+                }
+                Optional<Resource> source = minecraft.getResourceManager().getResource(file("hud/" + name));
+                if (source.isPresent()) {
+                    try (var in = source.get().open()) {
+                        Files.write(target, in.readAllBytes());
+                    }
+                }
+            }
+            CustomHud.reload(minecraft.getResourceManager());
+            say(Component.translatable(remove ? "proscenium.showcase.hud.removed" : "proscenium.showcase.hud.installed",
+                    index.demoHud().size()));
+        } catch (IOException e) {
+            LOGGER.error("Could not change the demonstration HUD", e);
+            say(Component.translatable("proscenium.hud.save_failed", String.valueOf(e.getMessage())));
+        }
+        rebuildWidgets();
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        // a soft backing keeps the panel readable on any scenery
+        int veil = TitleTheme.rgb(theme().colors().veil());
+        g.fill(panelX() - 4, panelY() - 4, panelX() + BAR_WIDTH + 4, panelY() + PANEL_HEIGHT + 2, 150 << 24 | veil);
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        Component name = Component.translatable("proscenium.showcase.scene", current + 1, SCENES.size(),
-                Component.translatable("proscenium.scene." + SCENES.get(current)));
-        g.drawCenteredString(Minecraft.getInstance().font, name, width - BAR_WIDTH / 2 - 4, 41,
-                0xFF000000 | TitleTheme.rgb(theme().colors().textHover()));
+        int[] mouse = ShowcaseCapture.mouse(width, height, mouseX, mouseY);
+        super.render(g, mouse[0], mouse[1], partialTick);
+        var font = Minecraft.getInstance().font;
+        int color = 0xFF000000 | TitleTheme.rgb(theme().colors().textHover());
+        int soft = 0xFF000000 | TitleTheme.rgb(theme().colors().text());
+        Component name = Component.translatable("proscenium.showcase.scene", current + 1, index.scenes().size(),
+                Component.translatable("proscenium.scene." + sceneName()));
+        g.drawCenteredString(font, name, panelX() + BAR_WIDTH / 2, panelY() + 31, color);
+
+        List<TitleTheme.Layer> layers = theme().background().layers();
+        long emitters = layers.stream().filter(l -> l.emitter() != null).count();
+        Component facts = notice != null && Util.getMillis() < noticeUntil ? notice
+                : Component.translatable("proscenium.showcase.facts", layers.size() - emitters, emitters);
+        var lines = font.split(facts, BAR_WIDTH);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            g.drawString(font, lines.get(i), alignedX(font.width(lines.get(i))), panelY() + i * 10, soft);
+        }
     }
 
     @Override

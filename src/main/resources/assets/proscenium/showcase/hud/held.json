@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "Held item",
+  "anchor": "bottom",
+  "x": 0,
+  "y": -62,
+  "width": 150,
+  "height": 18,
+  "when": {
+    "var": "held_count",
+    "above": 0
+  },
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "texture": "proscenium:textures/showcase/hud/panel_held.png",
+      "width": 150,
+      "height": 18
+    },
+    {
+      "type": "text",
+      "x": 75,
+      "y": 5,
+      "text": "{held}",
+      "color": "FFE8B0",
+      "align": "center",
+      "when": {
+        "var": "held_count",
+        "below": 2
+      }
+    },
+    {
+      "type": "text",
+      "x": 75,
+      "y": 5,
+      "text": "{held}  x{held_count}",
+      "color": "FFE8B0",
+      "align": "center",
+      "when": {
+        "var": "held_count",
+        "above": 1
+      }
+    }
+  ]
+}

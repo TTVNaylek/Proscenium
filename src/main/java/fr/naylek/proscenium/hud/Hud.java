@@ -80,12 +80,13 @@ public final class Hud {
     }
 
     /**
-     * Whether some elements come from files.
+     * Whether some elements come from files. The demonstration elements installed from the showcase ({@code demo_*} in the
+     * config folder) do not count: trying them must not make the showcase step aside.
      *
      * @return true if at least one element is described by a file
      */
     public static boolean hasFileElements() {
-        return !fromFiles.isEmpty();
+        return fromFiles.keySet().stream().anyMatch(id -> !id.getPath().startsWith("demo_"));
     }
 
     private static List<HudElement> all() {

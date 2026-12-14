@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 
 ## [Unreleased]
 
+### Added
+- Showcase: six scenes instead of three (lantern night, neon rain and sky islands are new), listed by `showcase/scenes.json`.
+- Showcase: "Use this scene as a template" writes the scene as a resource pack to edit (theme, images, short guide).
+- Showcase: "Try the demo HUD" installs a HUD made of JSON files in `config/proscenium/elements`.
+- Modpacks: `titleScreen` in `config/proscenium-client.toml` replaces the title screen with a theme, without any Java.
+- Themes: `layout.align` puts the column on the left, in the centre or on the right.
+- Development: `./gradlew runCapture` films the showcase into `build/capture`.
+
+
 ## [0.5.0] - 2026-12-07
 
 ### Added

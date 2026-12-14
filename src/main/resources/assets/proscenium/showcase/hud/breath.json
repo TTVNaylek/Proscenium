@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "Breath",
+  "anchor": "center",
+  "x": 0,
+  "y": 44,
+  "width": 150,
+  "height": 22,
+  "when": {
+    "var": "air",
+    "below": "max_air"
+  },
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "texture": "proscenium:textures/showcase/hud/warn_air.png",
+      "width": 150,
+      "height": 22
+    },
+    {
+      "type": "text",
+      "x": 75,
+      "y": 4,
+      "text": "BREATH",
+      "color": "C8ECFF",
+      "align": "center"
+    },
+    {
+      "type": "bar",
+      "x": 35,
+      "y": 15,
+      "width": 80,
+      "height": 3,
+      "value": "air",
+      "max": "max_air",
+      "color": "8CD8FF",
+      "background": "C0001830"
+    }
+  ]
+}

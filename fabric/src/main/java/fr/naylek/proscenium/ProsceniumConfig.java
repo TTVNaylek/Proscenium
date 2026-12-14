@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +28,7 @@ public final class ProsceniumConfig {
 
     private static Showcase showcase = Showcase.AUTO;
     private static String hudSources = "";
+    private static String titleScreen = "";
 
     private ProsceniumConfig() {}
 
@@ -53,6 +55,8 @@ public final class ProsceniumConfig {
                     }
                 } else if (found.group(1).equals("hudSourcePath")) {
                     hudSources = found.group(2);
+                } else if (found.group(1).equals("titleScreen")) {
+                    titleScreen = found.group(2);
                 }
             }
         } catch (IOException e) {
@@ -67,13 +71,21 @@ public final class ProsceniumConfig {
                 showcase = "%s"
                 #For mod makers: resource folder of your sources, such as D:/mymod/src/main/resources.
                 hudSourcePath = "%s"
-                """.formatted(showcase.name(), hudSources);
+                #For modpacks: theme shown instead of the vanilla title screen, such as mytitle:ui/title.json.
+                titleScreen = "%s"
+                """.formatted(showcase.name(), hudSources, titleScreen);
         try {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), text, StandardCharsets.UTF_8);
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", file(), e);
         }
+    }
+
+    /** Theme chosen by the modpack, empty if none or not a valid resource location. */
+    static Optional<ResourceLocation> titleScreen() {
+        String value = titleScreen.trim();
+        return value.isEmpty() ? Optional.empty() : Optional.ofNullable(ResourceLocation.tryParse(value));
     }
 
     static Showcase showcase() {

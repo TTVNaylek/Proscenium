@@ -27,7 +27,8 @@ identifiers are ignored. Labels come from the vanilla and NeoForge translations.
 
 | Field | Meaning |
 |---|---|
-| `columnPercent` | Left edge of the column, percentage of the screen width |
+| `align` | `left` (default), `center` or `right`: side of the column. Icon buttons move to the left corner when it is `right` |
+| `columnPercent` | Distance of the column from its side, percentage of the screen width (ignored when centred) |
 | `logoGap` | Space between logo and first button |
 | `buttonWidth` | Button width (height is 22) |
 | `buttonStep` | Distance between the tops of two buttons |

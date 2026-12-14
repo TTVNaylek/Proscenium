@@ -1,0 +1,26 @@
+# World of the video: creative world, "Default" type, cheats on. Type these one by one.
+/gamerule doDaylightCycle false
+/gamerule doWeatherCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 1000
+/weather clear
+/gamemode survival
+/item replace entity @s armor.head with minecraft:diamond_helmet
+/item replace entity @s armor.chest with minecraft:netherite_chestplate
+/item replace entity @s armor.legs with minecraft:iron_leggings
+/item replace entity @s armor.feet with minecraft:golden_boots[damage=60]
+/item replace entity @s weapon.mainhand with minecraft:diamond_sword[damage=400]
+/give @s minecraft:bread 32
+/give @s minecraft:torch 64
+/xp set @s 27 levels
+
+# Shots
+/locate biome minecraft:cherry_grove
+/damage @s 15
+/effect give @s minecraft:instant_health 1 3
+/effect give @s minecraft:speed 60 1
+/effect give @s minecraft:night_vision 60
+/effect give @s minecraft:absorption 60 2
+/execute in minecraft:the_nether run tp @s 0 90 0
+/gamemode creative

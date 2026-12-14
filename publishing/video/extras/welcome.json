@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Welcome",
+  "anchor": "top",
+  "x": 0,
+  "y": 64,
+  "width": 150,
+  "height": 36,
+  "parts": [
+    { "type": "image", "x": 0, "y": 0, "texture": "video:textures/gui/hud/panel_location.png", "width": 150, "height": 34,
+      "textureWidth": 164, "textureHeight": 34 },
+    { "type": "item", "x": 8, "y": 9, "item": "minecraft:nether_star" },
+    { "type": "text", "x": 84, "y": 7, "text": "Welcome, {name}!", "color": "FFE060", "align": "center" },
+    { "type": "text", "x": 84, "y": 20, "text": "Written in JSON", "color": "90F0FF", "align": "center" }
+  ]
+}

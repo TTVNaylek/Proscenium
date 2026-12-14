@@ -1,0 +1,552 @@
+{
+  "brand": "Proscenium",
+  "modId": "proscenium",
+  "subtitleKey": "proscenium.subtitle.neon",
+  "logo": {
+    "texture": "proscenium:textures/showcase/neon/logo.png",
+    "width": 226,
+    "height": 52,
+    "bob": 2.0,
+    "shine": true
+  },
+  "layout": {
+    "columnPercent": 5,
+    "logoGap": 16,
+    "buttonWidth": 170,
+    "buttonStep": 26,
+    "fadeMillis": 900,
+    "intro": true,
+    "align": "right"
+  },
+  "buttons": [
+    "singleplayer",
+    "multiplayer",
+    "mods",
+    "options",
+    "quit"
+  ],
+  "iconButtons": [
+    "realms",
+    "language",
+    "accessibility"
+  ],
+  "spritePrefix": "proscenium:showcase/neon/",
+  "colors": {
+    "veil": "070416",
+    "veilAlpha": 130,
+    "text": "D8F4FF",
+    "textHover": "FF8CD4",
+    "textDisabled": "6C648C",
+    "subtitle": "A8F4FF",
+    "rule": "FF3CAA",
+    "ruleShadow": "1A0A30",
+    "brandText": "46F0FF",
+    "versionText": "B4A8D8"
+  },
+  "background": {
+    "width": 672,
+    "height": 378,
+    "fill": "05040F",
+    "layers": [
+      {
+        "texture": "proscenium:textures/showcase/neon/sky.png",
+        "depth": 0.02
+      },
+      {
+        "depth": 0.05,
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "width": 672,
+            "height": 110
+          },
+          "count": 60,
+          "colors": [
+            "A8B8FF",
+            "FFFFFF"
+          ],
+          "speed": 0.8,
+          "size": 1
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/moon.png",
+        "depth": 0.06,
+        "area": {
+          "x": 494,
+          "y": 22,
+          "width": 120,
+          "height": 120
+        },
+        "pulse": {
+          "amount": 0.15,
+          "period": 9,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/flash.png",
+        "depth": 0.05,
+        "frames": 48,
+        "frameMillis": 90,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/bolt.png",
+        "depth": 0.1,
+        "area": {
+          "x": 300,
+          "y": 0,
+          "width": 220,
+          "height": 200
+        },
+        "frames": 48,
+        "frameMillis": 90,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/beam_a.png",
+        "depth": 0.12,
+        "additive": true,
+        "sway": {
+          "degrees": 24,
+          "period": 11,
+          "phase": 0.0,
+          "pivotX": 330,
+          "pivotY": 300
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/beam_b.png",
+        "depth": 0.14,
+        "additive": true,
+        "sway": {
+          "degrees": -28,
+          "period": 14,
+          "phase": 0.3,
+          "pivotX": 560,
+          "pivotY": 300
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/far.png",
+        "depth": 0.2
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/far_light.png",
+        "depth": 0.2,
+        "additive": true,
+        "pulse": {
+          "amount": 0.35,
+          "period": 5,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/haze_far.png",
+        "depth": 0.22
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/car_cyan.png",
+        "depth": 0.26,
+        "area": {
+          "x": 20,
+          "y": 96,
+          "width": 54,
+          "height": 16
+        },
+        "scrollX": 62,
+        "opacity": 0.8,
+        "drift": {
+          "x": 0,
+          "y": 3,
+          "period": 3.3,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/car_cyan.png",
+        "depth": 0.26,
+        "area": {
+          "x": 330,
+          "y": 112,
+          "width": 54,
+          "height": 16
+        },
+        "scrollX": 54,
+        "opacity": 0.8,
+        "drift": {
+          "x": 0,
+          "y": 3,
+          "period": 3.3,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/car_pink.png",
+        "depth": 0.3,
+        "area": {
+          "x": 200,
+          "y": 132,
+          "width": 54,
+          "height": 16
+        },
+        "scrollX": -44,
+        "opacity": 0.8,
+        "drift": {
+          "x": 0,
+          "y": 3,
+          "period": 3.3,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/car_pink.png",
+        "depth": 0.3,
+        "area": {
+          "x": 560,
+          "y": 148,
+          "width": 54,
+          "height": 16
+        },
+        "scrollX": -50,
+        "opacity": 0.8,
+        "drift": {
+          "x": 0,
+          "y": 3,
+          "period": 3.3,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/blimp.png",
+        "depth": 0.28,
+        "area": {
+          "x": 300,
+          "y": 28,
+          "width": 140,
+          "height": 64
+        },
+        "frames": 24,
+        "frameMillis": 250,
+        "scrollX": 9,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/mid.png",
+        "depth": 0.45
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/mid_light.png",
+        "depth": 0.45,
+        "additive": true,
+        "pulse": {
+          "amount": 0.3,
+          "period": 3.7,
+          "phase": 0.4
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/haze_mid.png",
+        "depth": 0.48
+      },
+      {
+        "depth": 0.5,
+        "emitter": {
+          "style": "drift",
+          "area": {
+            "x": 0,
+            "y": 60,
+            "width": 672,
+            "height": 250
+          },
+          "count": 40,
+          "colors": [
+            "46F0FF",
+            "FF3CAA",
+            "FFFFFF"
+          ],
+          "speed": 26,
+          "size": 1
+        },
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/sign_hotel.png",
+        "depth": 0.55,
+        "area": {
+          "x": 610,
+          "y": 78,
+          "width": 40,
+          "height": 168
+        },
+        "frames": 24,
+        "frameMillis": 110
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/sign_mods.png",
+        "depth": 0.55,
+        "area": {
+          "x": 300,
+          "y": 214,
+          "width": 96,
+          "height": 42
+        },
+        "frames": 24,
+        "frameMillis": 130
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/sign_hud.png",
+        "depth": 0.58,
+        "area": {
+          "x": 532,
+          "y": 196,
+          "width": 70,
+          "height": 38
+        },
+        "frames": 24,
+        "frameMillis": 170
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/sign_open.png",
+        "depth": 0.6,
+        "area": {
+          "x": 268,
+          "y": 128,
+          "width": 34,
+          "height": 106
+        },
+        "frames": 24,
+        "frameMillis": 150
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/holo_glow.png",
+        "depth": 0.62,
+        "area": {
+          "x": 350,
+          "y": 110,
+          "width": 180,
+          "height": 180
+        },
+        "additive": true,
+        "pulse": {
+          "amount": 0.5,
+          "period": 3,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/hologram.png",
+        "depth": 0.62,
+        "area": {
+          "x": 376,
+          "y": 130,
+          "width": 130,
+          "height": 120
+        },
+        "frames": 24,
+        "frameMillis": 90,
+        "additive": true,
+        "drift": {
+          "x": 0,
+          "y": 4,
+          "period": 6,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/car_cyan.png",
+        "depth": 0.7,
+        "area": {
+          "x": 100,
+          "y": 250,
+          "width": 54,
+          "height": 16
+        },
+        "scrollX": 96
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/car_pink.png",
+        "depth": 0.72,
+        "area": {
+          "x": 480,
+          "y": 62,
+          "width": 54,
+          "height": 16
+        },
+        "scrollX": -82
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/rain_far.png",
+        "depth": 0.5,
+        "scrollX": -70,
+        "scrollY": 210
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/rooftop.png",
+        "depth": 1.0
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/reflections.png",
+        "depth": 1.0,
+        "additive": true,
+        "pulse": {
+          "amount": 0.7,
+          "period": 2.2,
+          "phase": 0.0
+        },
+        "drift": {
+          "x": 3,
+          "y": 0,
+          "period": 5,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/umbrella_glow.png",
+        "depth": 1.0,
+        "area": {
+          "x": 423,
+          "y": 208,
+          "width": 110,
+          "height": 110
+        },
+        "additive": true,
+        "pulse": {
+          "amount": 0.3,
+          "period": 2.4,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/beacon.png",
+        "depth": 1.0,
+        "area": {
+          "x": 360,
+          "y": 220,
+          "width": 24,
+          "height": 24
+        },
+        "additive": true,
+        "pulse": {
+          "amount": 1.0,
+          "period": 1.4,
+          "phase": 0.0
+        }
+      },
+      {
+        "depth": 1.0,
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 598,
+            "y": 180,
+            "width": 52,
+            "height": 74
+          },
+          "count": 26,
+          "colors": [
+            "8C7AC8",
+            "6C60A8"
+          ],
+          "speed": 16,
+          "size": 16,
+          "texture": "proscenium:textures/showcase/neon/soft.png"
+        },
+        "opacity": 0.5
+      },
+      {
+        "depth": 1.0,
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 336,
+            "y": 318,
+            "width": 330,
+            "height": 6
+          },
+          "count": 34,
+          "colors": [
+            "BEE0FF",
+            "FFFFFF"
+          ],
+          "speed": 3.2,
+          "size": 7,
+          "texture": "proscenium:textures/showcase/neon/drop.png"
+        }
+      },
+      {
+        "depth": 1.0,
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 6,
+            "y": 342,
+            "width": 190,
+            "height": 6
+          },
+          "count": 18,
+          "colors": [
+            "BEE0FF",
+            "FFFFFF"
+          ],
+          "speed": 3.5,
+          "size": 7,
+          "texture": "proscenium:textures/showcase/neon/drop.png"
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/neon/rain_near.png",
+        "depth": 1.2,
+        "scrollX": -150,
+        "scrollY": 430
+      },
+      {
+        "depth": 1.3,
+        "emitter": {
+          "style": "wander",
+          "area": {
+            "x": 260,
+            "y": 60,
+            "width": 400,
+            "height": 260
+          },
+          "count": 14,
+          "colors": [
+            "46F0FF",
+            "FF3CAA",
+            "A05AFF"
+          ],
+          "speed": 0.6,
+          "size": 18,
+          "texture": "proscenium:textures/showcase/neon/soft.png"
+        },
+        "additive": true,
+        "opacity": 0.65
+      }
+    ]
+  },
+  "cursor": {
+    "trail": [
+      "46F0FF",
+      "FF3CAA",
+      "A05AFF"
+    ],
+    "burst": [
+      "46F0FF",
+      "FF3CAA",
+      "FFFFFF",
+      "82FF96"
+    ],
+    "light": "proscenium:textures/showcase/neon/soft.png",
+    "lightSize": 150,
+    "tint": "5A2CB4"
+  }
+}

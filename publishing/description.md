@@ -2,43 +2,51 @@
 
 # Proscenium
 
-**Title screens and HUD described by JSON files.** For modpack makers and mod developers: no mixins on NeoForge, a few lines of code,
-and your main menu comes alive.
+**An animated title screen and a custom HUD for your modpack, each written as a JSON file.** No editor to learn, no Java
+needed: start from one of six working scenes and change what you want.
 
-![Northern camp](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/1-aurora.png)
+![The menu opening](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/menu-opening.gif)
 
-## See what it can do
+## Try it in one minute
 
-Install it on its own and start the game: the title screen becomes a **showcase with three scenes** (northern camp, grand
-stage, deep sea). Move the mouse, click, switch scenes.
+Install it on its own and start the game: the title screen becomes a **showcase with six scenes**. Move the mouse, click,
+switch scenes. Each one is a single JSON file, and the screen tells you how many layers and particle emitters it holds.
 
-As soon as another installed mod depends on Proscenium, the showcase stays out of the way. You can also hide it with one
-click, and reopen it from the **Config** button of the mod list.
+![Six scenes](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/3-neon-rain.png)
 
-## What you can build
+## Make it yours, without Java
 
-- **Parallax** layers that follow the mouse
-- **Moving scenery**: endless scrolling, floating, swaying spotlights, animated sprite sheets
-- **Light**: additive auroras, glows and god rays
-- **Particles**: embers, snow, confetti, plankton, twinkling stars, fireflies, shooting stars
-- **Mouse effects**: a light around the pointer, a trail of sparks, bursts on click
-- **Showmanship**: a logo that drops in, floats and shines; buttons that slide into place
+1. On the scene you like, click **Use this scene as a template**: Proscenium writes it to `resourcepacks/` with its
+   images and a short guide.
+2. Enable the pack and set `titleScreen = "mytitle:ui/title.json"` in `config/proscenium-client.toml`.
+3. Edit the file, press **F3+T**, look at the result.
 
-Everything is a **JSON file** a resource pack can replace; press F3+T to reload while you edit.
+![The file and the screen](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/10-json-to-screen.png)
 
-## A HUD players can arrange
+What a file can describe: parallax layers that follow the mouse, scrolling and floating scenery, animated sprites,
+additive light, six kinds of particles, a light and sparks around the pointer, a logo that drops in, buttons on the left,
+in the centre or on the right.
 
-Mod makers declare the parts of their HUD; players move, resize, restyle or hide them from an in-game editor (**F7**), and
-the layout is saved for each of them. Packs can ship their own default layout. On-screen announcements come with a queue
-and their timing.
+## A HUD written in JSON, arranged in game
 
-## A HUD written in JSON
+One file adds an element made of texts, bars, images and items: position, biome, time, armour left, a warning when health
+is low. Players move, resize or hide every element from an in-game editor (**F7**), and their layout is saved. Click
+**Try the demo HUD** in the showcase to get eleven ready-made files to study.
 
-No Java needed: one file adds an element with texts, bars, images and items. Show your position, the time, the ping, the
-armor left, or a warning when health is low. Press F3+T to reload, F7 to place it.
-[Read the guide](https://github.com/TTVNaylek/Proscenium/wiki/Custom-HUD).
+![Demo HUD](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/8-json-hud.png)
 
-![Custom HUD](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/custom-hud.png)
+## Proscenium or FancyMenu?
+
+| | Proscenium | FancyMenu |
+|---|---|---|
+| How you work | Edit a JSON file, reload with F3+T | Visual editor in game |
+| Screens covered | Title screen and HUD | Almost every menu, loading screen and HUD with its addons |
+| Starting point | Six scenes to export and edit | Blank layout |
+| Parallax, particles, pointer effects | Built in | Through elements and animations you assemble |
+| For mod developers | Small API, one line to set a title screen | Not its purpose |
+
+Pick FancyMenu to restyle every menu by hand. Pick Proscenium for a lively title screen and a HUD you can read, diff and
+ship as plain files.
 
 ## Nothing is lost
 
@@ -49,7 +57,7 @@ crisp at every GUI scale.
 ## For developers
 
 ```java
-TitleTheme.load(theme).ifPresent(t -> event.setNewScreen(new ThemedTitleScreen(t)));
+TitleScreens.use(ResourceLocation.fromNamespaceAndPath("yourmod", "ui/title.json"));
 ```
 
 Full instructions, theme format and examples: https://github.com/TTVNaylek/Proscenium
