@@ -1,6 +1,6 @@
 # Proscenium
 
-A client side interface library for **Minecraft 1.21.1 / NeoForge**.
+A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **Fabric**.
 
 ![A custom HUD element with a low health warning](images/custom-hud-vitals.png)
 
@@ -12,6 +12,7 @@ A client side interface library for **Minecraft 1.21.1 / NeoForge**.
 | Move, resize and hide elements in game | [HUD editor](HUD-Editor) |
 | Add variables or HUD elements from my mod | [For mod developers](For-Developers) |
 | Make an animated title screen | [Theme format](https://github.com/TTVNaylek/Proscenium/blob/main/docs/theme-format.md) |
+| Give my modpack its own title screen, no Java | Click "Use this scene as a template" in the showcase, enable the pack, then set `titleScreen = "mytitle:ui/title.json"` in `config/proscenium-client.toml` ([README](https://github.com/TTVNaylek/Proscenium#modpacks-a-title-screen-without-java)) |
 
 ## Use it freely
 

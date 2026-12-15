@@ -22,11 +22,11 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 |---|---|
 | Name | Proscenium |
 | Slug / URL | `proscenium` |
-| Summary | Animated title screens from a single JSON file: parallax layers, auroras and light beams, embers, snow, fireflies, mouse sparks and a logo that drops in. For modpack makers and mod developers. Install it alone to enjoy a three-scene showcase. |
+| Summary | Animated title screens from a single JSON file: parallax layers, auroras and light beams, embers, snow, fireflies, mouse sparks and a logo that drops in. For modpack makers and mod developers. Install it alone to enjoy a six-scene showcase, and turn any scene into your own title screen without Java. |
 | Banner | `banner.png`, at the top of the description (`python tools/make_banner.py`) |
 | Description | `description.md` (its picture only shows once the repository is public) |
 | Icon | `icon.png` (512x512) |
-| Gallery | the pictures in `gallery/` |
+| Gallery | the pictures in `gallery/`, in file name order; title each one (Modrinth requires a title), for example "Lantern night", "Neon rain", "Sky islands", "A HUD written in JSON", "The in-game editor", "Low health warning", "Vanilla HUD back when an element is hidden", "A scene exported as a template", "The file and the screen" |
 | License | MIT |
 | Source / Issues | https://github.com/TTVNaylek/Proscenium and `/issues` |
 | Categories | Modrinth: Library, Decoration. CurseForge: API and Library, Cosmetic |
@@ -35,12 +35,12 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 
 | Field | Value |
 |---|---|
-| Version number | 0.3.0 |
+| Version number | 0.6.0 |
 | Release channel | Beta for the first one |
 | Game version | 1.21.1 |
-| Loader | NeoForge |
+| Loader | NeoForge, Fabric (two jars) |
 | Environment | Client required, server unsupported |
-| Dependencies | none |
+| Dependencies | NeoForge: none. Fabric: Fabric API required, Mod Menu optional |
 | Changelog | the matching section of `CHANGELOG.md` |
 
 Both sites review new projects before they appear.

@@ -68,6 +68,12 @@ When files exist, the built-in showcase of Proscenium steps aside: your main men
 | `when` | no | always | [Condition](Conditions) for the whole element |
 | `replaces` | no | nothing | Parts of the vanilla HUD the game stops drawing while this element is shown: `health`, `armor`, `food`, `air`, `experience`, `mount_health`, `effects`, `item_name`, `hotbar`. They come back when the element has nothing to show or the player hides it |
 
+
+With `replaces`, a custom element takes the place of the game's own bars: below, the "Vitals" panel replaces health,
+armor, food and experience, and the held item panel replaces the item name.
+
+![Custom panels in place of the vanilla health, food, armor and experience bars](images/replaces-vanilla.png)
+
 ## Parts
 
 Every part has a `type`, and accepts `x`, `y` (from the top left of the element, default 0) and `when`.

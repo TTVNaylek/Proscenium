@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 Planned as 0.6.0. Custom screens move to 0.7 (see [ROADMAP.md](ROADMAP.md)).
 
 ### Added
-- Showcase: six scenes instead of three (lantern night, neon rain and sky islands are new), listed by `showcase/scenes.json`.
+- Showcase: six scenes instead of three (lantern night, neon rain and sky islands are new), listed by `showcase/scenes.json`, browsed from a corner panel that says what each scene is made of.
 - Showcase: "Use this scene as a template" writes the scene as a resource pack to edit (theme, images, short guide).
 - Showcase: "Try the demo HUD" installs a HUD made of JSON files in `config/proscenium/elements`.
 - Modpacks: `titleScreen` in `config/proscenium-client.toml` replaces the title screen with a theme, without any Java.
