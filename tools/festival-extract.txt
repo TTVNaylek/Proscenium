@@ -1,0 +1,22 @@
+"layout": { "align": "center", "intro": true,
+            "buttonWidth": 170 },
+"buttons": ["singleplayer", "multiplayer",
+            "mods", "options", "quit"],
+"background": { "layers": [
+  { "texture": "proscenium:textures/showcase/
+               festival/sky.png",
+    "depth": 0.02 },
+  { "depth": 0.06, "emitter": {
+      "style": "twinkle", "count": 190,
+      "colors": ["FFFFFF", "B8C8FF", "FFE8C0"],
+      "speed": 1.0, "size": 1 } },
+  { "texture": "proscenium:textures/showcase/
+               festival/moon.png",
+    "depth": 0.1,
+    "area": { "x": 358, "y": 24,
+              "width": 64, "height": 64 } },
+  { "texture": "proscenium:textures/showcase/
+               festival/firework_0.png",
+    "depth": 0.16, "frames": 40,
+    "frameMillis": 75, "additive": true, ... },
+  ...

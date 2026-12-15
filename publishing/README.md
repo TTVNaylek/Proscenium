@@ -26,7 +26,7 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 | Banner | `banner.png`, at the top of the description (`python tools/make_banner.py`) |
 | Description | `description.md` (its picture only shows once the repository is public) |
 | Icon | `icon.png` (512x512) |
-| Gallery | the pictures in `gallery/`, in file name order, `0-six-scenes.png` first (it makes a good cover). Title each one (Modrinth requires a title): "Six title screens", "Lantern night", "Northern camp", "Neon rain", "Grand stage", "Sky islands", "Deep sea", "A HUD written in JSON", "The in-game editor", "The file and the screen", "Low health warning", "Vanilla HUD back when an element is hidden", "A scene exported as a template", and the GIF "The menu opening". Scene pictures are taken by `./gradlew runCapture` (store-*.png, full HD, without the showcase panel): retake them after the version bump so the corner shows the new version |
+| Gallery | the pictures in `gallery/`, in file name order, `0-six-scenes.png` first (it makes a good cover). Title each one (Modrinth requires a title): "Six title screens", "Lantern night", "Northern camp", "Neon rain", "Grand stage", "Sky islands", "Deep sea", "A HUD written in JSON", "The in-game editor", "The file and the screen", "Low health warning", "Vanilla HUD back when an element is hidden", "A scene exported as a template", and the GIF "The menu opening". Rebuild them, and the wiki pictures, with `./gradlew runCapture` then `python tools/make_store_pictures.py` after each version bump: the title screens show the version |
 | License | MIT |
 | Source / Issues | https://github.com/TTVNaylek/Proscenium and `/issues` |
 | Categories | Modrinth: Library, Decoration. CurseForge: API and Library, Cosmetic |
@@ -69,7 +69,7 @@ Never put a token in a file, a commit, an issue or a chat. Revoke it at once if 
 
 ### For each version
 
-1. Set `mod_version` in `gradle.properties`.
+1. Set `mod_version` in `gradle.properties`, then rebuild the pictures (`./gradlew runCapture`, `python tools/make_store_pictures.py`).
 2. Move the notes of `[Unreleased]` in `CHANGELOG.md` under `## [X.Y.Z]`.
 3. Commit, push, wait for the build to pass.
 4. `git tag vX.Y.Z` then `git push origin vX.Y.Z`. **This publishes publicly.**
