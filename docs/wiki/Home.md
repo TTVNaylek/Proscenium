@@ -2,7 +2,9 @@
 
 A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **Fabric**.
 
-![A custom HUD element with a low health warning](images/custom-hud-vitals.png)
+![The six title screens of the showcase](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/docs/showcase.png)
+
+![A custom HUD in place of the vanilla bars](images/replaces-vanilla.png)
 
 | I want to... | Page |
 |---|---|

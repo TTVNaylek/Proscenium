@@ -2,9 +2,9 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-15
 
-Planned as 0.6.0. Custom screens move to 0.7 (see [ROADMAP.md](ROADMAP.md)).
+Custom screens move to 0.7 (see [ROADMAP.md](ROADMAP.md)).
 
 ### Added
 - Showcase: six scenes instead of three (lantern night, neon rain and sky islands are new), listed by `showcase/scenes.json`, browsed from a corner panel that says what each scene is made of.

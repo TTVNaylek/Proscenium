@@ -2,7 +2,7 @@
 
 `when` decides whether an element, or one of its parts, is shown. It is plain JSON.
 
-![The same element at full health, then at low health where a warning appears](images/conditions-low-health.png)
+![The demo HUD at full health, then at low health: the bars drop and a warning appears](images/conditions-low-health.png)
 
 | Form | True when |
 |---|---|
