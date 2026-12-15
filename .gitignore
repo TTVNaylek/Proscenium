@@ -13,3 +13,7 @@ __pycache__/
 fabric/build/
 fabric/.gradle/
 fabric/run/
+run-capture
+publishing/video/pack/
+publishing/video/profile/
+fabric/run-capture/

@@ -6,16 +6,19 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import fr.naylek.proscenium.hud.Anchor;
+import fr.naylek.proscenium.hud.VanillaParts;
 import fr.naylek.proscenium.hud.Placement;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 
 /** The content of one element file. */
 record Definition(Component name, Placement placement, boolean enlarge, int width, int height, Condition when,
-        List<Part> parts) {
+        List<Part> parts, Set<String> replaces) {
     static final String MODEL = "custom";
     private static final int VERSION = 1;
     private static final int PARTS = 64;
@@ -73,7 +76,27 @@ record Definition(Component name, Placement placement, boolean enlarge, int widt
         }
         Condition when = json.has("when") ? Condition.parse("when", json.get("when"), known) : Condition.ALWAYS;
         return new Definition(name(json, fallback), placement, Json.bool(json, "", "enlarge", false), width, height, when,
-                List.copyOf(parts));
+                List.copyOf(parts), replaces(json));
+    }
+
+    /** Parts of the vanilla HUD the element stands in for. */
+    private static Set<String> replaces(JsonObject json) {
+        if (!json.has("replaces")) {
+            return Set.of();
+        }
+        if (!(json.get("replaces") instanceof JsonArray list)) {
+            throw new FormatException("replaces", "expected a list");
+        }
+        Set<String> names = new LinkedHashSet<>();
+        for (JsonElement entry : list) {
+            String name = entry.isJsonPrimitive() ? entry.getAsString() : "";
+            if (!VanillaParts.NAMES.contains(name)) {
+                throw new FormatException("replaces", "unknown part " + entry + ", expected one of "
+                        + VanillaParts.NAMES.stream().sorted().toList());
+            }
+            names.add(name);
+        }
+        return Set.copyOf(names);
     }
 
     private static Component name(JsonObject json, String fallback) {

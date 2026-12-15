@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Vials (live demo)",
+  "anchor": "left",
+  "x": 4,
+  "y": -20,
+  "width": 40,
+  "height": 62,
+  "visible": false,
+  "replaces": [
+    "health",
+    "food"
+  ],
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "texture": "proscenium:textures/showcase/hud/panel_vials.png",
+      "width": 40,
+      "height": 62
+    },
+    {
+      "type": "bar",
+      "x": 7,
+      "y": 7,
+      "width": 10,
+      "height": 48,
+      "value": "health",
+      "max": "max_health",
+      "direction": "up",
+      "background": "C0200810",
+      "texture": "proscenium:textures/showcase/hud/vial_health.png"
+    },
+    {
+      "type": "bar",
+      "x": 23,
+      "y": 7,
+      "width": 10,
+      "height": 48,
+      "value": "food",
+      "max": 20,
+      "direction": "up",
+      "background": "C0201408",
+      "texture": "proscenium:textures/showcase/hud/vial_food.png"
+    }
+  ]
+}

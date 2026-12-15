@@ -4,6 +4,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https
 
 ## [Unreleased]
 
+Planned as 0.6.0. Custom screens move to 0.7 (see [ROADMAP.md](ROADMAP.md)).
+
+### Added
+- Showcase: six scenes instead of three (lantern night, neon rain and sky islands are new), listed by `showcase/scenes.json`, browsed from a corner panel that says what each scene is made of.
+- Showcase: "Use this scene as a template" writes the scene as a resource pack to edit (theme, images, short guide).
+- Showcase: "Try the demo HUD" installs a HUD made of JSON files in `config/proscenium/elements`.
+- Modpacks: `titleScreen` in `config/proscenium-client.toml` replaces the title screen with a theme, without any Java.
+- Themes: `layout.align` puts the column on the left, in the centre or on the right.
+- Custom HUD: `replaces` lists the parts of the vanilla HUD (health, armor, food, air, experience...) the game stops drawing while the element is shown; `Hud.replace` does the same for elements declared in code.
+- Showcase: in a narrow window, a scene with a centred column is shown with its column on the left.
+- HUD editor: parts with a condition that share a place are previewed one at a time instead of on top of each other.
+- HUD variables: `biome_name`, the biome's name in the player's language.
+- Development: `./gradlew runCapture` plays through the showcase and the demo HUD and writes stills and a report to `build/capture`; the tool is a separate source set and is not in the jar.
+
+
 ## [0.5.0] - 2026-12-07
 
 ### Added

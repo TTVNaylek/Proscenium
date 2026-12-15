@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Client settings ({@code config/proscenium-client.toml}). */
@@ -29,7 +30,18 @@ public final class ProsceniumConfig {
                     "When it exists, the HUD editor offers to export the layout as the default of the mod.")
             .define("hudSourcePath", "");
 
+    private static final ModConfigSpec.ConfigValue<String> TITLE_SCREEN = BUILDER
+            .comment("For modpacks: theme shown instead of the vanilla title screen, such as mytitle:ui/title.json.",
+                    "The file comes from a resource pack or a mod. Empty: no replacement.")
+            .define("titleScreen", "");
+
     static final ModConfigSpec SPEC = BUILDER.build();
+
+    /** Theme chosen by the modpack, empty if none or not a valid resource location. */
+    static Optional<ResourceLocation> titleScreen() {
+        String value = SPEC.isLoaded() ? TITLE_SCREEN.get().trim() : "";
+        return value.isEmpty() ? Optional.empty() : Optional.ofNullable(ResourceLocation.tryParse(value));
+    }
 
     /**
      * Resource folder where the HUD editor exports default layouts.

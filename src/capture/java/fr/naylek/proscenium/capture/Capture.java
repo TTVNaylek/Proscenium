@@ -1,0 +1,598 @@
+package fr.naylek.proscenium.capture;
+
+import com.google.gson.Gson;
+import com.mojang.blaze3d.systems.RenderSystem;
+import fr.naylek.proscenium.TitleScreens;
+import fr.naylek.proscenium.hud.custom.CustomHud;
+import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import java.io.File;
+import java.io.Reader;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Plays through the showcase like a player would, by pressing its buttons, and writes stills, frame sequences and a report
+ * to the folder given by {@code -Dproscenium.capture=<folder>}, then closes the game. It only uses what the screens expose
+ * to anyone, so it lives outside the mod.
+ */
+public final class Capture {
+    private static final Logger LOGGER = LoggerFactory.getLogger("proscenium-capture");
+    private static final String FOLDER = System.getProperty("proscenium.capture");
+    private static final String WORLD = "Proscenium Capture";
+    private static final List<String> REPORT = new ArrayList<>();
+    /** Start of the scripted pointer path, or 0 when the real pointer is left alone. */
+    private static volatile long pointerAt;
+    /** Title of the showcase the script expects ("5/6  Sky islands"), or null while it does not watch. */
+    private static volatile String expected;
+    /** Last time the script itself pressed a button. */
+    private static volatile long pressedAt;
+
+    private Capture() {}
+
+    private record Index(List<String> scenes, List<String> demoHud) {}
+
+    /** Starts the script on its own thread; does nothing without the property. */
+    public static void start() {
+        if (FOLDER == null) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            try {
+                script();
+                note("RESULT: finished");
+            } catch (Throwable e) {
+                LOGGER.error("Capture failed", e);
+                note("RESULT: FAILED, " + e);
+            }
+            try {
+                Files.write(Path.of(FOLDER, "report.txt"), REPORT, StandardCharsets.UTF_8);
+            } catch (Exception e) {
+                LOGGER.error("No report", e);
+            }
+            Minecraft.getInstance().execute(Minecraft.getInstance()::stop);
+        }, "proscenium-capture");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static void note(String line) {
+        LOGGER.info(line);
+        REPORT.add(line);
+    }
+
+    private static void check(String what, boolean ok) {
+        note((ok ? "ok    " : "FAIL  ") + what);
+    }
+
+    // ------------------------------------------------------------------------------------------------ script
+    private static void script() throws Exception {
+        new File(FOLDER, "screenshots").mkdirs();
+        while (Minecraft.getInstance() == null || Minecraft.getInstance().getWindow() == null) {
+            Thread.sleep(200);
+        }
+        Minecraft mc = Minecraft.getInstance();
+        // a fresh game folder opens on the accessibility welcome, and an unfocused window would pause the world
+        for (int i = 0; i < 1800 && !call(() -> mc.screen != null && mc.getOverlay() == null); i++) {
+            Thread.sleep(100);
+        }
+        run(() -> {
+            mc.options.pauseOnLostFocus = false;
+            mc.options.onboardAccessibility = false;
+            if (!mc.screen.getClass().getName().startsWith("fr.naylek.proscenium.")) {
+                mc.setScreen(new TitleScreen());
+            }
+        });
+        waitFor(() -> mc.screen != null && mc.screen.getClass().getName().startsWith("fr.naylek.proscenium.")
+                && mc.getOverlay() == null, 60);
+        run(() -> {
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
+        Thread.sleep(1500);
+        if (!mc.screen.getClass().getSimpleName().equals("ShowcaseScreen")) {
+            // a modpack's own title screen, set in the config file: one still is enough
+            Thread.sleep(4000);
+            still("modpack-title");
+            check("title screen from the config file is a " + mc.screen.getClass().getSimpleName(),
+                    mc.screen.getClass().getSimpleName().equals("ThemedTitleScreen"));
+            return;
+        }
+        Index index = index(mc);
+        check("showcase lists " + index.scenes().size() + " scenes", index.scenes().size() == 6);
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(800);
+        note("info  window is " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight()
+                + (mc.getWindow().getWidth() == 1280 ? "" : " (the window manager decides its size: stills are not 1280x720)"));
+        watch(mc);
+        startPointer(mc);
+        // one step forward and one back: the first scene plays its entrance again
+        press(mc, ">");
+        Thread.sleep(150);
+        press(mc, "<");
+        String template = text("proscenium.showcase.template");
+        for (int i = 0; i < index.scenes().size(); i++) {
+            String name = index.scenes().get(i);
+            expect(mc, index, i);
+            frames("intro-" + name, 20, 4500);
+            Thread.sleep(1500);
+            still("scene-" + (i + 1) + "-" + name);
+            frames("loop-" + name, 15, 4000);
+            cost(mc, name);
+            expect(mc, index, i);
+            Path pack = mc.getResourcePackDirectory().resolve("mytitle-" + name);
+            deleteTree(pack);
+            press(mc, template);
+            Thread.sleep(300);
+            check("template of " + name + " written with its theme and images",
+                    Files.exists(pack.resolve("assets/mytitle/ui/title.json")) && Files.exists(pack.resolve("README.txt"))
+                    && Files.exists(pack.resolve("assets/mytitle/textures/title/logo.png"))
+                    && Files.exists(pack.resolve("assets/mytitle/textures/gui/sprites/title/button.png")));
+            if (i == 0) {
+                still("template-export");
+                press(mc, text("proscenium.showcase.hud.off"));
+                Thread.sleep(400);
+                still("demo-hud-installed");
+                check("demo HUD files are in config/proscenium/elements",
+                        Files.exists(mc.gameDirectory.toPath().resolve("config/proscenium/elements/demo_vitals.json")));
+            }
+            expected = null;
+            press(mc, ">");
+            Thread.sleep(200);
+        }
+        vanillaCost(mc);
+        smallWindow(mc, index);
+        storeShots(mc, index);
+        pointerAt = 0L;
+        world(mc);
+        // back at the menu, the demo HUD comes off again
+        run(() -> {
+            mc.level.disconnect();
+            mc.disconnect();
+            mc.setScreen(new TitleScreen());
+        });
+        waitFor(() -> mc.screen != null && mc.screen.getClass().getSimpleName().equals("ShowcaseScreen"), 60);
+        Thread.sleep(800);
+        press(mc, text("proscenium.showcase.hud.on"));
+        Thread.sleep(400);
+        check("demo HUD removed from the config folder",
+                !Files.exists(mc.gameDirectory.toPath().resolve("config/proscenium/elements/demo_vitals.json")));
+    }
+
+    /**
+     * The three column sides in a small window. The switcher is back on the first scene when this starts: the centred,
+     * right and left columns are scenes 1, 3 and 5.
+     */
+    private static void smallWindow(Minecraft mc, Index index) throws Exception {
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 854, 480));
+        Thread.sleep(800);
+        if (mc.getWindow().getWidth() != 854) {
+            note("skip  small window: the window manager kept " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+            return;
+        }
+        for (int i = 0; i < index.scenes().size(); i++) {
+            expect(mc, index, i);
+            if (i % 2 == 0) {
+                Thread.sleep(2500);
+                still("small-" + index.scenes().get(i));
+            }
+            expected = null;
+            press(mc, ">");
+            Thread.sleep(200);
+        }
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(800);
+    }
+
+    /**
+     * Each scene as a modpack would show it: through {@link TitleScreens#use}, so without the panel of the showcase, in a
+     * full HD window when the window manager allows it. These are the pictures of the store pages.
+     */
+    private static void storeShots(Minecraft mc, Index index) throws Exception {
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1920, 1080));
+        Thread.sleep(1200);
+        note("info  store pictures at " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+        // the interface scale a player gets on a full HD screen
+        run(() -> {
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+        });
+        for (String name : index.scenes()) {
+            TitleScreens.use(ResourceLocation.fromNamespaceAndPath("proscenium", "showcase/" + name + ".json"));
+            run(() -> mc.setScreen(new TitleScreen()));
+            Thread.sleep(7000);
+            still("store-" + name);
+        }
+        TitleScreens.use(null);
+        run(() -> mc.setScreen(new TitleScreen()));
+        run(() -> {
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(1500);
+    }
+
+    private static String label(Index index, int i) {
+        return Component.translatable("proscenium.showcase.scene", i + 1, index.scenes().size(),
+                Component.translatable("proscenium.scene." + index.scenes().get(i))).getString();
+    }
+
+    private static String shown(Minecraft mc) throws Exception {
+        return call(() -> mc.screen == null ? "" : mc.screen.getTitle().getString());
+    }
+
+    /** Checks that the showcase is on the scene the script counts on, and walks back to it if it is not. */
+    private static void expect(Minecraft mc, Index index, int i) throws Exception {
+        String wanted = label(index, i);
+        if (!shown(mc).equals(wanted)) {
+            check("showcase is on \"" + wanted + "\" (it shows \"" + shown(mc) + "\")", false);
+            expected = null;
+            for (int k = 0; k < index.scenes().size() && !shown(mc).equals(wanted); k++) {
+                press(mc, ">");
+                Thread.sleep(250);
+            }
+            Thread.sleep(5000);
+        }
+        expected = wanted;
+    }
+
+    /**
+     * Watches for a scene change the script did not ask for, and says what the real mouse was doing at that moment: a
+     * click of the person in front of the screen is the usual cause.
+     */
+    private static void watch(Minecraft mc) {
+        Thread thread = new Thread(() -> {
+            String reported = null;
+            while (true) {
+                try {
+                    Thread.sleep(40);
+                    String wanted = expected;
+                    if (wanted == null || System.currentTimeMillis() - pressedAt < 700) {
+                        reported = null;
+                        continue;
+                    }
+                    String now = shown(mc);
+                    if (!now.equals(wanted) && !now.equals(reported) && now.contains("/")) {
+                        reported = now;
+                        note(call(() -> {
+                            long window = mc.getWindow().getWindow();
+                            double[] x = new double[1];
+                            double[] y = new double[1];
+                            GLFW.glfwGetCursorPos(window, x, y);
+                            return "FAIL  scene changed from \"" + wanted + "\" to \"" + now + "\" without the script: window focused="
+                                    + (GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE) + ", real pointer at "
+                                    + (int) x[0] + "," + (int) y[0] + " of " + mc.getWindow().getScreenWidth() + "x"
+                                    + mc.getWindow().getScreenHeight() + ", left button down="
+                                    + (GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS)
+                                    + ", focused widget=" + (mc.screen.getFocused() == null ? "none" : mc.screen.getFocused().getClass().getSimpleName());
+                        }));
+                    }
+                } catch (Exception e) {
+                    return;
+                }
+            }
+        }, "proscenium-capture-watch");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static void deleteTree(Path folder) throws Exception {
+        if (Files.exists(folder)) {
+            try (var paths = Files.walk(folder)) {
+                for (Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                    Files.delete(path);
+                }
+            }
+        }
+    }
+
+    private static void world(Minecraft mc) throws Exception {
+        run(() -> {
+            if (mc.getLevelSource().levelExists(WORLD)) {
+                mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(null));
+            } else {
+                LevelSettings settings = new LevelSettings(WORLD, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true,
+                        new GameRules(), WorldDataConfiguration.DEFAULT);
+                mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(20261214L, true, false),
+                        WorldPresets::createNormalWorldDimensions, mc.screen);
+            }
+        });
+        waitFor(() -> mc.player != null && mc.level != null && mc.screen == null, 240);
+        Thread.sleep(3000);
+        IntegratedServer server = mc.getSingleplayerServer();
+        server.submit(() -> {
+            ServerLevel level = server.overworld();
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            var found = level.findClosestBiome3d(b -> b.is(ResourceLocation.withDefaultNamespace("cherry_grove")),
+                    player.blockPosition(), 6400, 32, 64);
+            BlockPos spot = found == null ? player.blockPosition() : found.getFirst();
+            level.getChunk(spot);
+            // a lookout above the trees
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, spot.getX(), spot.getZ()) + 6;
+            player.teleportTo(level, spot.getX() + 0.5, y + 1, spot.getZ() + 0.5, 270F, 14F);
+        }).get();
+        commands(server, "gamerule announceAdvancements false", "gamerule naturalRegeneration false",
+                "gamerule doDaylightCycle false", "time set 23200", "weather clear",
+                "execute at @p run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:cherry_planks", "gamemode survival @p",
+                "effect clear @p", "ride @p dismount", "kill @e[type=minecraft:horse]",
+                "item replace entity @p armor.head with minecraft:iron_helmet",
+                "item replace entity @p armor.chest with minecraft:diamond_chestplate[damage=180]",
+                "item replace entity @p armor.legs with minecraft:iron_leggings",
+                "item replace entity @p armor.feet with minecraft:golden_boots[damage=60]",
+                "item replace entity @p weapon.mainhand with minecraft:diamond_sword",
+                "item replace entity @p weapon.offhand with minecraft:shield",
+                "item replace entity @p hotbar.1 with minecraft:bow", "item replace entity @p hotbar.2 with minecraft:cooked_beef 32",
+                "item replace entity @p hotbar.3 with minecraft:torch 48", "xp set @p 17 levels", "effect give @p minecraft:instant_health 1 5");
+        Thread.sleep(9000);
+        still("hud-world");
+        frames("hud-world", 15, 3000);
+
+        commands(server, "effect give @p minecraft:speed 600 1", "effect give @p minecraft:haste 600 0");
+        Thread.sleep(1500);
+        still("hud-effects");
+        commands(server, "effect clear @p");
+
+        // a new item in hand: the demo panel names it, the game's name above the hotbar must stay hidden
+        run(() -> mc.player.getInventory().selected = 1);
+        Thread.sleep(500);
+        still("hud-item-name");
+        run(() -> mc.player.getInventory().selected = 0);
+        Thread.sleep(2500);
+
+        // under water: the demo breath gauge, without the bubbles of the game
+        commands(server, "execute at @p run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:glass hollow",
+                "execute at @p run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:water");
+        Thread.sleep(4000);
+        still("hud-underwater");
+        commands(server, "execute at @p run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air");
+        Thread.sleep(2500);
+
+        // one element standing in for every part of the vanilla HUD, on a horse: nothing of the game's HUD may be left
+        Path all = mc.gameDirectory.toPath().resolve("config/proscenium/elements/demo_zz_everything.json");
+        Files.writeString(all, """
+                {"version": 1, "name": "Everything", "anchor": "top", "y": 60, "width": 200, "height": 10,
+                 "replaces": ["health", "armor", "food", "air", "experience", "mount_health", "effects", "item_name", "hotbar"],
+                 "parts": [{"type": "text", "text": "this element replaces the whole vanilla HUD", "color": "FFE060"}]}
+                """);
+        run(() -> CustomHud.reload(mc.getResourceManager()));
+        commands(server, "execute at @p run summon minecraft:horse ~ ~ ~ {Tame:1b}",
+                "ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]", "effect give @p minecraft:speed 600 1");
+        Thread.sleep(2500);
+        still("hud-everything-replaced");
+        Files.delete(all);
+        run(() -> CustomHud.reload(mc.getResourceManager()));
+        Thread.sleep(1500);
+        still("hud-on-horse");
+        commands(server, "ride @p dismount", "kill @e[type=minecraft:horse]", "effect clear @p");
+        Thread.sleep(1000);
+
+        commands(server, "damage @p 15");
+        Thread.sleep(1500);
+        still("hud-low-health");
+
+        run(() -> HudEditorScreen.open(null, null));
+        Thread.sleep(1200);
+        still("hud-editor");
+        // a click on the vitals opens their panel; "Hide" then "Save" must bring the hearts of the game back
+        run(() -> {
+            mc.screen.mouseClicked(60, mc.screen.height - 40, 0);
+            mc.screen.mouseReleased(60, mc.screen.height - 40, 0);
+        });
+        Thread.sleep(600);
+        still("hud-editor-selected");
+        press(mc, text("proscenium.hud.hide"));
+        Thread.sleep(300);
+        press(mc, text("proscenium.hud.save"));
+        Thread.sleep(300);
+        run(() -> mc.setScreen(null));
+        Thread.sleep(1500);
+        still("hud-vitals-hidden");
+        // and shown again, so that the next run starts from the same layout
+        run(() -> HudEditorScreen.open(null, null));
+        Thread.sleep(800);
+        run(() -> {
+            mc.screen.mouseClicked(60, mc.screen.height - 40, 0);
+            mc.screen.mouseReleased(60, mc.screen.height - 40, 0);
+        });
+        Thread.sleep(400);
+        press(mc, text("proscenium.hud.show"));
+        Thread.sleep(300);
+        press(mc, text("proscenium.hud.save"));
+        Thread.sleep(300);
+        run(() -> mc.setScreen(null));
+        Thread.sleep(800);
+    }
+
+    // ------------------------------------------------------------------------------------------------ measures
+    /**
+     * Cost of one frame of a screen: the game caps menus at 60 FPS, so the frame rate says nothing. The screen is drawn
+     * 240 more times in a row, each time waiting for the graphics card to finish, and the median is kept.
+     */
+    private static double frameCost(Minecraft mc, Screen screen) throws Exception {
+        return call(() -> {
+            double[] millis = new double[240];
+            for (int i = 0; i < millis.length; i++) {
+                GL11.glFinish();
+                long start = System.nanoTime();
+                GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+                screen.render(graphics, screen.width / 3 + i % 40, screen.height / 2, 0F);
+                graphics.flush();
+                RenderSystem.disableScissor();
+                GL11.glFinish();
+                millis[i] = (System.nanoTime() - start) / 1_000_000.0;
+            }
+            Arrays.sort(millis);
+            return millis[millis.length / 2];
+        });
+    }
+
+    private static void cost(Minecraft mc, String name) throws Exception {
+        double ms = frameCost(mc, mc.screen);
+        note(String.format(Locale.ROOT, "cost  %-10s %.3f ms per frame at %dx%d (%.0f frames per second if uncapped)", name, ms,
+                mc.getWindow().getWidth(), mc.getWindow().getHeight(), 1000 / ms));
+    }
+
+    /** The vanilla title screen, drawn the same way, as the reference. It is never shown. */
+    private static void vanillaCost(Minecraft mc) {
+        try {
+            TitleScreen vanilla = new TitleScreen(false);
+            run(() -> vanilla.init(mc, mc.screen.width, mc.screen.height));
+            frameCost(mc, vanilla);
+            double ms = frameCost(mc, vanilla);
+            note(String.format(Locale.ROOT, "cost  %-10s %.3f ms per frame (the vanilla title screen, for reference)", "vanilla", ms));
+        } catch (Throwable e) {
+            note("cost  vanilla   not measured: " + e);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ helpers
+    private static Index index(Minecraft mc) throws Exception {
+        var resource = mc.getResourceManager().getResourceOrThrow(ResourceLocation.fromNamespaceAndPath("proscenium", "showcase/scenes.json"));
+        try (Reader reader = resource.openAsReader()) {
+            return new Gson().fromJson(reader, Index.class);
+        }
+    }
+
+    private static String text(String key) {
+        return Component.translatable(key).getString();
+    }
+
+    /** Presses the button of the current screen that carries this label, as a click would. */
+    private static void press(Minecraft mc, String label) throws Exception {
+        pressedAt = System.currentTimeMillis();
+        boolean found = call(() -> {
+            for (GuiEventListener child : List.copyOf(mc.screen.children())) {
+                if (child instanceof AbstractButton button && button.getMessage().getString().equals(label)) {
+                    button.onPress();
+                    return true;
+                }
+            }
+            return false;
+        });
+        if (!found) {
+            check("button \"" + label + "\" found on " + mc.screen.getClass().getSimpleName(), false);
+        }
+    }
+
+    private static void commands(IntegratedServer server, String... lines) throws Exception {
+        server.submit(() -> {
+            for (String line : lines) {
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), line);
+            }
+        }).get();
+    }
+
+    /** Moves the pointer the game believes in along a slow loop, so that the parallax shows in the frames. */
+    private static void startPointer(Minecraft mc) {
+        try {
+            Field x = MouseHandler.class.getDeclaredField("xpos");
+            Field y = MouseHandler.class.getDeclaredField("ypos");
+            x.setAccessible(true);
+            y.setAccessible(true);
+            pointerAt = System.currentTimeMillis();
+            Thread thread = new Thread(() -> {
+                while (pointerAt != 0L) {
+                    double t = (System.currentTimeMillis() - pointerAt) / 1000.0;
+                    mc.execute(() -> {
+                        try {
+                            x.setDouble(mc.mouseHandler, mc.getWindow().getScreenWidth() * (0.5 + 0.38 * Math.sin(t * 0.9)));
+                            y.setDouble(mc.mouseHandler, mc.getWindow().getScreenHeight() * (0.45 + 0.30 * Math.sin(t * 1.3 + 1)));
+                        } catch (IllegalAccessException ignored) {
+                            pointerAt = 0L;
+                        }
+                    });
+                    try {
+                        Thread.sleep(16);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                }
+            }, "proscenium-capture-pointer");
+            thread.setDaemon(true);
+            thread.start();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            note("pointer not scripted: " + e);
+        }
+    }
+
+    private interface Check {
+        boolean ok();
+    }
+
+    private static void waitFor(Check check, int seconds) throws Exception {
+        for (int i = 0; i < seconds * 10; i++) {
+            if (call(check::ok)) {
+                return;
+            }
+            Thread.sleep(100);
+        }
+        throw new IllegalStateException("timed out");
+    }
+
+    private static void run(Runnable action) throws Exception {
+        Minecraft.getInstance().submit(action).get();
+    }
+
+    private static <T> T call(Supplier<T> value) throws Exception {
+        return Minecraft.getInstance().submit(value).get();
+    }
+
+    private static void still(String name) throws Exception {
+        grab(name + ".png");
+        LOGGER.info("captured {}", name);
+    }
+
+    private static void frames(String name, int fps, int millis) throws Exception {
+        new File(FOLDER, "screenshots/" + name).mkdirs();
+        long start = System.currentTimeMillis();
+        for (int i = 0; ; i++) {
+            long due = start + i * 1000L / fps;
+            if (due - start >= millis) {
+                break;
+            }
+            long wait = due - System.currentTimeMillis();
+            if (wait > 0) {
+                Thread.sleep(wait);
+            }
+            grab(name + "/" + String.format("%04d", i) + ".png");
+        }
+    }
+
+    private static void grab(String file) throws Exception {
+        Minecraft mc = Minecraft.getInstance();
+        run(() -> Screenshot.grab(new File(FOLDER), file, mc.getMainRenderTarget(), message -> {}));
+    }
+}

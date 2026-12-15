@@ -1,0 +1,23 @@
+{
+  "scenes": [
+    "festival",
+    "aurora",
+    "neon",
+    "theatre",
+    "islands",
+    "abyss"
+  ],
+  "demoHud": [
+    "breath",
+    "compass",
+    "effects",
+    "equipment",
+    "held",
+    "location",
+    "low_health",
+    "nether",
+    "performance",
+    "vials",
+    "vitals"
+  ]
+}

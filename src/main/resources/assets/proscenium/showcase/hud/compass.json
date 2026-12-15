@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "name": "Compass",
+  "anchor": "top_left",
+  "x": 4,
+  "y": 4,
+  "width": 142,
+  "height": 44,
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "texture": "proscenium:textures/showcase/hud/panel_compass.png",
+      "width": 142,
+      "height": 44
+    },
+    {
+      "type": "image",
+      "x": 6,
+      "y": 6,
+      "texture": "proscenium:textures/showcase/hud/compass_north.png",
+      "width": 32,
+      "height": 32,
+      "when": {
+        "var": "facing",
+        "is": "north"
+      }
+    },
+    {
+      "type": "text",
+      "x": 44,
+      "y": 7,
+      "text": "NORTH",
+      "color": "FFD470",
+      "when": {
+        "var": "facing",
+        "is": "north"
+      }
+    },
+    {
+      "type": "image",
+      "x": 6,
+      "y": 6,
+      "texture": "proscenium:textures/showcase/hud/compass_south.png",
+      "width": 32,
+      "height": 32,
+      "when": {
+        "var": "facing",
+        "is": "south"
+      }
+    },
+    {
+      "type": "text",
+      "x": 44,
+      "y": 7,
+      "text": "SOUTH",
+      "color": "FFD470",
+      "when": {
+        "var": "facing",
+        "is": "south"
+      }
+    },
+    {
+      "type": "image",
+      "x": 6,
+      "y": 6,
+      "texture": "proscenium:textures/showcase/hud/compass_east.png",
+      "width": 32,
+      "height": 32,
+      "when": {
+        "var": "facing",
+        "is": "east"
+      }
+    },
+    {
+      "type": "text",
+      "x": 44,
+      "y": 7,
+      "text": "EAST",
+      "color": "FFD470",
+      "when": {
+        "var": "facing",
+        "is": "east"
+      }
+    },
+    {
+      "type": "image",
+      "x": 6,
+      "y": 6,
+      "texture": "proscenium:textures/showcase/hud/compass_west.png",
+      "width": 32,
+      "height": 32,
+      "when": {
+        "var": "facing",
+        "is": "west"
+      }
+    },
+    {
+      "type": "text",
+      "x": 44,
+      "y": 7,
+      "text": "WEST",
+      "color": "FFD470",
+      "when": {
+        "var": "facing",
+        "is": "west"
+      }
+    },
+    {
+      "type": "text",
+      "x": 44,
+      "y": 20,
+      "text": "X {x}",
+      "color": "FF9C9C"
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 20,
+      "text": "Z {z}",
+      "color": "9CC0FF"
+    },
+    {
+      "type": "text",
+      "x": 44,
+      "y": 31,
+      "text": "Y {y}",
+      "color": "B4F0A0"
+    },
+    {
+      "type": "text",
+      "x": 136,
+      "y": 31,
+      "text": "light {light}",
+      "color": "FFF0A0",
+      "align": "right"
+    },
+    {
+      "type": "text",
+      "x": 128,
+      "y": 7,
+      "text": "!",
+      "color": "FF5050",
+      "when": {
+        "all": [
+          {
+            "var": "light",
+            "below": 8
+          },
+          {
+            "var": "dimension",
+            "is": "minecraft:overworld"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Effects",
+  "anchor": "top_right",
+  "x": -4,
+  "y": 40,
+  "width": 220,
+  "height": 12,
+  "when": {
+    "var": "effect_count",
+    "above": 0
+  },
+  "replaces": [
+    "effects"
+  ],
+  "parts": [
+    {
+      "type": "text",
+      "x": 220,
+      "y": 2,
+      "text": "{effects}",
+      "color": "E0B0FF",
+      "align": "right"
+    }
+  ]
+}

@@ -54,8 +54,16 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
      * @param buttonStep    distance between the tops of two buttons (buttons are 22 pixels high)
      * @param fadeMillis    duration of the initial fade from black, in milliseconds
      * @param intro         whether the logo drops in and the buttons slide in one after the other on first display
+     * @param align         side of the column: {@code "left"} (default when {@code null}), {@code "center"} or
+     *                      {@code "right"}; {@code columnPercent} is then counted from the right edge
      */
-    public record Layout(int columnPercent, int logoGap, int buttonWidth, int buttonStep, long fadeMillis, boolean intro) {}
+    public record Layout(int columnPercent, int logoGap, int buttonWidth, int buttonStep, long fadeMillis, boolean intro,
+            String align) {
+        /** -1 for a column on the left, 0 in the centre, 1 on the right. */
+        int side() {
+            return "right".equals(align) ? 1 : "center".equals(align) ? 0 : -1;
+        }
+    }
 
     /**
      * Text and ornament colours, as {@code "RRGGBB"}.
@@ -218,6 +226,9 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
         require(logo, "logo");
         require(logo.texture(), "logo.texture");
         require(layout, "layout");
+        if (layout.align() != null && !List.of("left", "center", "right").contains(layout.align())) {
+            throw new IllegalStateException("unknown layout.align: " + layout.align());
+        }
         require(colors, "colors");
         for (String color : new String[] {colors.veil(), colors.text(), colors.textHover(), colors.textDisabled(),
                 colors.subtitle(), colors.rule(), colors.ruleShadow(), colors.brandText(), colors.versionText()}) {

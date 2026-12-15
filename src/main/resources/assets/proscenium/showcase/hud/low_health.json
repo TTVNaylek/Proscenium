@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Low health",
+  "anchor": "center",
+  "x": 0,
+  "y": -62,
+  "width": 150,
+  "height": 22,
+  "when": {
+    "all": [
+      {
+        "var": "health",
+        "above": 0,
+        "below": 7
+      },
+      {
+        "var": "gamemode",
+        "is": [
+          "survival",
+          "adventure"
+        ]
+      }
+    ]
+  },
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "texture": "proscenium:textures/showcase/hud/warn_health.png",
+      "width": 150,
+      "height": 22
+    },
+    {
+      "type": "text",
+      "x": 75,
+      "y": 7,
+      "text": "LOW HEALTH  {health}",
+      "color": "FF9C9C",
+      "align": "center"
+    }
+  ]
+}

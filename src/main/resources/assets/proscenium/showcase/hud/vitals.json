@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "name": "Vitals",
+  "anchor": "bottom_left",
+  "x": 4,
+  "y": -4,
+  "width": 176,
+  "height": 64,
+  "when": {
+    "var": "gamemode",
+    "is": [
+      "survival",
+      "adventure"
+    ]
+  },
+  "replaces": [
+    "health",
+    "armor",
+    "food",
+    "experience"
+  ],
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "texture": "proscenium:textures/showcase/hud/panel_vitals.png",
+      "width": 176,
+      "height": 64
+    },
+    {
+      "type": "text",
+      "x": 8,
+      "y": 6,
+      "text": "{name}",
+      "color": "FFE2A8"
+    },
+    {
+      "type": "text",
+      "x": 168,
+      "y": 6,
+      "text": "Lv {level}",
+      "color": "8CF08C",
+      "align": "right"
+    },
+    {
+      "type": "image",
+      "x": 8,
+      "y": 19,
+      "texture": "proscenium:textures/showcase/hud/heart.png",
+      "width": 9,
+      "height": 9
+    },
+    {
+      "type": "bar",
+      "x": 22,
+      "y": 19,
+      "width": 100,
+      "height": 9,
+      "value": "health",
+      "max": "max_health",
+      "texture": "proscenium:textures/showcase/hud/health.png",
+      "background": "C0200810"
+    },
+    {
+      "type": "text",
+      "x": 168,
+      "y": 20,
+      "text": "{health}/{max_health}",
+      "color": "FFB4B4",
+      "align": "right",
+      "when": {
+        "var": "absorption",
+        "below": 1
+      }
+    },
+    {
+      "type": "text",
+      "x": 168,
+      "y": 20,
+      "text": "{health}+{absorption}",
+      "color": "FFE060",
+      "align": "right",
+      "when": {
+        "var": "absorption",
+        "above": 0
+      }
+    },
+    {
+      "type": "image",
+      "x": 8,
+      "y": 31,
+      "texture": "proscenium:textures/showcase/hud/food.png",
+      "width": 9,
+      "height": 9
+    },
+    {
+      "type": "bar",
+      "x": 22,
+      "y": 32,
+      "width": 100,
+      "height": 7,
+      "value": "food",
+      "max": 20,
+      "texture": "proscenium:textures/showcase/hud/hunger.png",
+      "background": "C0201408"
+    },
+    {
+      "type": "text",
+      "x": 168,
+      "y": 32,
+      "text": "{food}",
+      "color": "FFD498",
+      "align": "right"
+    },
+    {
+      "type": "image",
+      "x": 8,
+      "y": 43,
+      "texture": "proscenium:textures/showcase/hud/armor.png",
+      "width": 9,
+      "height": 9
+    },
+    {
+      "type": "bar",
+      "x": 22,
+      "y": 44,
+      "width": 100,
+      "height": 7,
+      "value": "armor",
+      "max": 20,
+      "texture": "proscenium:textures/showcase/hud/shield.png",
+      "background": "C00C1420"
+    },
+    {
+      "type": "text",
+      "x": 168,
+      "y": 44,
+      "text": "{armor}",
+      "color": "C8E0FF",
+      "align": "right"
+    },
+    {
+      "type": "bar",
+      "x": 8,
+      "y": 56,
+      "width": 160,
+      "height": 3,
+      "value": "xp",
+      "max": 1,
+      "color": "7CF060",
+      "background": "C0102008"
+    }
+  ]
+}

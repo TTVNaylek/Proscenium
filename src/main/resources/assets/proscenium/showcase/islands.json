@@ -1,0 +1,562 @@
+{
+  "brand": "Proscenium",
+  "modId": "proscenium",
+  "subtitleKey": "proscenium.subtitle.islands",
+  "logo": {
+    "texture": "proscenium:textures/showcase/islands/logo.png",
+    "width": 226,
+    "height": 52,
+    "bob": 2.0,
+    "shine": true
+  },
+  "layout": {
+    "columnPercent": 5,
+    "logoGap": 16,
+    "buttonWidth": 170,
+    "buttonStep": 26,
+    "fadeMillis": 900,
+    "intro": true,
+    "align": "left"
+  },
+  "buttons": [
+    "singleplayer",
+    "multiplayer",
+    "mods",
+    "options",
+    "quit"
+  ],
+  "iconButtons": [
+    "realms",
+    "language",
+    "accessibility"
+  ],
+  "spritePrefix": "proscenium:showcase/islands/",
+  "colors": {
+    "veil": "0E2A5C",
+    "veilAlpha": 96,
+    "text": "FFFFFF",
+    "textHover": "FFEFA0",
+    "textDisabled": "A8B8CC",
+    "subtitle": "FFFFFF",
+    "rule": "FFD884",
+    "ruleShadow": "1C3C70",
+    "brandText": "243C6C",
+    "versionText": "34507C"
+  },
+  "background": {
+    "width": 672,
+    "height": 378,
+    "fill": "1E4AB0",
+    "layers": [
+      {
+        "texture": "proscenium:textures/showcase/islands/sky.png",
+        "depth": 0.02
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/sun.png",
+        "depth": 0.04,
+        "area": {
+          "x": 471,
+          "y": -3,
+          "width": 190,
+          "height": 190
+        },
+        "pulse": {
+          "amount": 0.1,
+          "period": 6,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/rays_a.png",
+        "depth": 0.07,
+        "additive": true,
+        "sway": {
+          "degrees": 4,
+          "period": 14,
+          "phase": 0.0,
+          "pivotX": 566,
+          "pivotY": 92
+        },
+        "pulse": {
+          "amount": 0.5,
+          "period": 8,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/rays_b.png",
+        "depth": 0.09,
+        "additive": true,
+        "sway": {
+          "degrees": -5,
+          "period": 19,
+          "phase": 0.4,
+          "pivotX": 566,
+          "pivotY": 92
+        },
+        "pulse": {
+          "amount": 0.6,
+          "period": 11,
+          "phase": 0.5
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/cloud_towers.png",
+        "depth": 0.08,
+        "scrollX": 1.2
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/cloud_high.png",
+        "depth": 0.1,
+        "scrollX": 3
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/cloud_sea_far.png",
+        "depth": 0.16,
+        "scrollX": 3.5
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/island_far_0.png",
+        "depth": 0.22,
+        "area": {
+          "x": 250,
+          "y": 108,
+          "width": 70,
+          "height": 88
+        },
+        "drift": {
+          "x": 2,
+          "y": 4,
+          "period": 7.0,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/island_far_1.png",
+        "depth": 0.2,
+        "area": {
+          "x": 352,
+          "y": 70,
+          "width": 50,
+          "height": 74
+        },
+        "drift": {
+          "x": 2,
+          "y": 4,
+          "period": 8.9,
+          "phase": 0.27
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/island_far_2.png",
+        "depth": 0.3,
+        "area": {
+          "x": 208,
+          "y": 196,
+          "width": 86,
+          "height": 98
+        },
+        "drift": {
+          "x": 2,
+          "y": 4,
+          "period": 10.8,
+          "phase": 0.54
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/island_far_3.png",
+        "depth": 0.26,
+        "area": {
+          "x": 630,
+          "y": 150,
+          "width": 44,
+          "height": 72
+        },
+        "drift": {
+          "x": 2,
+          "y": 4,
+          "period": 12.7,
+          "phase": 0.81
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/birds.png",
+        "depth": 0.28,
+        "area": {
+          "x": 60,
+          "y": 70,
+          "width": 78,
+          "height": 48
+        },
+        "frames": 8,
+        "frameMillis": 95,
+        "scrollX": 15,
+        "drift": {
+          "x": 0,
+          "y": 7,
+          "period": 9,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/balloon_far.png",
+        "depth": 0.3,
+        "area": {
+          "x": 170,
+          "y": 150,
+          "width": 25,
+          "height": 40
+        },
+        "drift": {
+          "x": 6,
+          "y": 5,
+          "period": 12,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/cloud_mid.png",
+        "depth": 0.34,
+        "scrollX": -5
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/balloon_mid.png",
+        "depth": 0.45,
+        "area": {
+          "x": 392,
+          "y": 22,
+          "width": 36,
+          "height": 59
+        },
+        "drift": {
+          "x": 8,
+          "y": 7,
+          "period": 10,
+          "phase": 0.3
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/island_main.png",
+        "depth": 0.8,
+        "area": {
+          "x": 296,
+          "y": 48,
+          "width": 366,
+          "height": 294
+        },
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/fall_a.png",
+        "depth": 0.8,
+        "area": {
+          "x": 426,
+          "y": 182,
+          "width": 13,
+          "height": 190
+        },
+        "frames": 12,
+        "frameMillis": 70,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/fall_b.png",
+        "depth": 0.8,
+        "area": {
+          "x": 644,
+          "y": 184,
+          "width": 9,
+          "height": 170
+        },
+        "frames": 12,
+        "frameMillis": 60,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/fall_s.png",
+        "depth": 0.8,
+        "area": {
+          "x": 362,
+          "y": 205,
+          "width": 7,
+          "height": 150
+        },
+        "frames": 12,
+        "frameMillis": 75,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/flag.png",
+        "depth": 0.8,
+        "area": {
+          "x": 609,
+          "y": 81,
+          "width": 22,
+          "height": 14
+        },
+        "frames": 8,
+        "frameMillis": 90,
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/window_glow.png",
+        "depth": 0.8,
+        "area": {
+          "x": 588,
+          "y": 117,
+          "width": 40,
+          "height": 40
+        },
+        "additive": true,
+        "pulse": {
+          "amount": 0.5,
+          "period": 3.2,
+          "phase": 0.0
+        },
+        "drift": {
+          "x": 0,
+          "y": 5,
+          "period": 11,
+          "phase": 0.0
+        }
+      },
+      {
+        "depth": 0.8,
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 446,
+            "y": 218,
+            "width": 150,
+            "height": 70
+          },
+          "count": 14,
+          "colors": [
+            "B8FFF8",
+            "FFFFFF"
+          ],
+          "speed": 1.6,
+          "size": 5,
+          "texture": "proscenium:textures/showcase/islands/soft.png"
+        },
+        "additive": true
+      },
+      {
+        "depth": 0.85,
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 404,
+            "y": 312,
+            "width": 56,
+            "height": 44
+          },
+          "count": 12,
+          "colors": [
+            "FFFFFF"
+          ],
+          "speed": 9,
+          "size": 16,
+          "texture": "proscenium:textures/showcase/islands/soft.png"
+        },
+        "opacity": 0.75
+      },
+      {
+        "depth": 0.85,
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 628,
+            "y": 306,
+            "width": 40,
+            "height": 40
+          },
+          "count": 8,
+          "colors": [
+            "FFFFFF"
+          ],
+          "speed": 8,
+          "size": 13,
+          "texture": "proscenium:textures/showcase/islands/soft.png"
+        },
+        "opacity": 0.65
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/rock_small.png",
+        "depth": 0.9,
+        "area": {
+          "x": 276,
+          "y": 236,
+          "width": 30,
+          "height": 44
+        },
+        "drift": {
+          "x": 2,
+          "y": 7,
+          "period": 6.5,
+          "phase": 0.2
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/rock_small.png",
+        "depth": 1.0,
+        "area": {
+          "x": 598,
+          "y": 262,
+          "width": 30,
+          "height": 44
+        },
+        "drift": {
+          "x": -2,
+          "y": 6,
+          "period": 8,
+          "phase": 0.6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/balloon_near.png",
+        "depth": 1.0,
+        "area": {
+          "x": 236,
+          "y": 24,
+          "width": 57,
+          "height": 92
+        },
+        "drift": {
+          "x": 10,
+          "y": 9,
+          "period": 9,
+          "phase": 0.6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/birds.png",
+        "depth": 0.95,
+        "area": {
+          "x": 430,
+          "y": 300,
+          "width": 78,
+          "height": 48
+        },
+        "frames": 8,
+        "frameMillis": 75,
+        "scrollX": -30
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/cloud_sea_mid.png",
+        "depth": 1.05,
+        "scrollX": -9
+      },
+      {
+        "depth": 1.1,
+        "emitter": {
+          "style": "fall",
+          "area": {
+            "x": 220,
+            "y": -10,
+            "width": 460,
+            "height": 380
+          },
+          "count": 26,
+          "colors": [
+            "F6C254",
+            "E8903C",
+            "FFE9A0",
+            "B8DC68"
+          ],
+          "speed": 15,
+          "size": 7,
+          "texture": "proscenium:textures/showcase/islands/leaf.png"
+        }
+      },
+      {
+        "depth": 1.15,
+        "emitter": {
+          "style": "wander",
+          "area": {
+            "x": 200,
+            "y": 60,
+            "width": 460,
+            "height": 250
+          },
+          "count": 30,
+          "colors": [
+            "FFF8C8",
+            "FFFFFF"
+          ],
+          "speed": 0.6,
+          "size": 5,
+          "texture": "proscenium:textures/showcase/islands/soft.png"
+        },
+        "additive": true
+      },
+      {
+        "depth": 1.2,
+        "emitter": {
+          "style": "drift",
+          "area": {
+            "x": 0,
+            "y": 30,
+            "width": 672,
+            "height": 250
+          },
+          "count": 26,
+          "colors": [
+            "FFFFFF"
+          ],
+          "speed": 50,
+          "size": 1
+        },
+        "opacity": 0.7
+      },
+      {
+        "texture": "proscenium:textures/showcase/islands/cloud_sea_front.png",
+        "depth": 1.3,
+        "scrollX": -22
+      }
+    ]
+  },
+  "cursor": {
+    "trail": [
+      "FFFFFF",
+      "FFEFA0",
+      "B8F0FF"
+    ],
+    "burst": [
+      "FFEFA0",
+      "FF9CC4",
+      "8CE070",
+      "7AC8FF",
+      "FFFFFF"
+    ],
+    "light": "proscenium:textures/showcase/islands/soft.png",
+    "lightSize": 120,
+    "tint": "FFD884"
+  }
+}

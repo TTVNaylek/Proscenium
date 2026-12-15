@@ -85,4 +85,14 @@ class CustomHudFormatTest {
         assertTrue(rejection("{\"version\":1,\"width\":9,\"height\":9,\"parts\":[{\"type\":\"bar\",\"value\":\"mana\"}]}")
                 .startsWith("parts[0].value"));
     }
+
+    @Test
+    void replacesListsKnownVanillaParts() {
+        String start = "{\"version\":1,\"width\":10,\"height\":10,\"parts\":[{\"type\":\"text\",\"text\":\"a\"}],";
+        assertEquals(java.util.Set.of("health", "food"),
+                Definition.parse(start + "\"replaces\":[\"health\",\"food\"]}", "name", KNOWN).replaces());
+        assertTrue(Definition.parse(start + "\"x\":0}", "name", KNOWN).replaces().isEmpty());
+        assertThrows(FormatException.class, () -> Definition.parse(start + "\"replaces\":[\"hearts\"]}", "name", KNOWN));
+        assertThrows(FormatException.class, () -> Definition.parse(start + "\"replaces\":\"health\"}", "name", KNOWN));
+    }
 }

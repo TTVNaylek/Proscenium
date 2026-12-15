@@ -1,0 +1,511 @@
+{
+  "version": 1,
+  "name": "Location",
+  "anchor": "top",
+  "x": 0,
+  "y": 4,
+  "width": 164,
+  "height": 34,
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "texture": "proscenium:textures/showcase/hud/panel_location.png",
+      "width": 164,
+      "height": 34
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:grass_block",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:plains"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Open Plains",
+      "color": "A8E870",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:plains"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:cherry_sapling",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:cherry_grove"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Cherry Grove",
+      "color": "FFA8D0",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:cherry_grove"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:oak_sapling",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:forest"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Whispering Forest",
+      "color": "70D060",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:forest"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:dark_oak_sapling",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:dark_forest"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Dark Forest",
+      "color": "5CA868",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:dark_forest"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:cactus",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:desert"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Burning Sands",
+      "color": "FFD470",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:desert"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:snowball",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:snowy_plains"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Frozen Fields",
+      "color": "C8F0FF",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:snowy_plains"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:jungle_sapling",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:jungle"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Deep Jungle",
+      "color": "60E080",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:jungle"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:heart_of_the_sea",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:ocean"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Open Ocean",
+      "color": "70B8FF",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:ocean"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:netherrack",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:nether_wastes"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Nether Wastes",
+      "color": "FF7050",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:nether_wastes"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:crimson_fungus",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:crimson_forest"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Crimson Forest",
+      "color": "FF4C6C",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:crimson_forest"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:warped_fungus",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:warped_forest"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Warped Forest",
+      "color": "50F0D0",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:warped_forest"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:ender_eye",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:the_end"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "The End",
+      "color": "D8A8FF",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:the_end"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:spruce_sapling",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:taiga"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Pine Taiga",
+      "color": "8CD8B0",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:taiga"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:snow_block",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:snowy_taiga"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Snowy Taiga",
+      "color": "D8F4FF",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:snowy_taiga"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:birch_sapling",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:birch_forest"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Birch Woods",
+      "color": "E0F0A0",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:birch_forest"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:acacia_sapling",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:savanna"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Golden Savanna",
+      "color": "E8C060",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:savanna"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:lily_pad",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:swamp"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Murky Swamp",
+      "color": "90B070",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:swamp"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:sand",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:beach"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Sandy Shore",
+      "color": "F8E8A8",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:beach"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:water_bucket",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:river"
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "Riverside",
+      "color": "80C8FF",
+      "align": "center",
+      "when": {
+        "var": "biome",
+        "is": "minecraft:river"
+      }
+    },
+    {
+      "type": "item",
+      "x": 8,
+      "y": 9,
+      "item": "minecraft:filled_map",
+      "when": {
+        "not": {
+          "var": "biome",
+          "is": [
+            "minecraft:plains",
+            "minecraft:cherry_grove",
+            "minecraft:forest",
+            "minecraft:dark_forest",
+            "minecraft:desert",
+            "minecraft:snowy_plains",
+            "minecraft:jungle",
+            "minecraft:ocean",
+            "minecraft:nether_wastes",
+            "minecraft:crimson_forest",
+            "minecraft:warped_forest",
+            "minecraft:the_end",
+            "minecraft:taiga",
+            "minecraft:snowy_taiga",
+            "minecraft:birch_forest",
+            "minecraft:savanna",
+            "minecraft:swamp",
+            "minecraft:beach",
+            "minecraft:river"
+          ]
+        }
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 7,
+      "text": "{biome_name}",
+      "color": "FFFFFF",
+      "align": "center",
+      "when": {
+        "not": {
+          "var": "biome",
+          "is": [
+            "minecraft:plains",
+            "minecraft:cherry_grove",
+            "minecraft:forest",
+            "minecraft:dark_forest",
+            "minecraft:desert",
+            "minecraft:snowy_plains",
+            "minecraft:jungle",
+            "minecraft:ocean",
+            "minecraft:nether_wastes",
+            "minecraft:crimson_forest",
+            "minecraft:warped_forest",
+            "minecraft:the_end",
+            "minecraft:taiga",
+            "minecraft:snowy_taiga",
+            "minecraft:birch_forest",
+            "minecraft:savanna",
+            "minecraft:swamp",
+            "minecraft:beach",
+            "minecraft:river"
+          ]
+        }
+      }
+    },
+    {
+      "type": "text",
+      "x": 94,
+      "y": 20,
+      "text": "Day {day}  -  {time}",
+      "color": "C8C0E0",
+      "align": "center"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * The only mixin of the library: Fabric has no event letting a mod replace a screen that opens. It acts right before the
+ * Fabric has no event letting a mod replace a screen that opens. It acts right before the
  * game stores the screen, so that the title screen the game creates itself is seen too; two instructions earlier than the
  * field write, which has already read the argument by then.
  */

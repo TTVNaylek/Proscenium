@@ -96,6 +96,7 @@ public final class CustomHud {
         try {
             Definition definition = Definition.parse(text.read(), id.getPath(), HudVariables::exists);
             found.put(id, element(id, definition));
+            Hud.replace(id, definition.replaces());
         } catch (IOException | FormatException e) {
             LOGGER.error("HUD element {} ignored ({}): {}", id, file, e.getMessage());
         }
@@ -136,13 +137,32 @@ public final class CustomHud {
         return name -> HudVariables.read(name, context);
     }
 
-    /** In the editor, every part is drawn with sample values, whatever its condition. */
+    /**
+     * In the editor the element is drawn with sample values. Parts with a condition that share a place are alternatives
+     * (a text for each state, an icon for each biome): only one of them is drawn there, the first whose condition holds
+     * for the sample values, or the first of all.
+     */
     private static void paint(GuiGraphics graphics, Definition definition, HudContext context) {
         Part.Frame frame = new Part.Frame(values(context),
                 (net.minecraft.client.player.AbstractClientPlayer) context.player(), context.minecraft().font, context.sample());
+        Map<Long, Part> chosen = new java.util.HashMap<>();
+        if (context.sample()) {
+            for (Part part : definition.parts()) {
+                if (part.when() == Condition.ALWAYS) {
+                    continue;
+                }
+                long place = (long) part.x() << 32 | part.y() & 0xFFFFFFFFL;
+                Part current = chosen.get(place);
+                if (current == null || !current.when().test(frame.values()) && part.when().test(frame.values())) {
+                    chosen.put(place, part);
+                }
+            }
+        }
         PoseStack pose = graphics.pose();
         for (Part part : definition.parts()) {
-            if (!context.sample() && !part.when().test(frame.values())) {
+            boolean drawn = !context.sample() ? part.when().test(frame.values())
+                    : part.when() == Condition.ALWAYS || chosen.get((long) part.x() << 32 | part.y() & 0xFFFFFFFFL) == part;
+            if (!drawn) {
                 continue;
             }
             pose.pushPose();

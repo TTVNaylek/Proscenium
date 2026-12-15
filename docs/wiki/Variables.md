@@ -27,6 +27,7 @@ All values are read on the client.
 | `facing` | `north`, `south`, `east`, `west` |
 | `dimension` | `minecraft:overworld`, `minecraft:the_nether`... |
 | `biome` | `minecraft:plains`... |
+| `biome_name` | The biome's name in the player's language: `Plains`, `Cherry Grove`... |
 | `light` | Light level, 0 to 15 |
 
 ## World and game

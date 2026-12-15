@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * A title screen entirely described by a {@link TitleTheme}: logo and button column on the left, animated background behind.
+ * A title screen entirely described by a {@link TitleTheme}: logo and button column, animated background behind.
  * It gives access to everything the vanilla title screen offers.
  *
  * <p>Open it in place of the vanilla screen from {@code ScreenEvent.Opening}; see the README.</p>
@@ -73,7 +73,12 @@ public class ThemedTitleScreen extends Screen {
         TitleTheme.Logo logo = theme.logo();
         logoScale = Math.max(1, Math.min(width / 427, height / 240));
         int columnW = logo.width() * logoScale;
-        columnX = Math.max(10, width * layout.columnPercent() / 100);
+        int margin = Math.max(10, width * layout.columnPercent() / 100);
+        columnX = switch (layout.side()) {
+            case 1 -> width - columnW - margin;
+            case 0 -> (width - columnW) / 2;
+            default -> margin;
+        };
         int blockH = logo.height() * logoScale + layout.logoGap() + (theme.buttons().size() - 1) * layout.buttonStep() + 22;
         logoY = Math.max(6, (height - 14 - blockH) / 2);
 
@@ -85,7 +90,9 @@ public class ThemedTitleScreen extends Screen {
             ThemedButton made = menuButton(id, x, y, layout.buttonWidth(), false);
             if (made != null) {
                 if (introAt != 0L) {
-                    made.appear(introAt + 250 + (y - logoY) * 3L, -(x + layout.buttonWidth() + 10), 0);
+                    // la colonne de droite entre par la droite, celle du centre monte du bas
+                    int fromX = layout.side() == 1 ? width - x + 10 : layout.side() == 0 ? 0 : -(x + layout.buttonWidth() + 10);
+                    made.appear(introAt + 250 + (y - logoY) * 3L, fromX, layout.side() == 0 ? height - y + 10 : 0);
                 }
                 y += layout.buttonStep();
                 lock(made, id, disabled);
@@ -93,7 +100,9 @@ public class ThemedTitleScreen extends Screen {
         }
         List<String> icons = theme.iconButtons() == null ? List.of() : theme.iconButtons();
         for (int i = 0; i < icons.size(); i++) {
-            ThemedButton made = menuButton(icons.get(i), width - 4 - (icons.size() - i) * 26, 8, 22, true);
+            // à l'opposé de la colonne quand elle est à droite
+            int iconX = layout.side() == 1 ? 8 + i * 26 : width - 4 - (icons.size() - i) * 26;
+            ThemedButton made = menuButton(icons.get(i), iconX, 8, 22, true);
             if (made != null) {
                 made.setTooltip(Tooltip.create(made.getMessage()));
                 if (introAt != 0L) {
@@ -185,14 +194,23 @@ public class ThemedTitleScreen extends Screen {
 
         effects.light(g, mouseX, mouseY);
 
-        // dark veil behind the left column, for readability
-        int end = columnX * 2 + theme.logo().width() * logoScale;
+        // dark veil behind the column, for readability: solid under it, fading over 100 pixels towards the scenery
+        int columnW = theme.logo().width() * logoScale;
         int veil = TitleTheme.rgb(theme.colors().veil());
         int strength = theme.colors().veilAlpha();
-        g.fill(0, 0, end - 40, height, strength << 24 | veil);
+        int side = theme.layout().side();
+        int reach = side == 0 ? 30 : Math.min(columnX, width - columnX - columnW) - 40;
+        int left = side == -1 ? 0 : columnX - reach;
+        int right = side == 1 ? width : columnX + columnW + reach;
+        g.fill(left, 0, right, height, strength << 24 | veil);
         for (int i = 0; i < 20; i++) {
             int alpha = strength * (19 - i) / 20;
-            g.fill(end - 40 + i * 5, 0, end - 35 + i * 5, height, alpha << 24 | veil);
+            if (side != -1) {
+                g.fill(left - 5 - i * 5, 0, left - i * 5, height, alpha << 24 | veil);
+            }
+            if (side != 1) {
+                g.fill(right + i * 5, 0, right + 5 + i * 5, height, alpha << 24 | veil);
+            }
         }
     }
 

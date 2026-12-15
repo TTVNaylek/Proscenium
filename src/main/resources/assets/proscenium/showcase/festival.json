@@ -1,0 +1,727 @@
+{
+  "brand": "Proscenium",
+  "modId": "proscenium",
+  "subtitleKey": "proscenium.subtitle.festival",
+  "logo": {
+    "texture": "proscenium:textures/showcase/festival/logo.png",
+    "width": 226,
+    "height": 52,
+    "bob": 2.0,
+    "shine": true
+  },
+  "layout": {
+    "columnPercent": 5,
+    "logoGap": 16,
+    "buttonWidth": 170,
+    "buttonStep": 26,
+    "fadeMillis": 900,
+    "intro": true,
+    "align": "center"
+  },
+  "buttons": [
+    "singleplayer",
+    "multiplayer",
+    "mods",
+    "options",
+    "quit"
+  ],
+  "iconButtons": [
+    "realms",
+    "language",
+    "accessibility"
+  ],
+  "spritePrefix": "proscenium:showcase/festival/",
+  "colors": {
+    "veil": "0A0620",
+    "veilAlpha": 105,
+    "text": "FFE9CC",
+    "textHover": "FFF2A8",
+    "textDisabled": "8C7C84",
+    "subtitle": "FFE2B8",
+    "rule": "FFA84C",
+    "ruleShadow": "2A0C18",
+    "brandText": "FFC470",
+    "versionText": "D8C0CC"
+  },
+  "background": {
+    "width": 672,
+    "height": 378,
+    "fill": "06061C",
+    "layers": [
+      {
+        "texture": "proscenium:textures/showcase/festival/sky.png",
+        "depth": 0.02
+      },
+      {
+        "depth": 0.06,
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "width": 672,
+            "height": 170
+          },
+          "count": 190,
+          "colors": [
+            "FFFFFF",
+            "B8C8FF",
+            "FFE8C0"
+          ],
+          "speed": 1.0,
+          "size": 1
+        }
+      },
+      {
+        "depth": 0.08,
+        "emitter": {
+          "style": "twinkle",
+          "area": {
+            "x": 20,
+            "y": 0,
+            "width": 630,
+            "height": 130
+          },
+          "count": 22,
+          "colors": [
+            "FFFFFF",
+            "C8E0FF"
+          ],
+          "speed": 0.7,
+          "size": 5,
+          "texture": "proscenium:textures/showcase/festival/soft.png"
+        },
+        "additive": true
+      },
+      {
+        "depth": 0.1,
+        "emitter": {
+          "style": "streak",
+          "area": {
+            "x": 280,
+            "y": 0,
+            "width": 360,
+            "height": 80
+          },
+          "count": 3,
+          "colors": [
+            "FFFFFF",
+            "A8E4FF"
+          ],
+          "speed": 190,
+          "size": 1
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/moon_glow.png",
+        "depth": 0.1,
+        "area": {
+          "x": 300,
+          "y": -34,
+          "width": 180,
+          "height": 180
+        },
+        "additive": true,
+        "pulse": {
+          "amount": 0.3,
+          "period": 7,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/moon.png",
+        "depth": 0.1,
+        "area": {
+          "x": 358,
+          "y": 24,
+          "width": 64,
+          "height": 64
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/cloud_far.png",
+        "depth": 0.12,
+        "scrollX": 3.0
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/cloud_near.png",
+        "depth": 0.18,
+        "scrollX": -5.0,
+        "opacity": 0.85
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/firework_0.png",
+        "depth": 0.16,
+        "area": {
+          "x": 372,
+          "y": 36,
+          "width": 144,
+          "height": 144
+        },
+        "frames": 40,
+        "frameMillis": 75,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/firework_1.png",
+        "depth": 0.16,
+        "area": {
+          "x": 462,
+          "y": 66,
+          "width": 144,
+          "height": 144
+        },
+        "frames": 46,
+        "frameMillis": 70,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/firework_2.png",
+        "depth": 0.16,
+        "area": {
+          "x": 262,
+          "y": 8,
+          "width": 144,
+          "height": 144
+        },
+        "frames": 52,
+        "frameMillis": 80,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/firework_3.png",
+        "depth": 0.16,
+        "area": {
+          "x": 496,
+          "y": 4,
+          "width": 144,
+          "height": 144
+        },
+        "frames": 36,
+        "frameMillis": 90,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/firework_4.png",
+        "depth": 0.16,
+        "area": {
+          "x": 60,
+          "y": -6,
+          "width": 144,
+          "height": 144
+        },
+        "frames": 58,
+        "frameMillis": 65,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/firework_5.png",
+        "depth": 0.16,
+        "area": {
+          "x": 404,
+          "y": -20,
+          "width": 144,
+          "height": 144
+        },
+        "frames": 62,
+        "frameMillis": 60,
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/mount_far.png",
+        "depth": 0.22
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/mount_near.png",
+        "depth": 0.32
+      },
+      {
+        "depth": 0.28,
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 0,
+            "y": 40,
+            "width": 672,
+            "height": 210
+          },
+          "count": 60,
+          "colors": [
+            "FF9C4A",
+            "FFC066",
+            "FF7048"
+          ],
+          "speed": 7,
+          "size": 5,
+          "texture": "proscenium:textures/showcase/festival/lantern.png"
+        }
+      },
+      {
+        "depth": 0.28,
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 0,
+            "y": 40,
+            "width": 672,
+            "height": 210
+          },
+          "count": 60,
+          "colors": [
+            "FF8030",
+            "FFA840",
+            "FF5030"
+          ],
+          "speed": 7,
+          "size": 16,
+          "texture": "proscenium:textures/showcase/festival/soft.png"
+        },
+        "additive": true,
+        "opacity": 0.55
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/town.png",
+        "depth": 0.42
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/town_light.png",
+        "depth": 0.42,
+        "additive": true,
+        "pulse": {
+          "amount": 0.45,
+          "period": 3.4,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/lake.png",
+        "depth": 0.42
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/reflection.png",
+        "depth": 0.46,
+        "drift": {
+          "x": 2,
+          "y": 0,
+          "period": 4,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/shimmer_a.png",
+        "depth": 0.5,
+        "additive": true,
+        "scrollX": 7,
+        "pulse": {
+          "amount": 0.5,
+          "period": 3,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/shimmer_b.png",
+        "depth": 0.55,
+        "additive": true,
+        "scrollX": -11,
+        "pulse": {
+          "amount": 0.5,
+          "period": 4.2,
+          "phase": 0.5
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/moon_water.png",
+        "depth": 0.48,
+        "area": {
+          "x": 330,
+          "y": 262,
+          "width": 120,
+          "height": 120
+        },
+        "additive": true,
+        "pulse": {
+          "amount": 0.5,
+          "period": 2.6,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/boat.png",
+        "depth": 0.55,
+        "area": {
+          "x": 90,
+          "y": 254,
+          "width": 76,
+          "height": 44
+        },
+        "scrollX": 5.5,
+        "drift": {
+          "x": 0,
+          "y": 1.5,
+          "period": 3.2,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/boat.png",
+        "depth": 0.62,
+        "area": {
+          "x": 390,
+          "y": 278,
+          "width": 76,
+          "height": 44
+        },
+        "scrollX": 3.5,
+        "drift": {
+          "x": 0,
+          "y": 2,
+          "period": 4.1,
+          "phase": 0.4
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/dragon.png",
+        "depth": 0.5,
+        "area": {
+          "x": 40,
+          "y": 112,
+          "width": 190,
+          "height": 56
+        },
+        "frames": 16,
+        "frameMillis": 85,
+        "scrollX": 24,
+        "drift": {
+          "x": 0,
+          "y": 12,
+          "period": 8,
+          "phase": 0.0
+        }
+      },
+      {
+        "depth": 0.75,
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 300,
+            "y": 20,
+            "width": 372,
+            "height": 330
+          },
+          "count": 16,
+          "colors": [
+            "FFB45A",
+            "FFD27A",
+            "FF8250"
+          ],
+          "speed": 13,
+          "size": 12,
+          "texture": "proscenium:textures/showcase/festival/lantern.png"
+        }
+      },
+      {
+        "depth": 0.75,
+        "emitter": {
+          "style": "rise",
+          "area": {
+            "x": 300,
+            "y": 20,
+            "width": 372,
+            "height": 330
+          },
+          "count": 16,
+          "colors": [
+            "FF8C30",
+            "FFB040",
+            "FF5A30"
+          ],
+          "speed": 13,
+          "size": 42,
+          "texture": "proscenium:textures/showcase/festival/soft.png"
+        },
+        "additive": true,
+        "opacity": 0.5
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/bridge.png",
+        "depth": 0.85
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/halo.png",
+        "depth": 1.0,
+        "area": {
+          "x": 264,
+          "y": -2,
+          "width": 72,
+          "height": 72
+        },
+        "additive": true,
+        "sway": {
+          "degrees": 7,
+          "period": 3.6,
+          "phase": 0.2616121342493164,
+          "pivotX": 300,
+          "pivotY": -6
+        },
+        "pulse": {
+          "amount": 0.35,
+          "period": 1.7,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/hanging_0.png",
+        "depth": 1.0,
+        "area": {
+          "x": 283,
+          "y": -6,
+          "width": 34,
+          "height": 64
+        },
+        "sway": {
+          "degrees": 7,
+          "period": 3.6,
+          "phase": 0.2616121342493164,
+          "pivotX": 300,
+          "pivotY": -6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/halo.png",
+        "depth": 1.0,
+        "area": {
+          "x": 304,
+          "y": 22,
+          "width": 72,
+          "height": 72
+        },
+        "additive": true,
+        "sway": {
+          "degrees": 9,
+          "period": 4.05,
+          "phase": 0.2984911434141233,
+          "pivotX": 340,
+          "pivotY": -6
+        },
+        "pulse": {
+          "amount": 0.35,
+          "period": 2.0,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/hanging_1.png",
+        "depth": 1.0,
+        "area": {
+          "x": 323,
+          "y": -6,
+          "width": 34,
+          "height": 88
+        },
+        "sway": {
+          "degrees": 9,
+          "period": 4.05,
+          "phase": 0.2984911434141233,
+          "pivotX": 340,
+          "pivotY": -6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/halo.png",
+        "depth": 1.0,
+        "area": {
+          "x": 350,
+          "y": -8,
+          "width": 72,
+          "height": 72
+        },
+        "additive": true,
+        "sway": {
+          "degrees": 11,
+          "period": 4.5,
+          "phase": 0.8142257405942803,
+          "pivotX": 386,
+          "pivotY": -6
+        },
+        "pulse": {
+          "amount": 0.35,
+          "period": 2.3,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/hanging_2.png",
+        "depth": 1.0,
+        "area": {
+          "x": 369,
+          "y": -6,
+          "width": 34,
+          "height": 58
+        },
+        "sway": {
+          "degrees": 11,
+          "period": 4.5,
+          "phase": 0.8142257405942803,
+          "pivotX": 386,
+          "pivotY": -6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/halo.png",
+        "depth": 1.0,
+        "area": {
+          "x": 588,
+          "y": 54,
+          "width": 72,
+          "height": 72
+        },
+        "additive": true,
+        "sway": {
+          "degrees": 7,
+          "period": 4.95,
+          "phase": 0.0919159421350969,
+          "pivotX": 624,
+          "pivotY": -6
+        },
+        "pulse": {
+          "amount": 0.35,
+          "period": 2.5999999999999996,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/hanging_3.png",
+        "depth": 1.0,
+        "area": {
+          "x": 607,
+          "y": -6,
+          "width": 34,
+          "height": 120
+        },
+        "sway": {
+          "degrees": 7,
+          "period": 4.95,
+          "phase": 0.0919159421350969,
+          "pivotX": 624,
+          "pivotY": -6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/halo.png",
+        "depth": 1.0,
+        "area": {
+          "x": 542,
+          "y": 20,
+          "width": 72,
+          "height": 72
+        },
+        "additive": true,
+        "sway": {
+          "degrees": 9,
+          "period": 5.4,
+          "phase": 0.600100525965654,
+          "pivotX": 578,
+          "pivotY": -6
+        },
+        "pulse": {
+          "amount": 0.35,
+          "period": 2.9,
+          "phase": 0.0
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/hanging_4.png",
+        "depth": 1.0,
+        "area": {
+          "x": 561,
+          "y": -6,
+          "width": 34,
+          "height": 86
+        },
+        "sway": {
+          "degrees": 9,
+          "period": 5.4,
+          "phase": 0.600100525965654,
+          "pivotX": 578,
+          "pivotY": -6
+        }
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/branch.png",
+        "depth": 1.15,
+        "sway": {
+          "degrees": 0.8,
+          "period": 6.5,
+          "phase": 0.0,
+          "pivotX": 690,
+          "pivotY": 30
+        }
+      },
+      {
+        "depth": 1.1,
+        "emitter": {
+          "style": "fall",
+          "area": {
+            "x": 180,
+            "y": -10,
+            "width": 500,
+            "height": 390
+          },
+          "count": 46,
+          "colors": [
+            "FF9CC4",
+            "FFC4DC",
+            "E874AC"
+          ],
+          "speed": 22,
+          "size": 5,
+          "texture": "proscenium:textures/showcase/festival/petal.png"
+        }
+      },
+      {
+        "depth": 1.2,
+        "emitter": {
+          "style": "wander",
+          "area": {
+            "x": 0,
+            "y": 250,
+            "width": 672,
+            "height": 120
+          },
+          "count": 40,
+          "colors": [
+            "FFE27A",
+            "BFFF8A"
+          ],
+          "speed": 0.8,
+          "size": 7,
+          "texture": "proscenium:textures/showcase/festival/soft.png"
+        },
+        "additive": true
+      },
+      {
+        "texture": "proscenium:textures/showcase/festival/reeds.png",
+        "depth": 1.35,
+        "frames": 8,
+        "frameMillis": 190
+      }
+    ]
+  },
+  "cursor": {
+    "trail": [
+      "FFD27A",
+      "FF8C4A",
+      "FFF0C0"
+    ],
+    "burst": [
+      "FFD27A",
+      "FF5A78",
+      "7AE0FF",
+      "B478FF",
+      "FFFFFF"
+    ],
+    "light": "proscenium:textures/showcase/festival/soft.png",
+    "lightSize": 130,
+    "tint": "A8502C"
+  }
+}
