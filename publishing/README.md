@@ -26,7 +26,7 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 | Banner | `banner.png`, at the top of the description (`python tools/make_banner.py`) |
 | Description | `description.md` (its picture only shows once the repository is public) |
 | Icon | `icon.png` (512x512) |
-| Gallery | the pictures in `gallery/`, in file name order; title each one (Modrinth requires a title), for example "Lantern night", "Neon rain", "Sky islands", "A HUD written in JSON", "The in-game editor", "Low health warning", "Vanilla HUD back when an element is hidden", "A scene exported as a template", "The file and the screen" |
+| Gallery | the pictures in `gallery/`, in file name order, `0-six-scenes.png` first (it makes a good cover). Title each one (Modrinth requires a title): "Six title screens", "Lantern night", "Northern camp", "Neon rain", "Grand stage", "Sky islands", "Deep sea", "A HUD written in JSON", "The in-game editor", "The file and the screen", "Low health warning", "Vanilla HUD back when an element is hidden", "A scene exported as a template", and the GIF "The menu opening". Scene pictures are taken by `./gradlew runCapture` (store-*.png, full HD, without the showcase panel): retake them after the version bump so the corner shows the new version |
 | License | MIT |
 | Source / Issues | https://github.com/TTVNaylek/Proscenium and `/issues` |
 | Categories | Modrinth: Library, Decoration. CurseForge: API and Library, Cosmetic |

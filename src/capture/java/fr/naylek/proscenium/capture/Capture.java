@@ -2,6 +2,7 @@ package fr.naylek.proscenium.capture;
 
 import com.google.gson.Gson;
 import com.mojang.blaze3d.systems.RenderSystem;
+import fr.naylek.proscenium.TitleScreens;
 import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
 import java.io.File;
@@ -173,6 +174,7 @@ public final class Capture {
         }
         vanillaCost(mc);
         smallWindow(mc, index);
+        storeShots(mc, index);
         pointerAt = 0L;
         world(mc);
         // back at the menu, the demo HUD comes off again
@@ -212,6 +214,35 @@ public final class Capture {
         }
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
         Thread.sleep(800);
+    }
+
+    /**
+     * Each scene as a modpack would show it: through {@link TitleScreens#use}, so without the panel of the showcase, in a
+     * full HD window when the window manager allows it. These are the pictures of the store pages.
+     */
+    private static void storeShots(Minecraft mc, Index index) throws Exception {
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1920, 1080));
+        Thread.sleep(1200);
+        note("info  store pictures at " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight());
+        // the interface scale a player gets on a full HD screen
+        run(() -> {
+            mc.options.guiScale().set(3);
+            mc.resizeDisplay();
+        });
+        for (String name : index.scenes()) {
+            TitleScreens.use(ResourceLocation.fromNamespaceAndPath("proscenium", "showcase/" + name + ".json"));
+            run(() -> mc.setScreen(new TitleScreen()));
+            Thread.sleep(7000);
+            still("store-" + name);
+        }
+        TitleScreens.use(null);
+        run(() -> mc.setScreen(new TitleScreen()));
+        run(() -> {
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(1500);
     }
 
     private static String label(Index index, int i) {

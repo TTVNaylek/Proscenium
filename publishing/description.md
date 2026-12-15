@@ -12,7 +12,7 @@ needed: start from one of six working scenes and change what you want.
 Install it on its own and start the game: the title screen becomes a **showcase with six scenes**. Move the mouse, click,
 switch scenes. Each one is a single JSON file, and the screen tells you how many layers and particle emitters it holds.
 
-![Six scenes](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/3-neon-rain.png)
+![Six scenes](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/0-six-scenes.png)
 
 ## Make it yours, without Java
 

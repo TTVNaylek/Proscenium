@@ -11,7 +11,7 @@ A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **
 
 A few lines of code; no mixin on NeoForge, a single small one on Fabric. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
 
-![Four of the six scenes of the built-in showcase](docs/showcase.png)
+![The six scenes of the built-in showcase](docs/showcase.png)
 
 ## Title screens: what you can build
 
