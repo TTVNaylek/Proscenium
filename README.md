@@ -7,6 +7,7 @@ A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **
 - **Animated title screens**, entirely described by a JSON file;
 - a **movable HUD**: your mod declares its elements and their styles, players arrange them with an in-game editor (**F7**);
 - a **custom HUD** written in JSON, no Java needed ([guide](docs/wiki/Custom-HUD.md));
+- **custom screens**: menus with buttons and text fields, written in JSON too ([guide](docs/wiki/Custom-Screens.md));
 - queued **on-screen announcements**.
 
 A few lines of code; no mixin on NeoForge, a single small one on Fabric. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
@@ -174,6 +175,19 @@ bars, images and items, shown when your conditions say so. See the [guide](docs/
 HudVariables.number(ResourceLocation.fromNamespaceAndPath("yourmod", "mana"), c -> mana(c.player()), 12);
 ```
 
+## Custom screens without Java
+
+Drop a JSON file in `config/proscenium/screens/`: a panel, texts, gauges, text fields and buttons that send a command, open
+a link or another screen. A key or `/proscenium screen open <id>` shows it. See the [guide](docs/wiki/Custom-Screens.md) and
+the [examples](docs/examples/screens). Mods add their own [actions](docs/wiki/Screen-Actions.md):
+
+```java
+ScreenActions.register(ResourceLocation.fromNamespaceAndPath("yourmod", "trade"),
+        ActionSpec.none().required("npc", ActionSpec.Type.TEXT), context -> askServer(context.arguments().get("npc").getAsString()));
+```
+
+![A camp menu written in JSON](docs/wiki/images/custom-screen-camp.png)
+
 ## Announcements
 
 Short messages shown one after the other, such as a title when the player enters a place. The library keeps the queue
@@ -190,6 +204,7 @@ places.show(Component.literal("The Roots"), null);        // client thread
 - [Theme format](docs/theme-format.md)
 - [HUD elements and editor](docs/hud.md)
 - [Custom HUD](docs/wiki/Custom-HUD.md), [variables](docs/wiki/Variables.md), [conditions](docs/wiki/Conditions.md)
+- [Custom screens](docs/wiki/Custom-Screens.md), [screen actions](docs/wiki/Screen-Actions.md)
 - [Roadmap](ROADMAP.md)
 - Javadoc: `./gradlew javadoc`, then open `build/docs/javadoc/index.html`
 

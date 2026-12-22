@@ -1,10 +1,10 @@
-package fr.naylek.proscenium.hud.custom;
+package fr.naylek.proscenium.format;
 
 /** Why a file was rejected: the field at fault and the reason, for the log. */
-final class FormatException extends RuntimeException {
+public final class FormatException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
-    FormatException(String field, String reason) {
+    public FormatException(String field, String reason) {
         super(field + ": " + reason);
     }
 }

@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
+import fr.naylek.proscenium.format.Condition;
+import fr.naylek.proscenium.format.FormatException;
+import fr.naylek.proscenium.format.Template;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;

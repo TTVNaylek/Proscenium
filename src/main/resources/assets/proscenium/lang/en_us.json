@@ -47,6 +47,7 @@
   "proscenium.hud.save_failed": "Could not write the file (%s)",
   "proscenium.hud.discard.title": "Leave without saving?",
   "proscenium.hud.discard.message": "The changes made to the HUD will be lost.",
+  "proscenium.screen.unknown": "There is no screen named %s, or its file has an error (see the log)",
   "key.proscenium.hud_editor": "Open the HUD editor",
   "proscenium.hud.model.custom": "Custom",
   "key.proscenium.editor.undo": "HUD editor: undo",

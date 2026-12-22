@@ -1,11 +1,16 @@
 package fr.naylek.proscenium.platform;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.gui.ModListScreen;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 /**
  * What the shared code asks of the mod loader. This is the NeoForge side; the Fabric build replaces this class with its
@@ -21,6 +26,28 @@ public final class Platform {
      */
     public static Path configDir() {
         return FMLPaths.CONFIGDIR.get();
+    }
+
+    /**
+     * The {@code assets} folder of every installed mod, readable before the game has a resource manager.
+     *
+     * @return the folders that exist
+     */
+    public static List<Path> modAssets() {
+        return ModList.get().getModFiles().stream().map(mod -> mod.getFile().findResource("assets"))
+                .filter(Files::isDirectory).toList();
+    }
+
+    /**
+     * A shortcut that works while playing, not in menus.
+     *
+     * @param name     name of the shortcut: a translation key
+     * @param key      default key
+     * @param category category in the controls menu
+     * @return the shortcut, to be registered
+     */
+    public static KeyMapping gameKey(String name, InputConstants.Key key, String category) {
+        return new KeyMapping(name, KeyConflictContext.IN_GAME, key, category);
     }
 
     /**

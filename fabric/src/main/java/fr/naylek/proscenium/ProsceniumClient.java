@@ -4,7 +4,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import fr.naylek.proscenium.hud.Hud;
 import fr.naylek.proscenium.hud.HudClientEvents;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import fr.naylek.proscenium.screen.ScreenCommand;
+import fr.naylek.proscenium.screen.ScreenFiles;
+import fr.naylek.proscenium.screen.ScreenKeys;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
@@ -25,12 +29,15 @@ public final class ProsceniumClient implements ClientModInitializer {
         ProsceniumConfig.load();
         HudClientEvents.register();
         KeyBindingHelper.registerKeyBinding(HUD_EDITOR);
+        ScreenKeys.all().forEach(KeyBindingHelper::registerKeyBinding);
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(ScreenCommand.create()));
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             while (HUD_EDITOR.consumeClick()) {
                 if (minecraft.player != null && minecraft.screen == null) {
                     HudEditorScreen.open(null, null);
                 }
             }
+            ScreenKeys.tick();
         });
     }
 
@@ -47,8 +54,9 @@ public final class ProsceniumClient implements ClientModInitializer {
         return switch (ProsceniumConfig.showcase()) {
             case ALWAYS -> true;
             case NEVER -> false;
-            // un modpack qui n'utilise que le HUD garde son menu
-            case AUTO -> !TitleScreens.used() && !Hud.hasFileElements() && FabricLoader.getInstance().getAllMods().stream()
+            // un modpack qui n'utilise que le HUD ou les écrans garde son menu
+            case AUTO -> !TitleScreens.used() && !Hud.hasFileElements() && !ScreenFiles.usedByModpack()
+                    && FabricLoader.getInstance().getAllMods().stream()
                     .noneMatch(mod -> mod.getMetadata().getDependencies().stream()
                             .anyMatch(d -> d.getKind() == ModDependency.Kind.DEPENDS && d.getModId().equals("proscenium")));
         };

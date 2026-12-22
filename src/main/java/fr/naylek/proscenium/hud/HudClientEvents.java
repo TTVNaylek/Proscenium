@@ -1,6 +1,7 @@
 package fr.naylek.proscenium.hud;
 
 import fr.naylek.proscenium.hud.custom.CustomHud;
+import fr.naylek.proscenium.screen.ScreenFiles;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -37,6 +38,7 @@ public final class HudClientEvents {
                 event.registerReloadListener((ResourceManagerReloadListener) manager -> {
                     Hud.reload();
                     CustomHud.reload(manager);
+                    ScreenFiles.reload(manager);
                 }));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             if (!Minecraft.getInstance().isPaused()) {

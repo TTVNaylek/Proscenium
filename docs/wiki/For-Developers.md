@@ -22,6 +22,12 @@ A variable that throws disables the elements using it until the next F3+T, with 
 Put them in `assets/<modid>/proscenium/hud/<name>.json`, format in [Custom HUD](Custom-HUD). They appear in the editor
 under your mod, and a resource pack can replace them.
 
+## Screens
+
+Put them in `assets/<modid>/proscenium/screens/<name>.json`, format in [Custom screens](Custom-Screens). Open one with
+`ScreenActions.open(ResourceLocation.fromNamespaceAndPath("mymod", "camp"))`, on the client thread, and give its buttons
+[your own actions](Screen-Actions#add-your-own).
+
 ## Declare elements in Java
 
 For anything the JSON format cannot draw: see [HUD editor](HUD-Editor#for-mod-makers).

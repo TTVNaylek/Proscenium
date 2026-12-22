@@ -24,6 +24,15 @@ public final class TitleScreens {
         theme = location;
     }
 
+    /**
+     * The theme shown instead of the vanilla title screen, set by {@link #use} or by the {@code titleScreen} setting.
+     *
+     * @return resource of the theme, empty when the title screen is left alone
+     */
+    public static Optional<ResourceLocation> theme() {
+        return Optional.ofNullable(chosen());
+    }
+
     static boolean used() {
         return chosen() != null;
     }

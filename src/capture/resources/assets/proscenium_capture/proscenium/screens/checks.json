@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Checks",
+  "key": { "default": "key.keyboard.j" },
+  "background": "blur",
+  "panel": { "anchor": "bottom_right", "x": -6, "y": -6, "width": 700, "height": 200, "style": "flat" },
+  "parts": [
+    { "type": "input", "id": "word", "x": 10, "y": 10, "width": 120, "value": "{health}" },
+    { "type": "text", "x": 10, "y": 40, "text": "typed {input:word}" }
+  ],
+  "buttons": [
+    { "id": "run", "x": 10, "y": 60, "width": 120, "label": "Run {input:word}", "tooltip": "runs the test action", "icon": "minecraft:icon/checkmark",
+      "actions": [ { "do": "proscenium_capture:note", "text": "got {input:word}", "times": 2 } ] },
+    { "id": "fails", "x": 10, "y": 84, "width": 120, "label": "Fails",
+      "actions": [ { "do": "proscenium_capture:fail" }, { "do": "close" } ] },
+    { "id": "off", "x": 10, "y": 108, "width": 120, "label": "Never enabled", "enabled": { "var": "max_health", "below": 0 },
+      "actions": [ { "do": "close" } ] },
+    { "id": "hidden", "x": 10, "y": 132, "width": 120, "label": "Never shown", "when": { "var": "max_health", "below": 0 },
+      "actions": [ { "do": "close" } ] },
+    { "id": "long", "x": 560, "y": 170, "width": 130, "label": "A label that is much too long for its button",
+      "actions": [ { "do": "open_screen", "screen": "example:camp" } ] }
+  ]
+}

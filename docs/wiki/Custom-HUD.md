@@ -87,6 +87,8 @@ Every part has a `type`, and accepts `x`, `y` (from the top left of the element,
 | `color` | no | `FFFFFF` | `RRGGBB` or `AARRGGBB` |
 | `shadow` | no | true | |
 | `align` | no | `left` | `left`, `center`, `right`: which end of the text sits at `x` |
+| `wrap` | no | one line | Width, in pixels, at which the text goes to the next line (from 0.7) |
+| `scale` | no | 1 | 0.5 to 4 (from 0.7) |
 
 ### `bar`
 
@@ -130,4 +132,4 @@ can place what is not visible right now.
 ## Not in this version
 
 Several styles per element, lists and loops, calculations, animations, server data (scoreboard, NBT), images read outside
-resource packs, an in-game content editor, screens and buttons (planned for 0.5).
+resource packs, an in-game content editor. For menus with buttons, see [Custom screens](Custom-Screens).
