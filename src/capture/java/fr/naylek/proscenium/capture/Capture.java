@@ -28,6 +28,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -332,6 +334,20 @@ public final class Capture {
         }
     }
 
+    /** Where the player stands in the world, just above the planks. */
+    private static volatile BlockPos lookout;
+
+    /** Fills a square around the lookout, from {@code from} (negative) to its opposite, between two heights relative to it. */
+    private static String around(int from, int bottom, int top, String block) {
+        BlockPos p = lookout;
+        return "fill " + (p.getX() + from) + " " + (p.getY() + bottom) + " " + (p.getZ() + from) + " "
+                + (p.getX() - from) + " " + (p.getY() + top) + " " + (p.getZ() - from) + " " + block;
+    }
+
+    private static String stand() {
+        return "tp @p " + (lookout.getX() + 0.5) + " " + lookout.getY() + " " + (lookout.getZ() + 0.5) + " 270 14";
+    }
+
     private static IntegratedServer enterWorld(Minecraft mc) throws Exception {
         run(() -> {
             if (mc.getLevelSource().levelExists(WORLD)) {
@@ -353,13 +369,20 @@ public final class Capture {
                     player.blockPosition(), 6400, 32, 64);
             BlockPos spot = found == null ? player.blockPosition() : found.getFirst();
             level.getChunk(spot);
-            // a lookout above the trees
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, spot.getX(), spot.getZ()) + 6;
-            player.teleportTo(level, spot.getX() + 0.5, y + 1, spot.getZ() + 0.5, 270F, 14F);
+            // a lookout above the trees, at the same height on each run: what earlier runs built does not count as ground
+            BlockPos.MutableBlockPos ground = new BlockPos.MutableBlockPos(spot.getX(),
+                    level.getHeight(Heightmap.Types.MOTION_BLOCKING, spot.getX(), spot.getZ()), spot.getZ());
+            while (ground.getY() > level.getSeaLevel() && (level.getBlockState(ground).isAir() || level.getBlockState(ground).is(Blocks.CHERRY_PLANKS)
+                    || level.getBlockState(ground).is(Blocks.GLASS) || level.getBlockState(ground).is(Blocks.WATER))) {
+                ground.move(Direction.DOWN);
+            }
+            lookout = ground.above(7).immutable();
+            player.teleportTo(level, lookout.getX() + 0.5, lookout.getY(), lookout.getZ() + 0.5, 270F, 14F);
         }).get();
+        commands(server, around(-4, -1, 60, "minecraft:air"), around(-1, -1, -1, "minecraft:cherry_planks"), stand());
         commands(server, "gamerule announceAdvancements false", "gamerule naturalRegeneration false",
                 "gamerule doDaylightCycle false", "time set 23200", "weather clear",
-                "execute at @p run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 minecraft:cherry_planks", "gamemode survival @p",
+                "gamemode survival @p",
                 "effect clear @p", "ride @p dismount", "kill @e[type=minecraft:horse]",
                 "item replace entity @p armor.head with minecraft:iron_helmet",
                 "item replace entity @p armor.chest with minecraft:diamond_chestplate[damage=180]",
@@ -391,11 +414,11 @@ public final class Capture {
         Thread.sleep(2500);
 
         // under water: the demo breath gauge, without the bubbles of the game
-        commands(server, "execute at @p run fill ~-2 ~-1 ~-2 ~2 ~3 ~2 minecraft:glass hollow",
-                "execute at @p run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:water");
+        commands(server, around(-2, -1, 3, "minecraft:glass hollow"), around(-1, 0, 2, "minecraft:water"));
         Thread.sleep(4000);
         still("hud-underwater");
-        commands(server, "execute at @p run fill ~-2 ~ ~-2 ~2 ~3 ~2 minecraft:air");
+        // the player floated: the tank is removed from where it was built, not from where the player is
+        commands(server, around(-2, -1, 3, "minecraft:air"), around(-1, -1, -1, "minecraft:cherry_planks"), stand());
         Thread.sleep(2500);
 
         // one element standing in for every part of the vanilla HUD, on a horse: nothing of the game's HUD may be left
@@ -414,7 +437,7 @@ public final class Capture {
         run(() -> CustomHud.reload(mc.getResourceManager()));
         Thread.sleep(1500);
         still("hud-on-horse");
-        commands(server, "ride @p dismount", "kill @e[type=minecraft:horse]", "effect clear @p");
+        commands(server, "ride @p dismount", "kill @e[type=minecraft:horse]", "effect clear @p", stand());
         Thread.sleep(1000);
 
         commands(server, "damage @p 15");
