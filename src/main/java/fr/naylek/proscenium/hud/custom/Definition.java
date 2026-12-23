@@ -3,15 +3,16 @@ package fr.naylek.proscenium.hud.custom;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
+import fr.naylek.proscenium.format.Condition;
+import fr.naylek.proscenium.format.FormatException;
+import fr.naylek.proscenium.format.Json;
+import fr.naylek.proscenium.format.Part;
 import fr.naylek.proscenium.hud.Anchor;
 import fr.naylek.proscenium.hud.VanillaParts;
 import fr.naylek.proscenium.hud.Placement;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
@@ -30,25 +31,8 @@ record Definition(Component name, Placement placement, boolean enlarge, int widt
      * @throws FormatException if the file cannot be used
      */
     static Definition parse(String text, String fallback, Predicate<String> known) {
-        JsonElement root;
-        try {
-            root = JsonParser.parseString(text);
-        } catch (JsonParseException e) {
-            throw new FormatException("file", "not valid JSON");
-        }
-        if (!(root instanceof JsonObject json)) {
-            throw new FormatException("file", "not a JSON object");
-        }
-        if (Json.integer(json, "", "version") != VERSION) {
-            throw new FormatException("version", "this library reads version " + VERSION);
-        }
-        Anchor anchor;
-        String anchorName = Json.optionalString(json, "", "anchor", "top_left");
-        try {
-            anchor = Anchor.valueOf(anchorName.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            throw new FormatException("anchor", "unknown anchor " + anchorName);
-        }
+        JsonObject json = Json.root(text, VERSION);
+        Anchor anchor = Json.anchor(json, "", "top_left");
         float scale = 1F;
         if (json.has("scale")) {
             JsonElement value = json.get("scale");
@@ -75,7 +59,7 @@ record Definition(Component name, Placement placement, boolean enlarge, int widt
             parts.add(Part.parse("parts[" + i + "]", part, known));
         }
         Condition when = json.has("when") ? Condition.parse("when", json.get("when"), known) : Condition.ALWAYS;
-        return new Definition(name(json, fallback), placement, Json.bool(json, "", "enlarge", false), width, height, when,
+        return new Definition(Json.name(json, fallback), placement, Json.bool(json, "", "enlarge", false), width, height, when,
                 List.copyOf(parts), replaces(json));
     }
 
@@ -97,13 +81,5 @@ record Definition(Component name, Placement placement, boolean enlarge, int widt
             names.add(name);
         }
         return Set.copyOf(names);
-    }
-
-    private static Component name(JsonObject json, String fallback) {
-        JsonElement name = json.get("name");
-        if (name instanceof JsonObject object) {
-            return Component.translatable(Json.string(object, "name", "translate"));
-        }
-        return Component.literal(Json.optionalString(json, "", "name", fallback));
     }
 }

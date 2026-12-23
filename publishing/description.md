@@ -2,7 +2,7 @@
 
 # Proscenium
 
-**An animated title screen and a custom HUD for your modpack, each written as a JSON file.** No editor to learn, no Java
+**An animated title screen, a custom HUD and menus for your modpack, each written as a JSON file.** No editor to learn, no Java
 needed: start from one of six working scenes and change what you want.
 
 ![The menu opening](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/menu-opening.gif)
@@ -34,6 +34,13 @@ is low. Players move, resize or hide every element from an in-game editor (**F7*
 **Try the demo HUD** in the showcase to get eleven ready-made files to study.
 
 ![Demo HUD](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/8-json-hud.png)
+
+## Menus with buttons, in JSON too
+
+Describe a panel, texts, gauges, a text field and buttons, and choose the key that opens it. Buttons send a command, open a
+link or lead to another menu. Conditions show, hide or disable them.
+
+![A menu written in JSON](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/12-json-menu.png)
 
 ## Nothing is lost
 

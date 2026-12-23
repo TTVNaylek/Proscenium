@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "Camp",
+  "theme": "proscenium:showcase/aurora",
+  "key": { "default": "key.keyboard.k", "label": "Open the camp menu" },
+  "panel": { "anchor": "center", "width": 240, "height": 176, "style": "framed" },
+  "parts": [
+    { "type": "text", "x": 120, "y": 12, "text": "Northern camp", "align": "center", "scale": 1.5, "color": "FFE9B0" },
+    { "type": "text", "x": 14, "y": 34, "wrap": 212, "color": "C9D6E8",
+      "text": "Welcome, {name}. Day {day}, {time}: the fire is lit in {biome_name}. Rest a while." },
+    { "type": "item", "x": 14, "y": 66, "item": "minecraft:campfire" },
+    { "type": "text", "x": 36, "y": 66, "text": "Health {health} / {max_health}" },
+    { "type": "bar", "x": 36, "y": 77, "width": 190, "height": 5, "value": "health", "max": "max_health",
+      "color": "D0453A", "background": "301010" },
+    { "type": "text", "x": 120, "y": 90, "align": "center", "text": "You are wounded.", "color": "FF6B6B",
+      "when": { "var": "health", "below": 7 } }
+  ],
+  "buttons": [
+    { "id": "letter", "x": 14, "y": 104, "width": 212, "label": "Write a message",
+      "tooltip": "Opens a second screen; its Back button returns here",
+      "actions": [ { "do": "open_screen", "screen": "example:letter" } ] },
+    { "id": "players", "x": 14, "y": 128, "width": 104, "label": "Who is here?",
+      "actions": [ { "do": "command", "command": "list" }, { "do": "close" } ] },
+    { "id": "wiki", "x": 122, "y": 128, "width": 104, "label": "Guide", "tooltip": "Opens the wiki in your browser",
+      "actions": [ { "do": "link", "url": "https://github.com/TTVNaylek/Proscenium/wiki" } ] },
+    { "id": "leave", "x": 70, "y": 152, "width": 100, "label": "Leave", "actions": [ { "do": "close" } ] }
+  ]
+}

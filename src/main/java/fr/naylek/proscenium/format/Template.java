@@ -1,13 +1,17 @@
-package fr.naylek.proscenium.hud.custom;
+package fr.naylek.proscenium.format;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import net.minecraft.network.chat.Component;
 
 /** A text with variables: {@code {name}}, {@code {name:2}} for decimals, {@code {{} for a brace. */
-final class Template {
+public final class Template {
     /** A literal, or a variable when {@code name} is set. */
     private record Piece(String literal, String name, int decimals) {}
 
@@ -22,7 +26,7 @@ final class Template {
      * @param source the text
      * @param known  which variables exist
      */
-    static Template parse(String field, String source, Predicate<String> known) {
+    public static Template parse(String field, String source, Predicate<String> known) {
         List<Piece> pieces = new ArrayList<>();
         StringBuilder literal = new StringBuilder();
         for (int i = 0; i < source.length(); i++) {
@@ -69,7 +73,30 @@ final class Template {
         return new Piece(null, name, decimals);
     }
 
-    String fill(Function<String, Object> values) {
+    /** A text of a file: a string with variables, or {@code {"translate": key}}. */
+    public static Function<Function<String, Object>, String> label(String field, JsonElement json, Predicate<String> known) {
+        if (json instanceof JsonObject object) {
+            return translated(Json.string(object, field, "translate"), known);
+        }
+        if (json instanceof JsonPrimitive text && text.isString()) {
+            return parse(field, text.getAsString(), known)::fill;
+        }
+        throw new FormatException(field, json == null ? "missing" : "expected a text or {\"translate\": key}");
+    }
+
+    /** The translation may hold variables; a wrong one shows the translation as it is. */
+    static Function<Function<String, Object>, String> translated(String key, Predicate<String> known) {
+        return values -> {
+            String raw = Component.translatable(key).getString();
+            try {
+                return parse(key, raw, known).fill(values);
+            } catch (FormatException e) {
+                return raw;
+            }
+        };
+    }
+
+    public String fill(Function<String, Object> values) {
         StringBuilder out = new StringBuilder();
         for (Piece piece : pieces) {
             if (piece.name() == null) {

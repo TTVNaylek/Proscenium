@@ -48,6 +48,45 @@ sourceSets.main {
     resources.srcDir '../src/main/resources'
 }
 
+// the capture tool of ../src/capture, for a run of its own: never in the jar
+def captureTool = tasks.register('captureToolSources', Sync) {
+    from '../src/capture/java'
+    into layout.buildDirectory.dir('capture-tool')
+    exclude 'fr/naylek/proscenium/capture/CaptureMod.java'
+}
+
+sourceSets {
+    capture {
+        java.srcDir captureTool
+        resources.srcDir '../src/capture/resources'
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+tasks.named('processCaptureResources') {
+    exclude 'META-INF/neoforge.mods.toml'
+    from('../docs/examples/screens') { into 'assets/example/proscenium/screens' }
+}
+
+loom {
+    mods {
+        proscenium { sourceSet sourceSets.main }
+        proscenium_capture { sourceSet sourceSets.capture }
+    }
+    runs {
+        // ../gradlew runCapture -Pscreens: only the part about JSON screens
+        capture {
+            client()
+            source sourceSets.capture
+            runDir 'run-capture'
+            property 'proscenium.capture', file('build/capture').absolutePath
+            property 'proscenium.capture.screens', project.hasProperty('screens').toString()
+            programArgs '--width', '1280', '--height', '720'
+        }
+    }
+}
+
 processResources {
     def values = [version: version, minecraft: shared.minecraft_version]
     inputs.properties values

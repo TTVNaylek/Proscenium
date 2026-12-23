@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "Message",
+  "theme": "proscenium:showcase/aurora",
+  "panel": { "anchor": "center", "width": 240, "height": 110 },
+  "parts": [
+    { "type": "text", "x": 14, "y": 12, "text": "What do you do?", "color": "FFE9B0" },
+    { "type": "input", "id": "message", "x": 14, "y": 26, "width": 212, "maxLength": 60, "hint": "warms up by the fire" },
+    { "type": "text", "x": 14, "y": 54, "text": "* {name} {input:message}", "color": "9FE8D0",
+      "when": { "not": { "var": "input:message", "is": "" } } }
+  ],
+  "buttons": [
+    { "id": "send", "x": 14, "y": 78, "width": 104, "label": "Send",
+      "enabled": { "not": { "var": "input:message", "is": "" } },
+      "actions": [ { "do": "command", "command": "me {input:message}" }, { "do": "close" } ] },
+    { "id": "back", "x": 122, "y": 78, "width": 104, "label": { "translate": "gui.back" }, "actions": [ { "do": "back" } ] }
+  ]
+}

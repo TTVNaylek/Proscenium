@@ -1,6 +1,7 @@
 package fr.naylek.proscenium.hud;
 
 import fr.naylek.proscenium.hud.custom.CustomHud;
+import fr.naylek.proscenium.screen.ScreenFiles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -27,6 +28,7 @@ public final class HudClientEvents {
             public void onResourceManagerReload(ResourceManager manager) {
                 Hud.reload();
                 CustomHud.reload(manager);
+                ScreenFiles.reload(manager);
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {

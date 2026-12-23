@@ -26,6 +26,11 @@ sourceSets {
     }
 }
 
+// the capture run plays with the example screens of the documentation, as the mod "example" would ship them
+tasks.named('processCaptureResources') {
+    from('docs/examples/screens') { into 'assets/example/proscenium/screens' }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -60,6 +65,8 @@ neoForge {
             gameDirectory = project.file('run-capture')
             systemProperty 'proscenium.capture', project.file('build/capture').absolutePath
             systemProperty 'proscenium.quiet', 'true'
+            // ./gradlew runCapture -Pscreens: only the part about JSON screens
+            systemProperty 'proscenium.capture.screens', project.hasProperty('screens').toString()
             programArguments.addAll '--width', '1280', '--height', '720'
         }
     }
@@ -102,6 +109,8 @@ tasks.withType(JavaCompile).configureEach {
 
 // The documentation is part of the product: a missing or broken comment fails the build.
 tasks.withType(Javadoc).configureEach {
+    // shared parsing, public only so that the HUD and the screens can both use it
+    exclude 'fr/naylek/proscenium/format/**'
     options.encoding = 'UTF-8'
     options.addBooleanOption('Xdoclint:all', true)
     options.addBooleanOption('Werror', true)

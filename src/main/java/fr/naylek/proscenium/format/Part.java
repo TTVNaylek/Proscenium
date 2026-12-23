@@ -1,4 +1,4 @@
-package fr.naylek.proscenium.hud.custom;
+package fr.naylek.proscenium.format;
 
 import com.google.gson.JsonObject;
 import java.util.Set;
@@ -7,28 +7,29 @@ import java.util.function.Predicate;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** One thing drawn inside an element, at {@code x, y}, when its condition allows. */
-record Part(int x, int y, Condition when, Drawing drawing) {
+public record Part(int x, int y, Condition when, Drawing drawing) {
     /** What the drawing reads. */
-    record Frame(Function<String, Object> values, net.minecraft.client.player.AbstractClientPlayer player, Font font,
+    public record Frame(Function<String, Object> values, net.minecraft.client.player.AbstractClientPlayer player, Font font,
             boolean sample) {}
 
     @FunctionalInterface
-    interface Drawing {
+    public interface Drawing {
         void draw(GuiGraphics graphics, Frame frame);
     }
 
     private static final Set<String> DIRECTIONS = Set.of("right", "left", "up", "down");
     private static final Set<String> ALIGNMENTS = Set.of("left", "center", "right");
 
-    static Part parse(String where, JsonObject json, Predicate<String> known) {
+    public static Part parse(String where, JsonObject json, Predicate<String> known) {
         int x = Json.integer(json, where, "x", 0);
         int y = Json.integer(json, where, "y", 0);
         Condition when = json.has("when") ? Condition.parse(Json.path(where, "when"), json.get("when"), known)
@@ -51,26 +52,37 @@ record Part(int x, int y, Condition when, Drawing drawing) {
         int color = Json.color(json, where, "color", 0xFFFFFFFF);
         boolean shadow = Json.bool(json, where, "shadow", true);
         String align = Json.oneOf(json, where, "align", "left", ALIGNMENTS);
+        int wrap = Json.integer(json, where, "wrap", 0);
+        if (wrap < 0) {
+            throw new FormatException(Json.path(where, "wrap"), "must be above zero");
+        }
+        float scale = Json.decimal(json, where, "scale", 1F);
+        if (scale < 0.5F || scale > 4F) {
+            throw new FormatException(Json.path(where, "scale"), "expected a number from 0.5 to 4");
+        }
         return (g, frame) -> {
-            String text = template != null ? template.fill(frame.values()) : translated(key, known, frame);
-            int width = frame.font().width(text);
-            int dx = align.equals("center") ? -width / 2 : align.equals("right") ? -width : 0;
-            g.drawString(frame.font(), text, dx, 0, color, shadow);
+            String text = template != null ? template.fill(frame.values()) : Template.translated(key, known).apply(frame.values());
+            g.pose().pushPose();
+            g.pose().scale(scale, scale, 1F);
+            if (wrap == 0) {
+                g.drawString(frame.font(), text, shift(align, frame.font().width(text)), 0, color, shadow);
+            } else {
+                int y = 0;
+                for (FormattedCharSequence line : frame.font().split(FormattedText.of(text), Math.max(1, (int) (wrap / scale)))) {
+                    g.drawString(frame.font(), line, shift(align, frame.font().width(line)), y, color, shadow);
+                    y += frame.font().lineHeight;
+                }
+            }
+            g.pose().popPose();
         };
     }
 
-    /** The translation may hold variables; a wrong one shows the translation as it is. */
-    private static String translated(String key, Predicate<String> known, Frame frame) {
-        String raw = Component.translatable(key).getString();
-        try {
-            return Template.parse(key, raw, known).fill(frame.values());
-        } catch (FormatException e) {
-            return raw;
-        }
+    private static int shift(String align, int width) {
+        return align.equals("center") ? -width / 2 : align.equals("right") ? -width : 0;
     }
 
     private static Drawing image(String where, JsonObject json) {
-        ResourceLocation texture = location(where, json, "texture");
+        ResourceLocation texture = Json.location(json, where, "texture");
         int width = Json.integer(json, where, "width");
         int height = Json.integer(json, where, "height");
         int u = Json.integer(json, where, "u", 0);
@@ -87,7 +99,7 @@ record Part(int x, int y, Condition when, Drawing drawing) {
         int height = Json.integer(json, where, "height");
         int color = Json.color(json, where, "color", 0xFFFFFFFF);
         int background = Json.color(json, where, "background", 0);
-        ResourceLocation texture = json.has("texture") ? location(where, json, "texture") : null;
+        ResourceLocation texture = json.has("texture") ? Json.location(json, where, "texture") : null;
         String direction = Json.oneOf(json, where, "direction", "right", DIRECTIONS);
         return (g, frame) -> {
             double top = max.apply(frame.values());
@@ -132,7 +144,7 @@ record Part(int x, int y, Condition when, Drawing drawing) {
                 render(g, frame, worn.isEmpty() && frame.sample() ? new ItemStack(sample(slot)) : worn, count);
             };
         }
-        ResourceLocation id = location(where, json, "item");
+        ResourceLocation id = Json.location(json, where, "item");
         return (g, frame) -> render(g, frame, new ItemStack(BuiltInRegistries.ITEM.get(id)), count);
     }
 
@@ -156,13 +168,5 @@ record Part(int x, int y, Condition when, Drawing drawing) {
         if (count) {
             g.renderItemDecorations(frame.font(), stack, 0, 0);
         }
-    }
-
-    private static ResourceLocation location(String where, JsonObject json, String key) {
-        ResourceLocation id = ResourceLocation.tryParse(Json.string(json, where, key));
-        if (id == null) {
-            throw new FormatException(Json.path(where, key), "expected namespace:path in lower case");
-        }
-        return id;
     }
 }

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "proscenium_capture",
+  "version": "1",
+  "name": "Proscenium capture tool",
+  "description": "Development tool: plays through the showcase and writes stills. Never shipped.",
+  "environment": "client",
+  "entrypoints": { "client": ["fr.naylek.proscenium.capture.CaptureEntry"] }
+}

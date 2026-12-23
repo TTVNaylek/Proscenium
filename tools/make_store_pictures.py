@@ -113,6 +113,7 @@ def main():
     save(json_and_screen(), GALLERY / "10-json-to-screen.png")
     save(shot("hud-low-health"), GALLERY / "11-low-health.png")
     save(shot("hud-vitals-hidden"), GALLERY / "14-vitals-hidden.png")
+    save(shot("screen-camp"), GALLERY / "12-json-menu.png")
     save(shot("template-export"), GALLERY / "x-template-export.png")
     gif()
 
@@ -124,6 +125,8 @@ def main():
          WIKI / "conditions-low-health.png")
     save(shot("hud-editor-selected"), WIKI / "hud-editor.png")
     save(world, WIKI / "replaces-vanilla.png")
+    save(shot("screen-camp").crop((380, 164, 900, 556)), WIKI / "custom-screen-camp.png")
+    save(shot("screen-letter").crop((380, 230, 900, 490)), WIKI / "custom-screen-input.png")
     print("pictures written to publishing/gallery, docs/showcase.png and docs/wiki/images")
 
 

@@ -1,8 +1,12 @@
 package fr.naylek.proscenium.platform;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import org.slf4j.LoggerFactory;
 
@@ -15,6 +19,17 @@ public final class Platform {
     /** Configuration folder of the game. */
     public static Path configDir() {
         return FabricLoader.getInstance().getConfigDir();
+    }
+
+    /** The {@code assets} folder of every installed mod, readable before the game has a resource manager. */
+    public static List<Path> modAssets() {
+        return FabricLoader.getInstance().getAllMods().stream().flatMap(mod -> mod.getRootPaths().stream())
+                .map(root -> root.resolve("assets")).filter(Files::isDirectory).toList();
+    }
+
+    /** A shortcut that works while playing, not in menus. */
+    public static KeyMapping gameKey(String name, InputConstants.Key key, String category) {
+        return new KeyMapping(name, key.getType(), key.getValue(), category);
     }
 
     /** Display name of an installed mod. */

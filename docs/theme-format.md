@@ -57,6 +57,17 @@ With `"spritePrefix": "yourmod:title/"`, put these files in `assets/yourmod/text
   [nine-slice scaling](https://minecraft.wiki/w/Resource_pack#GUI) so they stretch cleanly;
 - `icon_<identifier>.png`, 16x16, for every identifier you list.
 
+## Panels
+
+[Custom screens](wiki/Custom-Screens.md) use the button sprites and the `text`, `textHover` and `textDisabled` colours of a
+theme. Two optional sprites, next to the buttons, draw their panel (nine-slice, like the buttons):
+
+- `panel.png` for the `framed` style;
+- `panel_flat.png` for the `flat` style.
+
+Without them, the panel is filled with `veil`, at least 82% opaque so that texts stay readable, and `framed` adds a border in the
+`rule` colour.
+
 ## `background`
 
 | Field | Meaning |

@@ -2,6 +2,20 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Custom screens**: menus described by JSON files in `assets/<namespace>/proscenium/screens/` or `config/proscenium/screens/`, with a panel, the parts of the custom HUD, one-line text fields and buttons ([guide](docs/wiki/Custom-Screens.md)).
+- Button actions: `command`, `link`, `open_screen`, `back`, `close`; mods add theirs with `ScreenActions.register`, with arguments checked when the files are read ([actions](docs/wiki/Screen-Actions.md)).
+- A screen opens with its own key, listed in the controls menu, with `/proscenium screen open <id>` or with `ScreenActions.open`.
+- Themes: optional `panel` and `panel_flat` sprites for the panel of custom screens.
+- Custom HUD: `wrap` and `scale` for `text` parts.
+- `TitleScreens.theme()`: the theme that replaces the title screen.
+- Development: `runCapture` also plays the example screens, and exists on Fabric (`cd fabric && ../gradlew runCapture`); `-Pscreens` runs that part only.
+
+### Changed
+- The showcase also steps aside when the modpack has screens in its config folder.
+
 ## [0.6.0] - 2026-12-15
 
 Custom screens move to 0.7 (see [ROADMAP.md](ROADMAP.md)).

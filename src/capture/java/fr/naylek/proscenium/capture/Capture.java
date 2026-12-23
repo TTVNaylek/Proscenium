@@ -5,6 +5,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import fr.naylek.proscenium.TitleScreens;
 import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import fr.naylek.proscenium.screen.ActionSpec;
+import fr.naylek.proscenium.screen.ScreenActions;
 import java.io.File;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -69,6 +71,12 @@ public final class Capture {
         if (FOLDER == null) {
             return;
         }
+        ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "note"),
+                ActionSpec.none().required("text", ActionSpec.Type.TEXT).optional("times", ActionSpec.Type.NUMBER),
+                c -> ACTIONS.add(c.arguments().get("text").getAsString() + " x" + c.arguments().get("times").getAsInt()));
+        ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "fail"), c -> {
+            throw new IllegalStateException("on purpose, for the checks");
+        });
         Thread thread = new Thread(() -> {
             try {
                 script();
@@ -128,6 +136,11 @@ public final class Capture {
             still("modpack-title");
             check("title screen from the config file is a " + mc.screen.getClass().getSimpleName(),
                     mc.screen.getClass().getSimpleName().equals("ThemedTitleScreen"));
+            return;
+        }
+        if (Boolean.getBoolean("proscenium.capture.screens")) {
+            enterWorld(mc);
+            screens(mc);
             return;
         }
         Index index = index(mc);
@@ -319,7 +332,7 @@ public final class Capture {
         }
     }
 
-    private static void world(Minecraft mc) throws Exception {
+    private static IntegratedServer enterWorld(Minecraft mc) throws Exception {
         run(() -> {
             if (mc.getLevelSource().levelExists(WORLD)) {
                 mc.createWorldOpenFlows().openWorld(WORLD, () -> mc.setScreen(null));
@@ -357,6 +370,11 @@ public final class Capture {
                 "item replace entity @p hotbar.1 with minecraft:bow", "item replace entity @p hotbar.2 with minecraft:cooked_beef 32",
                 "item replace entity @p hotbar.3 with minecraft:torch 48", "xp set @p 17 levels", "effect give @p minecraft:instant_health 1 5");
         Thread.sleep(9000);
+        return server;
+    }
+
+    private static void world(Minecraft mc) throws Exception {
+        IntegratedServer server = enterWorld(mc);
         still("hud-world");
         frames("hud-world", 15, 3000);
 
@@ -434,6 +452,106 @@ public final class Capture {
         Thread.sleep(300);
         run(() -> mc.setScreen(null));
         Thread.sleep(800);
+        screens(mc);
+    }
+
+    // ------------------------------------------------------------------------------------------------ JSON screens
+    /** What the test action was given. */
+    private static final List<String> ACTIONS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** The example screens of the documentation and one made for the checks, used with the keyboard and the mouse. */
+    private static void screens(Minecraft mc) throws Exception {
+        run(() -> mc.player.connection.sendCommand("proscenium screen open example:camp"));
+        Thread.sleep(900);
+        check("/proscenium screen open shows the camp", shown(mc).equals("Camp"));
+        still("screen-camp");
+        press(mc, "Write a message");
+        Thread.sleep(300);
+        check("open_screen shows the second screen", shown(mc).equals("Message"));
+        still("screen-letter-empty");
+        press(mc, "Send");
+        check("a disabled button does nothing", shown(mc).equals("Message"));
+        run(() -> {
+            int left = (mc.screen.width - 240) / 2;
+            int top = (mc.screen.height - 110) / 2;
+            mc.screen.mouseClicked(left + 40, top + 36, 0);
+            mc.screen.mouseReleased(left + 40, top + 36, 0);
+            "warms up by the fire".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
+        });
+        Thread.sleep(400);
+        still("screen-letter");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720));
+        Thread.sleep(600);
+        check("the typed text survives a resize", labels(mc).contains("warms up by the fire"));
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        press(mc, text("gui.back"));
+        Thread.sleep(200);
+        check("back returns to the camp", shown(mc).equals("Camp"));
+        press(mc, "Guide");
+        Thread.sleep(300);
+        check("link asks first", mc.screen.getClass().getSimpleName().equals("ConfirmLinkScreen"));
+        still("screen-link");
+        press(mc, text("gui.no"));
+        Thread.sleep(200);
+        check("refusing the link returns to the camp", shown(mc).equals("Camp"));
+        press(mc, "Leave");
+        Thread.sleep(200);
+        check("close leaves the screen", call(() -> mc.screen == null));
+
+        run(() -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.k")));
+        Thread.sleep(300);
+        check("the key K opens the camp", shown(mc).equals("Camp"));
+        press(mc, "Write a message");
+        Thread.sleep(200);
+        run(() -> {
+            mc.screen.mouseClicked((mc.screen.width - 240) / 2 + 40, (mc.screen.height - 110) / 2 + 36, 0);
+            "warms up by the fire".chars().forEach(c -> mc.screen.charTyped((char) c, 0));
+        });
+        press(mc, "Send");
+        Thread.sleep(800);
+        check("command then close", call(() -> mc.screen == null));
+        still("screen-message-sent");
+
+        // a panel wider than the window: drawn at half its size, and still clicked where it is drawn
+        run(() -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.j")));
+        Thread.sleep(500);
+        check("the key J opens the checks", shown(mc).equals("Checks"));
+        still("screen-checks");
+        ACTIONS.clear();
+        check("a click outside of the buttons does nothing", !click(mc, 5, 5) && ACTIONS.isEmpty());
+        click(mc, 70, 70);
+        check("a mod action gets its arguments " + ACTIONS, ACTIONS.equals(List.of("got {health} x2")));
+        click(mc, 70, 142);
+        click(mc, 70, 118);
+        check("hidden and disabled buttons do nothing", shown(mc).equals("Checks"));
+        click(mc, 70, 94);
+        check("a failed action stops the next ones", shown(mc).equals("Checks"));
+        run(() -> mc.getDebugOverlay().toggleOverlay());
+        Thread.sleep(300);
+        still("screen-outlines");
+        run(() -> mc.getDebugOverlay().toggleOverlay());
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0));
+        check("escape closes", call(() -> mc.screen == null));
+        check("a file with a wrong argument is refused",
+                !call(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "broken"))));
+    }
+
+    /** Clicks a point of the panel of the "checks" screen, given in the coordinates of its file. */
+    private static boolean click(Minecraft mc, int x, int y) throws Exception {
+        return call(() -> {
+            double left = mc.screen.width - 3 - 350;
+            double top = mc.screen.height - 3 - 100;
+            Screen screen = mc.screen;
+            boolean used = screen.mouseClicked(left + x / 2.0, top + y / 2.0, 0);
+            screen.mouseReleased(left + x / 2.0, top + y / 2.0, 0);
+            return used;
+        });
+    }
+
+    private static List<String> labels(Minecraft mc) throws Exception {
+        return call(() -> mc.screen.children().stream().map(c -> c instanceof net.minecraft.client.gui.components.EditBox box
+                ? box.getValue() : c instanceof AbstractButton button ? button.getMessage().getString() : "").toList());
     }
 
     // ------------------------------------------------------------------------------------------------ measures
@@ -496,6 +614,9 @@ public final class Capture {
         boolean found = call(() -> {
             for (GuiEventListener child : List.copyOf(mc.screen.children())) {
                 if (child instanceof AbstractButton button && button.getMessage().getString().equals(label)) {
+                    if (!button.active) {
+                        return true;
+                    }
                     button.onPress();
                     return true;
                 }

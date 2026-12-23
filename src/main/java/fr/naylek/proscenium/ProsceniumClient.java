@@ -5,6 +5,9 @@ import fr.naylek.proscenium.hud.Hud;
 import fr.naylek.proscenium.hud.HudClientEvents;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
 import fr.naylek.proscenium.hud.editor.HudKeys;
+import fr.naylek.proscenium.screen.ScreenCommand;
+import fr.naylek.proscenium.screen.ScreenFiles;
+import fr.naylek.proscenium.screen.ScreenKeys;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -16,6 +19,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -45,8 +49,13 @@ public final class ProsceniumClient {
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             event.register(HUD_EDITOR);
             HudKeys.all().forEach(event::register);
+            ScreenKeys.all().forEach(event::register);
         });
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> openEditorOnKey());
+        NeoForge.EVENT_BUS.addListener((RegisterClientCommandsEvent event) -> event.getDispatcher().register(ScreenCommand.create()));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
+            openEditorOnKey();
+            ScreenKeys.tick();
+        });
         // priorité basse : un mod qui installe son propre écran titre passe avant, et la vitrine s'efface
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, ProsceniumClient::onScreenOpening);
     }
@@ -75,8 +84,9 @@ public final class ProsceniumClient {
         return switch (ProsceniumConfig.SHOWCASE.get()) {
             case ALWAYS -> true;
             case NEVER -> false;
-            // un modpack qui n'utilise que le HUD garde son menu
-            case AUTO -> !TitleScreens.used() && !Hud.hasFileElements() && ModList.get().getMods().stream().noneMatch(mod ->
+            // un modpack qui n'utilise que le HUD ou les écrans garde son menu
+            case AUTO -> !TitleScreens.used() && !Hud.hasFileElements() && !ScreenFiles.usedByModpack()
+                    && ModList.get().getMods().stream().noneMatch(mod ->
                     !mod.getModId().equals(Proscenium.MOD_ID)
                     && mod.getDependencies().stream().anyMatch(d -> d.getModId().equals(Proscenium.MOD_ID)));
         };

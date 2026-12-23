@@ -9,10 +9,11 @@ A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **
 | I want to... | Page |
 |---|---|
 | Add my own HUD with JSON, no Java (modpacks, resource packs) | [Custom HUD](Custom-HUD) |
+| Make a menu with buttons, no Java | [Custom screens](Custom-Screens), [actions](Screen-Actions) |
 | Know every value I can show or test | [Variables](Variables) |
 | Show something only at the right moment | [Conditions](Conditions) |
 | Move, resize and hide elements in game | [HUD editor](HUD-Editor) |
-| Add variables or HUD elements from my mod | [For mod developers](For-Developers) |
+| Add variables, button actions or HUD elements from my mod | [For mod developers](For-Developers) |
 | Make an animated title screen | [Theme format](https://github.com/TTVNaylek/Proscenium/blob/main/docs/theme-format.md) |
 | Give my modpack its own title screen, no Java | Click "Use this scene as a template" in the showcase, enable the pack, then set `titleScreen = "mytitle:ui/title.json"` in `config/proscenium-client.toml` ([README](https://github.com/TTVNaylek/Proscenium#modpacks-a-title-screen-without-java)) |
 

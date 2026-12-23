@@ -47,6 +47,7 @@
   "proscenium.hud.save_failed": "Impossible d'écrire le fichier (%s)",
   "proscenium.hud.discard.title": "Quitter sans enregistrer ?",
   "proscenium.hud.discard.message": "Les changements faits au HUD seront perdus.",
+  "proscenium.screen.unknown": "Aucun écran ne s'appelle %s, ou son fichier contient une erreur (voir le journal)",
   "key.proscenium.hud_editor": "Ouvrir l'éditeur de HUD",
   "proscenium.hud.model.custom": "Personnalisé",
   "key.proscenium.editor.undo": "Éditeur de HUD : annuler",

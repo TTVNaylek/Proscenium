@@ -1,4 +1,4 @@
-package fr.naylek.proscenium.hud.custom;
+package fr.naylek.proscenium.format;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 
 /** A {@code when} object: when something is shown. */
 @FunctionalInterface
-interface Condition {
+public interface Condition {
     boolean test(Function<String, Object> values);
 
     Condition ALWAYS = values -> true;
