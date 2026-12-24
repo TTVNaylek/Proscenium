@@ -169,7 +169,7 @@ how they look. Lists are drawn over the parts and under the buttons.
   `"label": "Buy {list:offers.name}"`.
 - `list:<id>.count` is the number of rows. `list:<id>.key` identifies the selected one.
 
-The first row is selected when the screen opens. Click, wheel and scroll bar work as expected; with the keyboard, Tab
+The first row is selected when the screen opens, and when the whole content of the list changes, as behind tabs. Click, wheel and scroll bar work as expected; with the keyboard, Tab
 reaches the list, then Up, Down, Home and End.
 
 ## Look

@@ -62,6 +62,11 @@ class ScreenListTest {
         assertFalse(state.select(0));
         state.update(rows("a", "b"));
         assertEquals("a", state.key());
+        // another content altogether: back to the top
+        state.select(1);
+        state.update(rows("k", "l", "m", "n"));
+        assertEquals("k", state.key());
+        assertEquals(0, state.scroll());
     }
 
     @Test

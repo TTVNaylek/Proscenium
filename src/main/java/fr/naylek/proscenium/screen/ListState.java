@@ -24,6 +24,7 @@ final class ListState {
 
     /**
      * Takes the rows of this tick. The selection follows its key; if the row is gone, the one now in its place is selected.
+     * When no row at all is left from before (another tab, another merchant), the list starts again from its top.
      *
      * @throws IllegalArgumentException if a row breaks what was declared, or if a key is used twice; nothing is changed
      */
@@ -42,7 +43,12 @@ final class ListState {
                 same = i;
             }
         }
+        boolean fresh = rows.stream().noneMatch(row -> keys.contains(row.key()));
         rows = kept;
+        if (fresh) {
+            selected = 0;
+            scroll = 0;
+        }
         selected = rows.isEmpty() ? -1 : same >= 0 ? same : Math.clamp(selected, 0, rows.size() - 1);
         scrollTo(scroll);
     }
