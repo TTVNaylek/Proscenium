@@ -100,6 +100,13 @@ def gif():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(frames / "%04d.png"),
                         "-i", str(palette), "-lavfi", f"{scale}[a];[a][1:v]paletteuse=dither=bayer:bayer_scale=4",
                         str(GALLERY / "menu-opening.gif")], check=True)
+    # CurseForge refuses pictures over 2 MB: a lighter one for its gallery
+    light = GALLERY / "menu-opening-curseforge.gif"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(frames / "%04d.png"), "-lavfi",
+                    "fps=10,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];"
+                    "[b][p]paletteuse=dither=none:diff_mode=rectangle", str(light)], check=True)
+    if light.stat().st_size > 2_000_000:
+        print(f"{light.name} is over 2 MB: lower its size or its colours")
 
 
 def main():
