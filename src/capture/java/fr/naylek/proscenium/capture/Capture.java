@@ -396,9 +396,8 @@ public final class Capture {
         server.submit(() -> {
             ServerLevel level = server.overworld();
             ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-            var found = level.findClosestBiome3d(b -> b.is(ResourceLocation.withDefaultNamespace("cherry_grove")),
-                    player.blockPosition(), 6400, 32, 64);
-            BlockPos spot = found == null ? player.blockPosition() : found.getFirst();
+            // the seed is fixed: a cherry grove with a village and the sunrise in view, the same on each run
+            BlockPos spot = new BlockPos(1659, 0, 1175);
             level.getChunk(spot);
             // a lookout above the trees, at the same height on each run: what earlier runs built does not count as ground
             BlockPos.MutableBlockPos ground = new BlockPos.MutableBlockPos(spot.getX(),
