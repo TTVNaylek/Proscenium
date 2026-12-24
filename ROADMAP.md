@@ -12,7 +12,7 @@ A feature enters the library once it has proven itself in a real mod and has not
 | 0.4 | Custom HUD | Texts, images, bars and items described in JSON, with variables and display conditions, arranged in the editor; developers add their own variables; rebindable editor shortcuts; full documentation | published |
 | 0.5 | Fabric | The whole library on Fabric 1.21.1, from the same sources; one-line title screen replacement | published (2026-12-07) |
 | 0.6 | Showcase and modpacks | Six showcase scenes to use as templates, title screen chosen in the config file without Java, column on the left, centre or right, custom HUD elements that replace the vanilla parts they stand for | published (2026-12-15) |
-| 0.7 | Custom screens | Panels and buttons described in JSON (command, link, open a screen, close) and one-line text fields, opened by a key or a command; developers add their own actions ([spec](docs/specs/0.7-custom-screens.md)) | in progress |
+| 0.7 | Custom screens | Panels and buttons described in JSON (command, link, open a screen, close) and one-line text fields, opened by a key or a command; developers add their own actions ([spec](docs/specs/0.7-custom-screens.md)) | published (2026-12-24) |
 | 0.8 | Themed menus | Pause menu, menu sub-screens, tooltips, panels and widgets sharing the title theme; scrolling lists and items given by a variable in custom screens | planned |
 | 0.9 | Big moments | Animated title cards and boss bars | planned |
 | 0.10 | Choices and voices | Card picking screen, speech bubbles above characters | planned |
