@@ -7,6 +7,8 @@ import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
 import fr.naylek.proscenium.screen.ActionSpec;
 import fr.naylek.proscenium.screen.ScreenActions;
+import fr.naylek.proscenium.screen.ScreenHandle;
+import fr.naylek.proscenium.screen.ScreenLists;
 import java.io.File;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -34,6 +36,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -78,6 +83,16 @@ public final class Capture {
                 c -> ACTIONS.add(c.arguments().get("text").getAsString() + " x" + c.arguments().get("times").getAsInt()));
         ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "fail"), c -> {
             throw new IllegalStateException("on purpose, for the checks");
+        });
+        ScreenLists.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "offers"),
+                ScreenLists.columns().text("name").item("cost").item("result").number("left"), c -> OFFERS.stream()
+                        .map(o -> ScreenLists.row(o.name()).set("name", o.name()).set("cost", new ItemStack(o.cost(), o.price()))
+                                .set("result", new ItemStack(o.result())).set("left", LEFT.getOrDefault(o.name(), 2))).toList());
+        ScreenLists.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "nothing"),
+                ScreenLists.columns().text("name"), c -> List.of());
+        ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "trade"), ActionSpec.none(), c -> {
+            ACTIONS.add(c.screen().selected("offers"));
+            LEFT.merge(c.screen().selected("offers"), 1, (left, one) -> left - one);
         });
         Thread thread = new Thread(() -> {
             try {
@@ -558,6 +573,107 @@ public final class Capture {
         check("escape closes", call(() -> mc.screen == null));
         check("a file with a wrong argument is refused",
                 !call(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "broken"))));
+        shop(mc);
+    }
+
+    private record Offer(String name, Item cost, int price, Item result) {}
+
+    private static final List<Offer> OFFERS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
+            new Offer("Lantern", Items.IRON_NUGGET, 8, Items.LANTERN), new Offer("Hot soup", Items.CARROT, 3, Items.RABBIT_STEW),
+            new Offer("Warm boots", Items.LEATHER, 6, Items.LEATHER_BOOTS), new Offer("Spyglass", Items.AMETHYST_SHARD, 5, Items.SPYGLASS),
+            new Offer("Rope", Items.STRING, 9, Items.LEAD), new Offer("Compass", Items.REDSTONE, 4, Items.COMPASS),
+            new Offer("Snowshoes", Items.STICK, 12, Items.IRON_BOOTS), new Offer("Old map", Items.EMERALD, 7, Items.FILLED_MAP)));
+    private static final java.util.Map<String, Integer> LEFT = new java.util.concurrent.ConcurrentHashMap<>(java.util.Map.of("Spyglass", 0));
+
+    /** A shop: a list with a detail of the selected row, used with the mouse, the wheel, the scroll bar and the keyboard. */
+    private static void shop(Minecraft mc) throws Exception {
+        ACTIONS.clear();
+        run(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "shop")));
+        Thread.sleep(500);
+        check("the shop opens on its first row", shown(mc).equals("Shop") && chosen(mc).equals("Lantern"));
+        still("screen-shop");
+        at(mc, 60, 60);
+        check("a click selects a row", chosen(mc).equals("Hot soup"));
+        press(mc, "Trade");
+        Thread.sleep(150);
+        press(mc, "Trade");
+        Thread.sleep(150);
+        press(mc, "Trade");
+        check("the action gets the selected row, and the button follows it " + ACTIONS, ACTIONS.equals(List.of("Hot soup", "Hot soup")));
+        Offer moved = new Offer("Candle", Items.COPPER_INGOT, 1, Items.CANDLE);
+        OFFERS.addFirst(moved);
+        Thread.sleep(150);
+        check("the selection follows its row when one is added above", chosen(mc).equals("Hot soup"));
+        OFFERS.remove(moved);
+        Thread.sleep(150);
+        run(() -> mc.screen.mouseScrolled(left(mc) + 60, top(mc) + 60, 0, -2));
+        at(mc, 60, 60);
+        check("the wheel scrolls two rows", chosen(mc).equals("Spyglass"));
+        still("screen-shop-sold-out");
+        run(() -> {
+            mc.screen.mouseClicked(left(mc) + 148, top(mc) + 60, 0);
+            mc.screen.mouseDragged(left(mc) + 148, top(mc) + 200, 0, 0, 140);
+            mc.screen.mouseReleased(left(mc) + 148, top(mc) + 200, 0);
+        });
+        at(mc, 60, 125);
+        check("the scroll bar goes to the end", chosen(mc).equals("Old map"));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0));
+        check("Home then Down twice", chosen(mc).equals("Warm boots"));
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720));
+        Thread.sleep(600);
+        check("the selection survives a resize", chosen(mc).equals("Warm boots"));
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        point(mc, left(mc) + 170, top(mc) + 42);
+        still("screen-shop-tooltip");
+        // smaller than the panel: the clipping of the rows has to follow
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 520, 320));
+        Thread.sleep(600);
+        still("screen-shop-small");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        press(mc, "Leave");
+        check("the shop closes", call(() -> mc.screen == null));
+    }
+
+    private static double left(Minecraft mc) {
+        return (mc.screen.width - 300) / 2.0;
+    }
+
+    private static double top(Minecraft mc) {
+        return (mc.screen.height - 176) / 2.0;
+    }
+
+    /** Clicks a point of the panel of the shop. */
+    private static void at(Minecraft mc, int x, int y) throws Exception {
+        run(() -> {
+            mc.screen.mouseClicked(left(mc) + x, top(mc) + y, 0);
+            mc.screen.mouseReleased(left(mc) + x, top(mc) + y, 0);
+        });
+        Thread.sleep(150);
+    }
+
+    private static String chosen(Minecraft mc) throws Exception {
+        return call(() -> mc.screen instanceof ScreenHandle handle ? handle.selected("offers") : "");
+    }
+
+    /** Puts the pointer the game believes in at a point of the interface. */
+    private static void point(Minecraft mc, double x, double y) throws Exception {
+        run(() -> {
+            try {
+                Field xpos = MouseHandler.class.getDeclaredField("xpos");
+                Field ypos = MouseHandler.class.getDeclaredField("ypos");
+                xpos.setAccessible(true);
+                ypos.setAccessible(true);
+                xpos.setDouble(mc.mouseHandler, x * mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth());
+                ypos.setDouble(mc.mouseHandler, y * mc.getWindow().getScreenHeight() / mc.getWindow().getGuiScaledHeight());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        Thread.sleep(200);
     }
 
     /** Clicks a point of the panel of the "checks" screen, given in the coordinates of its file. */

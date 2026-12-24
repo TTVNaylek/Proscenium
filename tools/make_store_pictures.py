@@ -134,6 +134,7 @@ def main():
     save(world, WIKI / "replaces-vanilla.png")
     save(shot("screen-camp").crop((380, 164, 900, 556)), WIKI / "custom-screen-camp.png")
     save(shot("screen-letter").crop((380, 230, 900, 490)), WIKI / "custom-screen-input.png")
+    save(shot("screen-shop").crop((330, 174, 950, 546)), WIKI / "custom-screen-list.png")
     print("pictures written to publishing/gallery, docs/showcase.png and docs/wiki/images")
 
 

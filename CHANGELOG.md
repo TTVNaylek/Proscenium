@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Custom screens: scrolling `lists` whose rows come from a mod (`ScreenLists.register`), used with the mouse, the wheel, the scroll bar and the keyboard; the rest of the screen reads the selected row with `list:<id>.<column>` ([guide](docs/wiki/Custom-Screens.md#lists)).
+- Items given by a variable: `HudVariables.item`, and `var` on `item` parts, in custom screens and in the custom HUD.
+- Custom screens: `tooltip` on `item` parts shows the tooltip of the game.
+- `ScreenHandle.selected`: the selected row, for the actions of a mod.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

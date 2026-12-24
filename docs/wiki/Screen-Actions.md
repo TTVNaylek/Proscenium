@@ -41,6 +41,6 @@ ScreenActions.register(ResourceLocation.fromNamespaceAndPath("mymod", "create_te
   the file. Without it (`register(id, action)`), nothing is checked.
 - The action runs on the client thread. An exception goes to the log and leaves the screen open.
 - **Never trust the client**: the server must check what your packet asks for.
-- `context.screen()` can open, go back, close and read text fields; `context.values()` gives the game and the player.
+- `context.screen()` can open, go back, close, read text fields and the selected row of a list; `context.values()` gives the game and the player.
 
 To show data of your mod in a screen, declare [variables](For-Developers#add-your-own-variables).

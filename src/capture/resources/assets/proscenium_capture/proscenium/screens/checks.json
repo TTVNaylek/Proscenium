@@ -8,6 +8,10 @@
     { "type": "input", "id": "word", "x": 10, "y": 10, "width": 120, "value": "{health}" },
     { "type": "text", "x": 10, "y": 40, "text": "typed {input:word}" }
   ],
+  "lists": [
+    { "id": "small", "rows": "proscenium_capture:offers", "x": 200, "y": 20, "width": 160, "height": 70,
+      "parts": [ { "type": "item", "x": 4, "y": 2, "var": "row:cost", "count": true }, { "type": "text", "x": 28, "y": 6, "text": "{row:name}" } ] }
+  ],
   "buttons": [
     { "id": "run", "x": 10, "y": 60, "width": 120, "label": "Run {input:word}", "tooltip": "runs the test action", "icon": "minecraft:icon/checkmark",
       "actions": [ { "do": "proscenium_capture:note", "text": "got {input:word}", "times": 2 } ] },

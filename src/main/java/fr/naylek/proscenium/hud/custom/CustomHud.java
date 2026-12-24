@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.format.Condition;
 import fr.naylek.proscenium.format.JsonFiles;
+import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.format.Part;
 import fr.naylek.proscenium.hud.Hud;
 import fr.naylek.proscenium.hud.HudContext;
@@ -42,7 +43,7 @@ public final class CustomHud {
     public static void reload(ResourceManager resources) {
         Map<ResourceLocation, HudElement> found = new LinkedHashMap<>();
         JsonFiles.read(resources, FOLDER, "elements", "HUD element", (id, text) -> {
-            Definition definition = Definition.parse(text, id.getPath(), HudVariables::exists);
+            Definition definition = Definition.parse(text, id.getPath(), Names.of(HudVariables::exists, HudVariables::isItem));
             found.put(id, element(id, definition));
             Hud.replace(id, definition.replaces());
         });

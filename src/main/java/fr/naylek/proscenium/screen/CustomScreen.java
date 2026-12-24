@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Vector2i;
 import org.slf4j.Logger;
 
@@ -41,6 +42,8 @@ final class CustomScreen extends Screen implements ScreenHandle {
     private final Map<String, String> typed = new HashMap<>();
     private final List<ScreenButton> buttons = new ArrayList<>();
     private final List<Field> fields = new ArrayList<>();
+    private final Map<String, ListState> states = new HashMap<>();
+    private final List<ScreenList> lists = new ArrayList<>();
     private ScreenLayout layout = new ScreenLayout(0, 0, 1F);
 
     private CustomScreen(ResourceLocation id, ScreenModel model, CustomScreen previous) {
@@ -50,6 +53,8 @@ final class CustomScreen extends Screen implements ScreenHandle {
         this.previous = previous;
         this.theme = ScreenTheme.of(id, model.theme());
         model.inputs().forEach(input -> typed.put(input.id(), input.value()));
+        model.lists().forEach(list -> states.put(list.id(),
+                new ListState(ScreenLists.get(list.source()).columns(), list.height(), list.rowHeight())));
     }
 
     /** Shows a screen over the current one; false, with a message in the log, if that is not possible. */
@@ -73,6 +78,11 @@ final class CustomScreen extends Screen implements ScreenHandle {
     @Override
     public String input(String name) {
         return typed.getOrDefault(name, "");
+    }
+
+    @Override
+    public String selected(String list) {
+        return states.containsKey(list) ? states.get(list).key() : "";
     }
 
     @Override
@@ -109,6 +119,7 @@ final class CustomScreen extends Screen implements ScreenHandle {
         layout = ScreenLayout.of(model.panel(), width, height, minecraft.getWindow().getGuiScale());
         buttons.clear();
         fields.clear();
+        lists.clear();
         for (ScreenModel.Input input : model.inputs()) {
             EditBox box = new EditBox(font, input.x(), input.y(), input.width(), input.height(), Component.empty());
             box.setMaxLength(input.maxLength());
@@ -118,6 +129,9 @@ final class CustomScreen extends Screen implements ScreenHandle {
                 refresh();
             });
             fields.add(new Field(input, addWidget(box)));
+        }
+        for (ScreenModel.Rows list : model.lists()) {
+            lists.add(addWidget(new ScreenList(list, states.get(list.id()), theme, () -> layout, () -> frame(0F), this::guarded)));
         }
         for (ScreenModel.Button button : model.buttons()) {
             buttons.add(addWidget(new ScreenButton(button, theme, () -> press(button))));
@@ -136,9 +150,35 @@ final class CustomScreen extends Screen implements ScreenHandle {
 
     private Function<String, Object> values(HudContext context) {
         return name -> {
+            if (name.startsWith(ScreenModel.LIST)) {
+                int dot = name.indexOf('.');
+                return states.get(name.substring(ScreenModel.LIST.length(), dot)).value(name.substring(dot + 1));
+            }
             String field = name.startsWith(ScreenModel.INPUT) ? name.substring(ScreenModel.INPUT.length()) : null;
             return field != null && typed.containsKey(field) ? typed.get(field) : HudVariables.read(name, context);
         };
+    }
+
+    private Part.Frame frame(float partialTick) {
+        return new Part.Frame(values(context(partialTick)), minecraft.player, font, false);
+    }
+
+    /** A list that fails is shown empty. */
+    private void refreshRows() {
+        HudContext context = context(0F);
+        for (ScreenModel.Rows list : model.lists()) {
+            ListState state = states.get(list.id());
+            try {
+                List<ScreenLists.Row> rows = ScreenLists.get(list.source()).rows().apply(context);
+                if (rows.size() > ListState.MAX && REPORTED.add(id + " " + list.where() + " size")) {
+                    LOGGER.warn("Screen {}: {} gives {} rows, only the first {} are shown", id, list.source(), rows.size(), ListState.MAX);
+                }
+                state.update(rows);
+            } catch (RuntimeException e) {
+                state.update(List.of());
+                report(list.where() + ".rows", e);
+            }
+        }
     }
 
     /** Texts and conditions of the widgets follow the game. */
@@ -146,7 +186,12 @@ final class CustomScreen extends Screen implements ScreenHandle {
         if (minecraft.player == null) {
             return;
         }
+        // first: everything else may read the selected row
+        refreshRows();
         Function<String, Object> values = values(context(0F));
+        for (ScreenList list : lists) {
+            guarded(list.model.where(), () -> list.visible = list.model.when().test(values));
+        }
         for (Field field : fields) {
             guarded("input " + field.model().id(), () -> {
                 field.box().visible = field.model().when().test(values);
@@ -171,8 +216,12 @@ final class CustomScreen extends Screen implements ScreenHandle {
     }
 
     private void press(ScreenModel.Button button) {
-        // the values may have changed since the last tick
+        // the values may have changed since the last tick; the player chose a row, not the one that took its place
+        List<String> chosen = model.lists().stream().map(list -> selected(list.id())).toList();
         refresh();
+        if (!chosen.equals(model.lists().stream().map(list -> selected(list.id())).toList())) {
+            return;
+        }
         if (minecraft.player == null || buttons.stream().noneMatch(b -> b.model == button && b.isActive())) {
             return;
         }
@@ -211,7 +260,8 @@ final class CustomScreen extends Screen implements ScreenHandle {
         if (minecraft.player == null) {
             return;
         }
-        Part.Frame frame = new Part.Frame(values(context(partialTick)), minecraft.player, font, false);
+        Part.Frame frame = frame(partialTick);
+        ItemStack[] hovered = {ItemStack.EMPTY};
         int x = (int) Math.floor(layout.localX(mouseX));
         int y = (int) Math.floor(layout.localY(mouseY));
         g.pose().pushPose();
@@ -224,9 +274,18 @@ final class CustomScreen extends Screen implements ScreenHandle {
                 if (part.when().test(frame.values())) {
                     g.pose().translate(part.x(), part.y(), 0F);
                     part.drawing().draw(g, frame);
+                    if (part.hovers(x, y)) {
+                        hovered[0] = part.hover().apply(frame);
+                    }
                 }
             });
             g.pose().popPose();
+        }
+        for (ScreenList list : lists) {
+            list.render(g, x, y, partialTick);
+            if (list.visible && !list.hovered.isEmpty()) {
+                hovered[0] = list.hovered;
+            }
         }
         fields.forEach(field -> field.box().render(g, x, y, partialTick));
         buttons.forEach(button -> button.render(g, x, y, partialTick));
@@ -234,6 +293,9 @@ final class CustomScreen extends Screen implements ScreenHandle {
             outlines(g);
         }
         g.pose().popPose();
+        if (!hovered[0].isEmpty()) {
+            g.renderTooltip(font, hovered[0], mouseX, mouseY);
+        }
         buttons.forEach(this::tooltip);
     }
 
@@ -278,6 +340,9 @@ final class CustomScreen extends Screen implements ScreenHandle {
         for (Field field : fields) {
             outline(g, field.model().id(), field.box());
         }
+        for (ScreenList list : lists) {
+            outline(g, list.model.id(), list);
+        }
         for (ScreenButton button : buttons) {
             outline(g, button.model.id(), button);
         }
@@ -306,6 +371,11 @@ final class CustomScreen extends Screen implements ScreenHandle {
     @Override
     public boolean mouseDragged(double x, double y, int button, double dragX, double dragY) {
         return super.mouseDragged(layout.localX(x), layout.localY(y), button, dragX / layout.scale(), dragY / layout.scale());
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        return super.mouseScrolled(layout.localX(x), layout.localY(y), scrollX, scrollY);
     }
 
     @Override

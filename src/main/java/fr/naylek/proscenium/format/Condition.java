@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 
 /** A {@code when} object: when something is shown. */
 @FunctionalInterface
@@ -77,11 +79,17 @@ public interface Condition {
             throw new FormatException(field, "a text, a number, or a list of them");
         }
         return values -> {
-            Object value = values.apply(name);
+            Object value = plain(values.apply(name));
             return wanted.stream().map(JsonElement::getAsJsonPrimitive).anyMatch(w -> value instanceof Number n
                     ? w.isNumber() && w.getAsDouble() == n.doubleValue()
                     : w.getAsString().equals(String.valueOf(value)));
         };
+    }
+
+    /** An item is compared by its identifier, empty text when there is none. */
+    private static Object plain(Object value) {
+        return !(value instanceof ItemStack stack) ? value
+                : stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     /** A text compared with below or above is never true. */
