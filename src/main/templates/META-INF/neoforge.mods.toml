@@ -16,6 +16,9 @@ Animated title screens and a custom HUD described by JSON files: parallax, movin
 Installed alone, it shows a six-scene showcase.
 '''
 
+[[mixins]]
+config="proscenium.menus.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

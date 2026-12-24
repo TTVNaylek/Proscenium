@@ -114,7 +114,8 @@ Every part has a `type`, and accepts `x`, `y` (from the top left of the element,
 
 | Field | Required | Default | Meaning |
 |---|---|---|---|
-| `item` | yes, or `slot` | | Item identifier |
+| `item` | yes, or `slot`, or `var` | | Item identifier |
+| `var` | | | A [variable of a mod](For-Developers#add-your-own-variables) that holds an item (from 0.8) |
 | `slot` | | | `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`: what the player wears |
 | `count` | no | false | Also draws the stack size and the durability bar |
 

@@ -20,6 +20,14 @@ public interface ScreenHandle {
     String input(String id);
 
     /**
+     * The selected row of a list.
+     *
+     * @param id identifier of the list in the file
+     * @return the key of the row, empty if there is no such list or no row
+     */
+    String selected(String id);
+
+    /**
      * Shows another screen; {@link #back} comes back to this one.
      *
      * @param screen identifier of the screen

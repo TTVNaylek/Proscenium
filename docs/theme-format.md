@@ -19,6 +19,7 @@ press F3+T, reopen or resize the screen.
 | `colors` | yes | Text and ornament colours |
 | `background` | yes | Animated background |
 | `cursor` | no | Effects following the mouse |
+| `menus` | no | The other menus of the game in the style of the theme (from 0.8), see [below](#menus) |
 
 Button identifiers: `singleplayer`, `multiplayer`, `mods`, `options`, `quit`, `realms`, `language`, `accessibility`. Unknown
 identifiers are ignored. Labels come from the vanilla and NeoForge translations.
@@ -134,6 +135,47 @@ particles. Squares are cheap; textured particles are drawn one by one, so keep t
 | `light` | White radial texture drawn additively around the pointer, under the buttons |
 | `lightSize` | Its diameter, in GUI pixels |
 | `tint` | Its colour (required with `light`) |
+
+## `menus`
+
+Optional, from 0.8. With this object, the pause menu, the death screen, the options, the world and server lists and the
+tooltips follow the theme. Without it, they stay as they are. `"menus": {}` is enough to start with.
+
+![Options, world list, pause menu and death screen in the colours of a scene](themed-menus.png)
+
+| Field | Default | Effect |
+|---|---|---|
+| `background` | `true` | Outside of a world, the animated scene replaces the panorama, without the blur of the menus |
+| `veil` | 160 | Opacity, 0 to 255, of the `veil` colour over that scene, so that texts stay readable |
+| `widgets` | `true` | Buttons, sliders, checkboxes, tabs, text fields and scroll bars use the sprites of the theme |
+| `panel` | `true` | A panel behind the buttons of the pause menu and of the death screen: the sprite or the colours of [Panels](#panels) |
+| `logo` | `false` | The logo of the theme above the panel of the pause menu. It shrinks down to half its size to fit, then goes away |
+| `pauseLogo` | none | Another image in place of that logo, usually a smaller one: `texture`, `width`, `height` |
+| `tooltip` | none | Colours of the tooltips: `background` (`veil` colour), `alpha` (244), `borderTop` (`rule` colour), `borderBottom` (same as the top) |
+| `list` | none | Rows of the lists of custom screens: `selected` and `hover` (both the `rule` colour) |
+
+```json
+"menus": {
+  "logo": true,
+  "tooltip": { "background": "160F0A", "borderTop": "B48C49", "borderBottom": "1D8F7C" }
+}
+```
+
+**Sprites.** Inside the menus, the sprite `widget/<name>` of the game is replaced by `<spritePrefix><name>` when that file
+exists. With `"spritePrefix": "yourmod:title/"`, `title/checkbox.png` dresses the checkboxes. The names are the ones of
+`assets/minecraft/textures/gui/sprites/widget/`: `checkbox`, `checkbox_selected`, `text_field`, `text_field_highlighted`,
+`scroller`, `scroller_background`, `tab`, `tab_selected`... Without files of their own, sliders use the button sprites; any
+other missing sprite stays the game's. A `tooltip.png` next to the buttons replaces the colours of `tooltip`.
+
+**Which screens.** Every screen that draws the standard menu background, settings screens of other mods included.
+Inventories, signs, books and the chat keep their look; tooltips are themed everywhere, inventories included. A button label
+or a tooltip that a mod gave its own colour keeps it (on Fabric, the colours of the tooltips cannot be compared).
+
+**The player decides.** `themedMenus = false` and `themedTooltips = false` in `config/proscenium-client.toml` bring the look
+of the game back, or the one of a resource pack that changes the widgets.
+
+The theme in use is the one of `TitleScreens.use` or of the `titleScreen` setting. A mod that opens its `ThemedTitleScreen`
+by itself has to call `TitleScreens.use` for its menus to follow.
 
 ## Accessibility
 

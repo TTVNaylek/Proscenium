@@ -1,5 +1,6 @@
 package fr.naylek.proscenium.hud;
 
+import fr.naylek.proscenium.MenuTheme;
 import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.screen.ScreenFiles;
 import java.util.Map;
@@ -39,6 +40,7 @@ public final class HudClientEvents {
                     Hud.reload();
                     CustomHud.reload(manager);
                     ScreenFiles.reload(manager);
+                    MenuTheme.reload();
                 }));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             if (!Minecraft.getInstance().isPaused()) {

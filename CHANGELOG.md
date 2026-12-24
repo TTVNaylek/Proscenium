@@ -2,6 +2,22 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Themed menus**: with a `menus` object in the title theme, the pause menu, the death screen, the options, the world and server lists and the tooltips follow it: animated scene behind the menus, sprites of the theme on the widgets, label colours, panel and logo ([format](docs/theme-format.md#menus)). Themes without it change nothing.
+- Settings `themedMenus` and `themedTooltips` in `config/proscenium-client.toml`, both on, to give the menus back to the game.
+- The six showcase scenes dress the menus opened from them.
+- Themes: `menus.list` colours the selected and hovered rows of the lists of custom screens.
+- Custom screens: scrolling `lists` whose rows come from a mod (`ScreenLists.register`), used with the mouse, the wheel, the scroll bar and the keyboard; the rest of the screen reads the selected row with `list:<id>.<column>` ([guide](docs/wiki/Custom-Screens.md#lists)).
+- Items given by a variable: `HudVariables.item`, and `var` on `item` parts, in custom screens and in the custom HUD.
+- Custom screens: `tooltip` on `item` parts shows the tooltip of the game.
+- `ScreenHandle.selected`: the selected row, for the actions of a mod.
+- Development: `runCapture -Pmenus` plays the menus of the game only.
+
+### Changed
+- The NeoForge version now uses mixins, for the themed menus: the game has no event for its sprites.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

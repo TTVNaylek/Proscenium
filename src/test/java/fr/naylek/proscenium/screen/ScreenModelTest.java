@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonParser;
 import fr.naylek.proscenium.format.FormatException;
+import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.hud.Anchor;
 import fr.naylek.proscenium.screen.ActionSpec.Type;
 import java.nio.file.Files;
@@ -15,14 +16,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 class ScreenModelTest {
     private static final Map<String, Object> VALUES = Map.of("health", 5.5, "max_health", 20.0, "name", "Ada", "day", 3.0,
             "time", "12:00", "biome_name", "Plains");
-    private static final Predicate<String> KNOWN = VALUES::containsKey;
+    private static final Names KNOWN = VALUES::containsKey;
     private static final List<String> RUN = new ArrayList<>();
 
     static {

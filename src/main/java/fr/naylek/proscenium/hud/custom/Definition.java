@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import fr.naylek.proscenium.format.Condition;
 import fr.naylek.proscenium.format.FormatException;
 import fr.naylek.proscenium.format.Json;
+import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.format.Part;
 import fr.naylek.proscenium.hud.Anchor;
 import fr.naylek.proscenium.hud.VanillaParts;
@@ -14,7 +15,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 
 /** The content of one element file. */
@@ -30,7 +30,7 @@ record Definition(Component name, Placement placement, boolean enlarge, int widt
      * @param known    which variables exist
      * @throws FormatException if the file cannot be used
      */
-    static Definition parse(String text, String fallback, Predicate<String> known) {
+    static Definition parse(String text, String fallback, Names known) {
         JsonObject json = Json.root(text, VERSION);
         Anchor anchor = Json.anchor(json, "", "top_left");
         float scale = 1F;
@@ -56,7 +56,11 @@ record Definition(Component name, Placement placement, boolean enlarge, int widt
             if (!(list.get(i) instanceof JsonObject part)) {
                 throw new FormatException("parts[" + i + "]", "expected an object");
             }
-            parts.add(Part.parse("parts[" + i + "]", part, known));
+            Part read = Part.parse("parts[" + i + "]", part, known);
+            if (read.hover() != null) {
+                throw new FormatException("parts[" + i + "].tooltip", "only in custom screens: the HUD has no pointer");
+            }
+            parts.add(read);
         }
         Condition when = json.has("when") ? Condition.parse("when", json.get("when"), known) : Condition.ALWAYS;
         return new Definition(Json.name(json, fallback), placement, Json.bool(json, "", "enlarge", false), width, height, when,

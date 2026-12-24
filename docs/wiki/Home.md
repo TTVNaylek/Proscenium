@@ -15,6 +15,7 @@ A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **
 | Move, resize and hide elements in game | [HUD editor](HUD-Editor) |
 | Add variables, button actions or HUD elements from my mod | [For mod developers](For-Developers) |
 | Make an animated title screen | [Theme format](https://github.com/TTVNaylek/Proscenium/blob/main/docs/theme-format.md) |
+| Dress the pause menu, the options and the tooltips like my title screen | [`menus` in the theme](https://github.com/TTVNaylek/Proscenium/blob/main/docs/theme-format.md#menus) |
 | Give my modpack its own title screen, no Java | Click "Use this scene as a template" in the showcase, enable the pack, then set `titleScreen = "mytitle:ui/title.json"` in `config/proscenium-client.toml` ([README](https://github.com/TTVNaylek/Proscenium#modpacks-a-title-screen-without-java)) |
 
 ## Use it freely

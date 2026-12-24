@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 /** A text with variables: {@code {name}}, {@code {name:2}} for decimals, {@code {{} for a brace. */
 public final class Template {
@@ -115,6 +116,11 @@ public final class Template {
             return decimals == 0 ? Long.toString((long) Math.floor(d))
                     : String.format(Locale.ROOT, "%." + decimals + "f", d);
         }
-        return String.valueOf(value);
+        return value instanceof ItemStack stack ? itemName(stack) : String.valueOf(value);
+    }
+
+    /** Name of an item, empty text when there is none. */
+    static String itemName(ItemStack stack) {
+        return stack.isEmpty() ? "" : stack.getHoverName().getString();
     }
 }

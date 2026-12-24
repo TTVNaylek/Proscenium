@@ -42,6 +42,14 @@
     "brandText": "8CFFC8",
     "versionText": "C0BCD0"
   },
+  "menus": {
+    "logo": true,
+    "tooltip": {
+      "background": "060A18",
+      "borderTop": "5CC8A8",
+      "borderBottom": "8CFFC8"
+    }
+  },
   "background": {
     "width": 512,
     "height": 288,

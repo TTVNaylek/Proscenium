@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "name": "Shop",
+  "theme": "proscenium:showcase/aurora",
+  "panel": { "anchor": "center", "width": 300, "height": 176, "style": "framed" },
+  "lists": [
+    { "id": "offers", "rows": "proscenium_capture:offers", "x": 10, "y": 30, "width": 140, "height": 100,
+      "enabled": { "var": "row:left", "above": 0 },
+      "parts": [
+        { "type": "item", "x": 4, "y": 2, "var": "row:cost", "count": true, "tooltip": true },
+        { "type": "text", "x": 28, "y": 6, "text": "{row:name}" },
+        { "type": "item", "x": 116, "y": 2, "var": "row:result", "count": true, "tooltip": true }
+      ] },
+    { "id": "orders", "rows": "proscenium_capture:nothing", "x": 10, "y": 136, "width": 140, "height": 30,
+      "empty": "No special order today.", "parts": [ { "type": "text", "text": "{row:name}" } ] }
+  ],
+  "parts": [
+    { "type": "text", "x": 150, "y": 10, "text": "Northern shop", "align": "center", "scale": 1.5, "color": "FFE9B0" },
+    { "type": "item", "x": 162, "y": 34, "var": "list:offers.result", "count": true, "tooltip": true },
+    { "type": "text", "x": 184, "y": 38, "text": "{list:offers.name}", "color": "FFE9B0" },
+    { "type": "text", "x": 162, "y": 58, "text": "Price", "color": "8FA3BC" },
+    { "type": "item", "x": 162, "y": 68, "var": "list:offers.cost", "count": true, "tooltip": true },
+    { "type": "text", "x": 162, "y": 92, "wrap": 128, "text": "{list:offers.left} left, first come, first served.",
+      "when": { "var": "list:offers.left", "above": 0 } },
+    { "type": "text", "x": 162, "y": 92, "text": "Sold out.", "color": "FF6B6B", "when": { "var": "list:offers.left", "is": 0 } }
+  ],
+  "buttons": [
+    { "id": "trade", "x": 162, "y": 118, "width": 128, "label": "Trade", "enabled": { "var": "list:offers.left", "above": 0 },
+      "actions": [ { "do": "proscenium_capture:trade" } ] },
+    { "id": "leave", "x": 162, "y": 144, "width": 128, "label": "Leave", "actions": [ { "do": "close" } ] }
+  ]
+}

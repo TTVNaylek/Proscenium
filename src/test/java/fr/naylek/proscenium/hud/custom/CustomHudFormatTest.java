@@ -8,16 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import fr.naylek.proscenium.format.Condition;
 import fr.naylek.proscenium.format.FormatException;
+import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.format.Template;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 
 class CustomHudFormatTest {
     private static final Map<String, Object> VALUES = Map.of("health", 5.5, "max_health", 20.0, "x", -0.4, "gamemode",
             "survival", "mymod:mana", 12.0);
-    private static final Predicate<String> KNOWN = VALUES::containsKey;
+    private static final Names KNOWN = VALUES::containsKey;
     private static final Function<String, Object> READ = VALUES::get;
 
     private static String fill(String text) {

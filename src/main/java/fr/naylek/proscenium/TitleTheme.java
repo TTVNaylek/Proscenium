@@ -28,9 +28,11 @@ import org.slf4j.LoggerFactory;
  * @param colors       text and ornament colours
  * @param background   animated background
  * @param cursor       effects following the mouse, or {@code null}
+ * @param menus        how the other menus of the game follow the theme, or {@code null} to leave them alone
  */
 public record TitleTheme(String brand, String modId, String subtitleKey, Logo logo, Layout layout, List<String> buttons,
-        List<String> iconButtons, String spritePrefix, Colors colors, Background background, Cursor cursor) {
+        List<String> iconButtons, String spritePrefix, Colors colors, Background background, Cursor cursor,
+        Menus menus) {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("proscenium");
 
@@ -182,6 +184,67 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
     public record Cursor(List<String> trail, List<String> burst, String light, int lightSize, String tint) {}
 
     /**
+     * The menus of the game in the style of the theme. Every field is optional.
+     *
+     * @param background whether the scene replaces the panorama behind the menus, outside of a world; true by default
+     * @param veil       opacity of the {@code veil} colour over that scene, from 0 to 255; 160 by default
+     * @param widgets    whether buttons, sliders, checkboxes, tabs, text fields and scroll bars use the sprites of the
+     *                   theme; true by default
+     * @param panel      whether a panel stands behind the buttons of the pause menu and of the death screen; true by default
+     * @param logo       whether the logo stands above the panel of the pause menu when there is room for it; false by default
+     * @param pauseLogo  image shown there instead of the logo of the theme, or {@code null}; its {@code bob} and
+     *                   {@code shine} are not used
+     * @param tooltip    colours of the tooltips, or {@code null}
+     * @param list       colours of the lists of custom screens, or {@code null}
+     */
+    public record Menus(Boolean background, Integer veil, Boolean widgets, Boolean panel, Boolean logo, Logo pauseLogo,
+            Tooltip tooltip, Rows list) {
+        /** Fills in the default values. */
+        public Menus {
+            background = background == null || background;
+            veil = veil == null ? Integer.valueOf(160) : veil;
+            widgets = widgets == null || widgets;
+            panel = panel == null || panel;
+            logo = pauseLogo != null || logo != null && logo;
+        }
+
+        /**
+         * Colours of the tooltips.
+         *
+         * @param background   background, {@code null} for the {@code veil} colour
+         * @param alpha        opacity of the background, from 0 to 255; 244 by default
+         * @param borderTop    top of the border, {@code null} for the {@code rule} colour
+         * @param borderBottom bottom of the border, {@code null} for the colour of the top
+         */
+        public record Tooltip(String background, Integer alpha, String borderTop, String borderBottom) {
+            /** Fills in the default opacity. */
+            public Tooltip {
+                alpha = alpha == null ? Integer.valueOf(244) : alpha;
+            }
+        }
+
+        /**
+         * Colours of the rows of a list.
+         *
+         * @param selected selected row, {@code null} for the {@code rule} colour
+         * @param hover    row under the pointer, {@code null} for the {@code rule} colour
+         */
+        public record Rows(String selected, String hover) {}
+    }
+
+    /** A veil made for a title screen may be nearly clear: a panel has to stay readable over the world. */
+    private static final int MIN_PANEL_ALPHA = 0xD0;
+
+    /**
+     * Colour of a panel when the theme has no sprite for it: the veil, opaque enough for texts.
+     *
+     * @return the colour, ARGB
+     */
+    public int panelColor() {
+        return Math.clamp(colors.veilAlpha(), MIN_PANEL_ALPHA, 255) << 24 | rgb(colors.veil());
+    }
+
+    /**
      * Parses a colour.
      *
      * @param hex colour written {@code "RRGGBB"}
@@ -205,16 +268,20 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
             return Optional.empty();
         }
         try (Reader reader = resource.get().openAsReader()) {
-            TitleTheme theme = new Gson().fromJson(reader, TitleTheme.class);
-            if (theme == null) {
-                throw new IllegalStateException("empty file");
-            }
-            theme.validate();
-            return Optional.of(theme);
+            return Optional.of(parse(reader));
         } catch (Exception e) {
             LOGGER.error("Invalid title theme: {}", location, e);
             return Optional.empty();
         }
+    }
+
+    static TitleTheme parse(Reader reader) {
+        TitleTheme theme = new Gson().fromJson(reader, TitleTheme.class);
+        if (theme == null) {
+            throw new IllegalStateException("empty file");
+        }
+        theme.validate();
+        return theme;
     }
 
     /** Fails early, with the name of the culprit, rather than crashing while drawing. */
@@ -248,6 +315,25 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
                 rgb(cursor.tint());
             }
         }
+        if (menus != null) {
+            opacity(menus.veil(), "menus.veil");
+            if (menus.pauseLogo() != null) {
+                require(menus.pauseLogo().texture(), "menus.pauseLogo.texture");
+                size(menus.pauseLogo(), "menus.pauseLogo");
+            } else if (menus.logo()) {
+                size(logo, "logo");
+            }
+            if (menus.tooltip() != null) {
+                opacity(menus.tooltip().alpha(), "menus.tooltip.alpha");
+                optionalColor(menus.tooltip().background(), "menus.tooltip.background");
+                optionalColor(menus.tooltip().borderTop(), "menus.tooltip.borderTop");
+                optionalColor(menus.tooltip().borderBottom(), "menus.tooltip.borderBottom");
+            }
+            if (menus.list() != null) {
+                optionalColor(menus.list().selected(), "menus.list.selected");
+                optionalColor(menus.list().hover(), "menus.list.hover");
+            }
+        }
     }
 
     private static void validate(Layer layer, String name) {
@@ -264,6 +350,24 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
         require(emitter.area(), name + ".emitter.area");
         require(emitter.colors(), name + ".emitter.colors");
         colorList(emitter.colors(), name + ".emitter.colors");
+    }
+
+    private static void size(Logo logo, String name) {
+        if (logo.width() <= 0 || logo.height() <= 0) {
+            throw new IllegalStateException(name + " needs a width and a height");
+        }
+    }
+
+    private static void opacity(int value, String name) {
+        if (value < 0 || value > 255) {
+            throw new IllegalStateException(name + " goes from 0 to 255, got " + value);
+        }
+    }
+
+    private static void optionalColor(String color, String name) {
+        if (color != null && !color.matches("[0-9a-fA-F]{6}")) {
+            throw new IllegalStateException(name + ": expected a color such as D0453A, got " + color);
+        }
     }
 
     private static void colorList(List<String> colors, String name) {

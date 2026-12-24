@@ -35,6 +35,13 @@ is low. Players move, resize or hide every element from an in-game editor (**F7*
 
 ![Demo HUD](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/8-json-hud.png)
 
+## The menus of the game follow
+
+Pause, options, world list, death screen and tooltips take the look of your title screen: animated scene behind, your
+buttons, your colours. Players can turn it off in the config file.
+
+![Themed menus](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/13-themed-menus.png)
+
 ## Menus with buttons, in JSON too
 
 Describe a panel, texts, gauges, a text field and buttons, and choose the key that opens it. Buttons send a command, open a

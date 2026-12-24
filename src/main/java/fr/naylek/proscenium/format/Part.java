@@ -15,8 +15,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** One thing drawn inside an element, at {@code x, y}, when its condition allows. */
-public record Part(int x, int y, Condition when, Drawing drawing) {
+/**
+ * One thing drawn inside an element, at {@code x, y}, when its condition allows. {@code spoken} is what the narrator reads,
+ * {@code hover} the item whose tooltip shows under the pointer; both may be null.
+ */
+public record Part(int x, int y, Condition when, Drawing drawing, Function<Frame, String> spoken, Function<Frame, ItemStack> hover) {
+    /** Side of an item, in interface pixels. */
+    private static final int ITEM = 16;
+
     /** What the drawing reads. */
     public record Frame(Function<String, Object> values, net.minecraft.client.player.AbstractClientPlayer player, Font font,
             boolean sample) {}
@@ -29,26 +35,41 @@ public record Part(int x, int y, Condition when, Drawing drawing) {
     private static final Set<String> DIRECTIONS = Set.of("right", "left", "up", "down");
     private static final Set<String> ALIGNMENTS = Set.of("left", "center", "right");
 
-    public static Part parse(String where, JsonObject json, Predicate<String> known) {
+    /** Whether a point, counted from where {@code x, y} start, is on the item whose tooltip shows. */
+    public boolean hovers(double pointX, double pointY) {
+        return hover != null && pointX >= x && pointX < x + ITEM && pointY >= y && pointY < y + ITEM;
+    }
+
+    public static Part parse(String where, JsonObject json, Names known) {
         int x = Json.integer(json, where, "x", 0);
         int y = Json.integer(json, where, "y", 0);
         Condition when = json.has("when") ? Condition.parse(Json.path(where, "when"), json.get("when"), known)
                 : Condition.ALWAYS;
         String type = Json.string(json, where, "type");
-        Drawing drawing = switch (type) {
-            case "text" -> text(where, json, known);
-            case "image" -> image(where, json);
-            case "bar" -> bar(where, json, known);
-            case "item" -> item(where, json);
+        return switch (type) {
+            case "text" -> {
+                Function<Function<String, Object>, String> content = content(where, json, known);
+                yield new Part(x, y, when, text(where, json, content), frame -> content.apply(frame.values()), null);
+            }
+            case "image" -> new Part(x, y, when, image(where, json), null, null);
+            case "bar" -> new Part(x, y, when, bar(where, json, known), null, null);
+            case "item" -> {
+                Function<Frame, ItemStack> stack = stack(where, json, known);
+                boolean count = Json.bool(json, where, "count", false);
+                yield new Part(x, y, when, (g, frame) -> render(g, frame, stack.apply(frame), count),
+                        frame -> Template.itemName(stack.apply(frame)), Json.bool(json, where, "tooltip", false) ? stack : null);
+            }
             default -> throw new FormatException(Json.path(where, "type"), "unknown type " + type);
         };
-        return new Part(x, y, when, drawing);
     }
 
-    private static Drawing text(String where, JsonObject json, Predicate<String> known) {
+    private static Function<Function<String, Object>, String> content(String where, JsonObject json, Predicate<String> known) {
         String key = Json.optionalString(json, where, "translate", null);
-        Template template = key != null ? null
-                : Template.parse(Json.path(where, "text"), Json.string(json, where, "text"), known);
+        return key != null ? Template.translated(key, known)
+                : Template.parse(Json.path(where, "text"), Json.string(json, where, "text"), known)::fill;
+    }
+
+    private static Drawing text(String where, JsonObject json, Function<Function<String, Object>, String> content) {
         int color = Json.color(json, where, "color", 0xFFFFFFFF);
         boolean shadow = Json.bool(json, where, "shadow", true);
         String align = Json.oneOf(json, where, "align", "left", ALIGNMENTS);
@@ -61,7 +82,7 @@ public record Part(int x, int y, Condition when, Drawing drawing) {
             throw new FormatException(Json.path(where, "scale"), "expected a number from 0.5 to 4");
         }
         return (g, frame) -> {
-            String text = template != null ? template.fill(frame.values()) : Template.translated(key, known).apply(frame.values());
+            String text = content.apply(frame.values());
             g.pose().pushPose();
             g.pose().scale(scale, scale, 1F);
             if (wrap == 0) {
@@ -124,9 +145,20 @@ public record Part(int x, int y, Condition when, Drawing drawing) {
         };
     }
 
-    private static Drawing item(String where, JsonObject json) {
+    /** The item to draw: a fixed one, one the player wears or holds, or the value of a variable. */
+    private static Function<Frame, ItemStack> stack(String where, JsonObject json, Names known) {
+        String variable = Json.optionalString(json, where, "var", null);
+        if (variable != null) {
+            if (json.has("item") || json.has("slot")) {
+                throw new FormatException(where, "only one of item, slot and var");
+            }
+            if (!known.item(variable)) {
+                throw new FormatException(Json.path(where, "var"),
+                        known.test(variable) ? variable + " is not an item" : "unknown variable " + variable);
+            }
+            return frame -> frame.values().apply(variable) instanceof ItemStack stack ? stack : ItemStack.EMPTY;
+        }
         String slotName = Json.optionalString(json, where, "slot", null);
-        boolean count = Json.bool(json, where, "count", false);
         if (slotName != null) {
             EquipmentSlot slot = switch (slotName) {
                 case "mainhand" -> EquipmentSlot.MAINHAND;
@@ -139,13 +171,13 @@ public record Part(int x, int y, Condition when, Drawing drawing) {
                         "expected mainhand, offhand, head, chest, legs or feet");
             };
             // dans l'éditeur, un emplacement vide montrerait du vide
-            return (g, frame) -> {
+            return frame -> {
                 ItemStack worn = frame.player().getItemBySlot(slot);
-                render(g, frame, worn.isEmpty() && frame.sample() ? new ItemStack(sample(slot)) : worn, count);
+                return worn.isEmpty() && frame.sample() ? new ItemStack(sample(slot)) : worn;
             };
         }
         ResourceLocation id = Json.location(json, where, "item");
-        return (g, frame) -> render(g, frame, new ItemStack(BuiltInRegistries.ITEM.get(id)), count);
+        return frame -> new ItemStack(BuiltInRegistries.ITEM.get(id));
     }
 
     /** What the editor shows for an empty slot. */

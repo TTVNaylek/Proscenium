@@ -5,8 +5,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import fr.naylek.proscenium.TitleScreens;
 import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import fr.naylek.proscenium.platform.Platform;
 import fr.naylek.proscenium.screen.ActionSpec;
 import fr.naylek.proscenium.screen.ScreenActions;
+import fr.naylek.proscenium.screen.ScreenHandle;
+import fr.naylek.proscenium.screen.ScreenLists;
 import java.io.File;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -24,8 +27,16 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +45,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -78,6 +92,16 @@ public final class Capture {
                 c -> ACTIONS.add(c.arguments().get("text").getAsString() + " x" + c.arguments().get("times").getAsInt()));
         ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "fail"), c -> {
             throw new IllegalStateException("on purpose, for the checks");
+        });
+        ScreenLists.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "offers"),
+                ScreenLists.columns().text("name").item("cost").item("result").number("left"), c -> OFFERS.stream()
+                        .map(o -> ScreenLists.row(o.name()).set("name", o.name()).set("cost", new ItemStack(o.cost(), o.price()))
+                                .set("result", new ItemStack(o.result())).set("left", LEFT.getOrDefault(o.name(), 2))).toList());
+        ScreenLists.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "nothing"),
+                ScreenLists.columns().text("name"), c -> List.of());
+        ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "trade"), ActionSpec.none(), c -> {
+            ACTIONS.add(c.screen().selected("offers"));
+            LEFT.merge(c.screen().selected("offers"), 1, (left, one) -> left - one);
         });
         Thread thread = new Thread(() -> {
             try {
@@ -145,6 +169,12 @@ public final class Capture {
             screens(mc);
             return;
         }
+        if (Boolean.getBoolean("proscenium.capture.menus")) {
+            menus(mc);
+            enterWorld(mc);
+            worldMenus(mc);
+            return;
+        }
         Index index = index(mc);
         check("showcase lists " + index.scenes().size() + " scenes", index.scenes().size() == 6);
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
@@ -188,6 +218,7 @@ public final class Capture {
             Thread.sleep(200);
         }
         vanillaCost(mc);
+        menus(mc);
         smallWindow(mc, index);
         storeShots(mc, index);
         pointerAt = 0L;
@@ -476,6 +507,111 @@ public final class Capture {
         run(() -> mc.setScreen(null));
         Thread.sleep(800);
         screens(mc);
+        worldMenus(mc);
+    }
+
+    // ------------------------------------------------------------------------------------------------ themed menus
+    /** Border of the pause panel and of the tooltips of the first scene: its "rule" colour. */
+    private static final int RULE = 0xFFA84C;
+
+    /** The menus reached from the title screen, in the colours of the first scene, then left to the game. */
+    private static void menus(Minecraft mc) throws Exception {
+        Screen title = mc.screen;
+        Supplier<Screen> options = () -> new OptionsScreen(title, mc.options);
+        menu(mc, "options", options.get());
+        cost(mc, "options");
+        menu(mc, "worlds", new SelectWorldScreen(title));
+        menu(mc, "video", new VideoSettingsScreen(title, mc, mc.options));
+        menu(mc, "servers", new JoinMultiplayerScreen(title));
+        run(() -> CreateWorldScreen.openFresh(mc, title));
+        waitFor(() -> mc.screen instanceof CreateWorldScreen, 60);
+        Thread.sleep(600);
+        still("menu-create-world");
+        run(() -> ((CreateWorldScreen) mc.screen).popScreen());
+        Platform.modList(title).ifPresent(list -> {
+            try {
+                menu(mc, "mods", list);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        setting("themedMenus", false);
+        menu(mc, "options-off", options.get());
+        cost(mc, "options-off");
+        setting("themedMenus", true);
+        run(() -> mc.setScreen(title));
+        Thread.sleep(300);
+    }
+
+    private static void menu(Minecraft mc, String name, Screen screen) throws Exception {
+        run(() -> mc.setScreen(screen));
+        Thread.sleep(700);
+        still("menu-" + name);
+    }
+
+    /** The menus of a game in progress: pause, options over the world, tooltips and death. */
+    private static void worldMenus(Minecraft mc) throws Exception {
+        menu(mc, "pause", new PauseScreen(true));
+        check("the pause menu has the panel of the scene", panelBorder(mc) == RULE);
+        setting("themedMenus", false);
+        Thread.sleep(200);
+        still("menu-pause-off");
+        check("themedMenus = false gives it back to the game", panelBorder(mc) != RULE);
+        setting("themedMenus", true);
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 854, 480));
+        Thread.sleep(600);
+        still("menu-pause-small");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        menu(mc, "options-world", new OptionsScreen(new PauseScreen(true), mc.options));
+        run(() -> mc.setScreen(new InventoryScreen(mc.player)));
+        Thread.sleep(300);
+        // the sword, first slot of the hotbar
+        point(mc, (mc.screen.width - 176) / 2.0 + 16, (mc.screen.height - 166) / 2.0 + 150);
+        still("menu-tooltip");
+        setting("themedTooltips", false);
+        Thread.sleep(200);
+        still("menu-tooltip-off");
+        setting("themedTooltips", true);
+        run(() -> mc.setScreen(null));
+        commands(mc.getSingleplayerServer(), "gamerule keepInventory true", "kill @p");
+        waitFor(() -> mc.screen instanceof DeathScreen, 20);
+        Thread.sleep(1500);
+        still("menu-death");
+        run(() -> mc.player.respawn());
+        waitFor(() -> mc.screen == null, 20);
+    }
+
+    /** Colour of the screen where the left border of the pause panel stands. */
+    private static int panelBorder(Minecraft mc) throws Exception {
+        return call(() -> {
+            int left = mc.screen.children().stream().filter(c -> c instanceof AbstractButton).mapToInt(c -> ((AbstractButton) c).getX())
+                    .min().orElseThrow() - 12;
+            int scale = (int) mc.getWindow().getGuiScale();
+            try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                int abgr = image.getPixelRGBA(left * scale, mc.screen.height / 3 * scale);
+                return (abgr & 0xFF) << 16 | abgr & 0xFF00 | abgr >> 16 & 0xFF;
+            }
+        });
+    }
+
+    /** Changes a setting of the library for the time of the run: a field on Fabric, a value of the config file on NeoForge. */
+    private static void setting(String name, boolean value) throws Exception {
+        Class<?> config = Class.forName("fr.naylek.proscenium.ProsceniumConfig");
+        for (Field field : config.getDeclaredFields()) {
+            if (!field.getName().replace("_", "").equalsIgnoreCase(name)) {
+                continue;
+            }
+            field.setAccessible(true);
+            if (field.getType() == boolean.class) {
+                field.setBoolean(null, value);
+            } else {
+                Object setting = field.get(null);
+                setting.getClass().getMethod("set", Object.class).invoke(setting, value);
+            }
+            return;
+        }
+        throw new IllegalStateException("no setting " + name);
     }
 
     // ------------------------------------------------------------------------------------------------ JSON screens
@@ -558,6 +694,107 @@ public final class Capture {
         check("escape closes", call(() -> mc.screen == null));
         check("a file with a wrong argument is refused",
                 !call(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "broken"))));
+        shop(mc);
+    }
+
+    private record Offer(String name, Item cost, int price, Item result) {}
+
+    private static final List<Offer> OFFERS = new java.util.concurrent.CopyOnWriteArrayList<>(List.of(
+            new Offer("Lantern", Items.IRON_NUGGET, 8, Items.LANTERN), new Offer("Hot soup", Items.CARROT, 3, Items.RABBIT_STEW),
+            new Offer("Warm boots", Items.LEATHER, 6, Items.LEATHER_BOOTS), new Offer("Spyglass", Items.AMETHYST_SHARD, 5, Items.SPYGLASS),
+            new Offer("Rope", Items.STRING, 9, Items.LEAD), new Offer("Compass", Items.REDSTONE, 4, Items.COMPASS),
+            new Offer("Snowshoes", Items.STICK, 12, Items.IRON_BOOTS), new Offer("Old map", Items.EMERALD, 7, Items.FILLED_MAP)));
+    private static final java.util.Map<String, Integer> LEFT = new java.util.concurrent.ConcurrentHashMap<>(java.util.Map.of("Spyglass", 0));
+
+    /** A shop: a list with a detail of the selected row, used with the mouse, the wheel, the scroll bar and the keyboard. */
+    private static void shop(Minecraft mc) throws Exception {
+        ACTIONS.clear();
+        run(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "shop")));
+        Thread.sleep(500);
+        check("the shop opens on its first row", shown(mc).equals("Shop") && chosen(mc).equals("Lantern"));
+        still("screen-shop");
+        at(mc, 60, 60);
+        check("a click selects a row", chosen(mc).equals("Hot soup"));
+        press(mc, "Trade");
+        Thread.sleep(150);
+        press(mc, "Trade");
+        Thread.sleep(150);
+        press(mc, "Trade");
+        check("the action gets the selected row, and the button follows it " + ACTIONS, ACTIONS.equals(List.of("Hot soup", "Hot soup")));
+        Offer moved = new Offer("Candle", Items.COPPER_INGOT, 1, Items.CANDLE);
+        OFFERS.addFirst(moved);
+        Thread.sleep(150);
+        check("the selection follows its row when one is added above", chosen(mc).equals("Hot soup"));
+        OFFERS.remove(moved);
+        Thread.sleep(150);
+        run(() -> mc.screen.mouseScrolled(left(mc) + 60, top(mc) + 60, 0, -2));
+        at(mc, 60, 60);
+        check("the wheel scrolls two rows", chosen(mc).equals("Spyglass"));
+        still("screen-shop-sold-out");
+        run(() -> {
+            mc.screen.mouseClicked(left(mc) + 148, top(mc) + 60, 0);
+            mc.screen.mouseDragged(left(mc) + 148, top(mc) + 200, 0, 0, 140);
+            mc.screen.mouseReleased(left(mc) + 148, top(mc) + 200, 0);
+        });
+        at(mc, 60, 125);
+        check("the scroll bar goes to the end", chosen(mc).equals("Old map"));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_HOME, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_DOWN, 0, 0));
+        check("Home then Down twice", chosen(mc).equals("Warm boots"));
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1200, 720));
+        Thread.sleep(600);
+        check("the selection survives a resize", chosen(mc).equals("Warm boots"));
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        point(mc, left(mc) + 170, top(mc) + 42);
+        still("screen-shop-tooltip");
+        // smaller than the panel: the clipping of the rows has to follow
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 520, 320));
+        Thread.sleep(600);
+        still("screen-shop-small");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        press(mc, "Leave");
+        check("the shop closes", call(() -> mc.screen == null));
+    }
+
+    private static double left(Minecraft mc) {
+        return (mc.screen.width - 300) / 2.0;
+    }
+
+    private static double top(Minecraft mc) {
+        return (mc.screen.height - 176) / 2.0;
+    }
+
+    /** Clicks a point of the panel of the shop. */
+    private static void at(Minecraft mc, int x, int y) throws Exception {
+        run(() -> {
+            mc.screen.mouseClicked(left(mc) + x, top(mc) + y, 0);
+            mc.screen.mouseReleased(left(mc) + x, top(mc) + y, 0);
+        });
+        Thread.sleep(150);
+    }
+
+    private static String chosen(Minecraft mc) throws Exception {
+        return call(() -> mc.screen instanceof ScreenHandle handle ? handle.selected("offers") : "");
+    }
+
+    /** Puts the pointer the game believes in at a point of the interface. */
+    private static void point(Minecraft mc, double x, double y) throws Exception {
+        run(() -> {
+            try {
+                Field xpos = MouseHandler.class.getDeclaredField("xpos");
+                Field ypos = MouseHandler.class.getDeclaredField("ypos");
+                xpos.setAccessible(true);
+                ypos.setAccessible(true);
+                xpos.setDouble(mc.mouseHandler, x * mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth());
+                ypos.setDouble(mc.mouseHandler, y * mc.getWindow().getScreenHeight() / mc.getWindow().getGuiScaledHeight());
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        Thread.sleep(200);
     }
 
     /** Clicks a point of the panel of the "checks" screen, given in the coordinates of its file. */

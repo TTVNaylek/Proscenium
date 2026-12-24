@@ -64,6 +64,7 @@ Screens read the player, so they only open in a world.
 | `panel` | yes | | See below |
 | `parts` | no | none | Up to 128 [parts](#parts), drawn in order |
 | `buttons` | no | none | Up to 64 [buttons](#buttons) |
+| `lists` | no | none | Up to 4 [lists](#lists) (from 0.8) |
 | `name` | no | file name | Read by the narrator: a text, or `{ "translate": "key" }` |
 | `theme` | no | see [Look](#look) | A title theme, such as `mymod:ui/title` |
 | `background` | no | `dim` | Behind the panel: `none`, `dim` or `blur` |
@@ -94,6 +95,8 @@ and the log says so.
 
 `x` and `y` start from the top left corner of the panel. `text`, `bar`, `image` and `item` are the parts of the
 [custom HUD](Custom-HUD#parts), with the same fields, [variables](Variables) and [conditions](Conditions).
+
+From 0.8, `"tooltip": true` on an `item` part shows the tooltip of the game when the pointer is on it.
 
 ### `input`
 
@@ -128,6 +131,47 @@ To test for an empty field: `{ "var": "input:message", "is": "" }`.
 | `enabled` | no | always | Condition to make it clickable |
 | `actions` | yes | | 1 to 8 [actions](Screen-Actions), run in order |
 
+## Lists
+
+*From version 0.8.*
+
+A scrolling list. **Its rows come from a mod**, which [declares them in Java](For-Developers#lists-for-screens); the file says
+how they look. Lists are drawn over the parts and under the buttons.
+
+![A shop: a scrolling list of offers, the selected one in detail, a Trade button](images/custom-screen-list.png)
+
+```json
+"lists": [
+  { "id": "offers", "rows": "mymod:offers", "x": 10, "y": 30, "width": 140, "height": 100,
+    "enabled": { "var": "row:left", "above": 0 },
+    "empty": "Nothing to sell today.",
+    "parts": [
+      { "type": "item", "x": 4, "y": 2, "var": "row:cost", "count": true },
+      { "type": "text", "x": 28, "y": 6, "text": "{row:name}" }
+    ] }
+]
+```
+
+| Field | Required | Default | Meaning |
+|---|---|---|---|
+| `id` | yes | | Unique in the file, same rules as the `id` of an `input` |
+| `rows` | yes | | The list declared by the mod |
+| `width`, `height` | yes | | What goes past them is cut |
+| `x`, `y` | no | 0 | |
+| `rowHeight` | no | 20 | 8 to 64 |
+| `parts` | yes | | 1 to 16 parts (not `input`), placed from the top left corner of each row |
+| `enabled` | no | always | [Condition](Conditions); rows that fail it are dimmed, but can still be selected |
+| `empty` | no | nothing | Shown when there is no row: a text, or `{ "translate": "key" }` |
+| `when` | no | always | Condition to show the list |
+
+- `row:<column>`, inside `parts` and `enabled` of the list: the row being drawn.
+- `list:<id>.<column>`, everywhere in the file: the selected row. A detail panel, a button or an action follows it:
+  `"label": "Buy {list:offers.name}"`.
+- `list:<id>.count` is the number of rows. `list:<id>.key` identifies the selected one.
+
+The first row is selected when the screen opens, and when the whole content of the list changes, as behind tabs. Click, wheel and scroll bar work as expected; with the keyboard, Tab
+reaches the list, then Up, Down, Home and End.
+
 ## Look
 
 Buttons and colours come from a title theme: the `theme` of the file, else the title screen of the same mod or of your
@@ -149,4 +193,4 @@ Screen custom:camp ignored (.../camp.json): buttons[2].actions[0].do: unknown ac
 
 ## Not in this version
 
-Inventories, scrolling lists, sliders, several lines in a text field, an in-game editor for screens.
+Inventories, sliders, several lines in a text field, an in-game editor for screens.

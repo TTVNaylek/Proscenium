@@ -2,6 +2,7 @@ package fr.naylek.proscenium.screen;
 
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.format.JsonFiles;
+import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.hud.HudVariables;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,7 +33,7 @@ public final class ScreenFiles {
     public static void reload(ResourceManager resources) {
         Map<ResourceLocation, ScreenModel> found = new LinkedHashMap<>();
         JsonFiles.read(resources, FOLDER, CONFIG_FOLDER, WHAT,
-                (id, text) -> found.put(id, ScreenModel.parse(text, id.getPath(), HudVariables::exists)));
+                (id, text) -> found.put(id, ScreenModel.parse(text, id.getPath(), Names.of(HudVariables::exists, HudVariables::isItem))));
         found.forEach((id, model) -> {
             model.buttons().stream().flatMap(b -> b.actions().stream())
                     .filter(a -> a.target() != null && !found.containsKey(a.target()))

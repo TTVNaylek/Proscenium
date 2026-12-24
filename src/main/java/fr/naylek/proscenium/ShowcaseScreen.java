@@ -33,6 +33,8 @@ final class ShowcaseScreen extends ThemedTitleScreen {
     private static final int PANEL_HEIGHT = 73;
     private static final String DEMO_PREFIX = "demo_";
     private static int current;
+    /** The scene on screen, which also dresses the menus opened from it; null while the showcase is not in use. */
+    private static ResourceLocation scene;
     /** Line shown above the switcher after an action, and until when. */
     private static Component notice;
     private static long noticeUntil;
@@ -61,6 +63,16 @@ final class ShowcaseScreen extends ThemedTitleScreen {
                 .map(theme -> new ShowcaseScreen(fitted(theme), index.get(), parent));
     }
 
+    /** The scene that dresses the menus, from the opening of the showcase until it is left. */
+    static Optional<ResourceLocation> scene() {
+        return Optional.ofNullable(scene);
+    }
+
+    /** Another title screen takes over. */
+    static void forgetScene() {
+        scene = null;
+    }
+
     /**
      * A centred column leaves no room for the panel of the showcase in a narrow window: the scene is then shown with its
      * column on the left. Only the showcase does this; a theme used as a title screen keeps its layout.
@@ -76,7 +88,8 @@ final class ShowcaseScreen extends ThemedTitleScreen {
         TitleTheme.Layout left = new TitleTheme.Layout(5, layout.logoGap(), layout.buttonWidth(), layout.buttonStep(),
                 layout.fadeMillis(), layout.intro(), "left");
         return new TitleTheme(theme.brand(), theme.modId(), theme.subtitleKey(), theme.logo(), left, theme.buttons(),
-                theme.iconButtons(), theme.spritePrefix(), theme.colors(), theme.background(), theme.cursor());
+                theme.iconButtons(), theme.spritePrefix(), theme.colors(), theme.background(), theme.cursor(),
+                theme.menus());
     }
 
     /** The window changed size: the layout that fits may have changed too. */
@@ -124,6 +137,7 @@ final class ShowcaseScreen extends ThemedTitleScreen {
     @Override
     protected void init() {
         super.init();
+        scene = file(sceneName());
         Minecraft mc = Minecraft.getInstance();
         int x = panelX();
         int y = panelY() + 24;
@@ -156,8 +170,9 @@ final class ShowcaseScreen extends ThemedTitleScreen {
 
     private void leave() {
         if (parent != null) {
-            minecraft.setScreen(parent);
+            onClose();
         } else {
+            forgetScene();
             ProsceniumConfig.hideShowcase();
             minecraft.setScreen(new TitleScreen());
         }
@@ -264,6 +279,7 @@ final class ShowcaseScreen extends ThemedTitleScreen {
 
     @Override
     public void onClose() {
+        forgetScene();
         minecraft.setScreen(parent);
     }
 }

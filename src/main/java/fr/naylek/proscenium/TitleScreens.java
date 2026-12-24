@@ -7,7 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * The short way to replace the vanilla title screen, identical on every loader: call {@link #use} once on the client with
- * the theme of your mod. Without any code, a modpack sets {@code titleScreen} in {@code config/proscenium-client.toml}.
+ * the theme of your mod. The other menus of the game follow it when it has a {@code menus} object. Without any code, a
+ * modpack sets {@code titleScreen} in {@code config/proscenium-client.toml}.
  */
 public final class TitleScreens {
     private static ResourceLocation theme;
@@ -44,10 +45,12 @@ public final class TitleScreens {
 
     /** The screen replacing {@code opening}, empty to leave it. Another mod's own title screen (a subclass) is left. */
     static Optional<Screen> replacement(Screen opening) {
-        ResourceLocation chosen = chosen();
-        if (chosen == null || opening == null || opening.getClass() != TitleScreen.class) {
+        if (opening == null || opening.getClass() != TitleScreen.class) {
             return Optional.empty();
         }
-        return TitleTheme.load(chosen).map(ThemedTitleScreen::new);
+        // back at the title: if the showcase replaces it, it says so again when it opens
+        ShowcaseScreen.forgetScene();
+        ResourceLocation chosen = chosen();
+        return chosen == null ? Optional.empty() : TitleTheme.load(chosen).map(ThemedTitleScreen::new);
     }
 }
