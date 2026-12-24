@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-24
 
 ### Added
 - **Themed menus**: with a `menus` object in the title theme, the pause menu, the death screen, the options, the world and server lists and the tooltips follow it: animated scene behind the menus, sprites of the theme on the widgets, label colours, panel and logo ([format](docs/theme-format.md#menus)). Themes without it change nothing.
