@@ -58,7 +58,16 @@ class MenuThemeTest {
     }
 
     @Test
+    void aLogoOfItsOwnIsShownWithoutAskingTwice() {
+        TitleTheme.Menus menus = theme(", \"menus\": {\"pauseLogo\": {\"texture\": \"test:s.png\", \"width\": 50, \"height\": 10}}").menus();
+        assertTrue(menus.logo());
+        assertEquals("test:s.png", menus.pauseLogo().texture());
+    }
+
+    @Test
     void aWrongValueIsNamed() {
+        assertTrue(rejection("{\"pauseLogo\": {\"texture\": \"test:s.png\"}}").contains("menus.pauseLogo"));
+        assertTrue(rejection("{\"pauseLogo\": {\"width\": 5, \"height\": 5}}").contains("menus.pauseLogo.texture"));
         assertTrue(rejection("{\"veil\": 256}").contains("menus.veil"));
         assertTrue(rejection("{\"tooltip\": {\"alpha\": -1}}").contains("menus.tooltip.alpha"));
         assertTrue(rejection("{\"tooltip\": {\"borderTop\": \"gold\"}}").contains("menus.tooltip.borderTop"));

@@ -192,18 +192,20 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
      *                   theme; true by default
      * @param panel      whether a panel stands behind the buttons of the pause menu and of the death screen; true by default
      * @param logo       whether the logo stands above the panel of the pause menu when there is room for it; false by default
+     * @param pauseLogo  image shown there instead of the logo of the theme, or {@code null}; its {@code bob} and
+     *                   {@code shine} are not used
      * @param tooltip    colours of the tooltips, or {@code null}
      * @param list       colours of the lists of custom screens, or {@code null}
      */
-    public record Menus(Boolean background, Integer veil, Boolean widgets, Boolean panel, Boolean logo, Tooltip tooltip,
-            Rows list) {
+    public record Menus(Boolean background, Integer veil, Boolean widgets, Boolean panel, Boolean logo, Logo pauseLogo,
+            Tooltip tooltip, Rows list) {
         /** Fills in the default values. */
         public Menus {
             background = background == null || background;
             veil = veil == null ? Integer.valueOf(160) : veil;
             widgets = widgets == null || widgets;
             panel = panel == null || panel;
-            logo = logo != null && logo;
+            logo = pauseLogo != null || logo != null && logo;
         }
 
         /**
@@ -315,6 +317,12 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
         }
         if (menus != null) {
             opacity(menus.veil(), "menus.veil");
+            if (menus.pauseLogo() != null) {
+                require(menus.pauseLogo().texture(), "menus.pauseLogo.texture");
+                size(menus.pauseLogo(), "menus.pauseLogo");
+            } else if (menus.logo()) {
+                size(logo, "logo");
+            }
             if (menus.tooltip() != null) {
                 opacity(menus.tooltip().alpha(), "menus.tooltip.alpha");
                 optionalColor(menus.tooltip().background(), "menus.tooltip.background");
@@ -342,6 +350,12 @@ public record TitleTheme(String brand, String modId, String subtitleKey, Logo lo
         require(emitter.area(), name + ".emitter.area");
         require(emitter.colors(), name + ".emitter.colors");
         colorList(emitter.colors(), name + ".emitter.colors");
+    }
+
+    private static void size(Logo logo, String name) {
+        if (logo.width() <= 0 || logo.height() <= 0) {
+            throw new IllegalStateException(name + " needs a width and a height");
+        }
     }
 
     private static void opacity(int value, String name) {

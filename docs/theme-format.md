@@ -150,6 +150,7 @@ tooltips follow the theme. Without it, they stay as they are. `"menus": {}` is e
 | `widgets` | `true` | Buttons, sliders, checkboxes, tabs, text fields and scroll bars use the sprites of the theme |
 | `panel` | `true` | A panel behind the buttons of the pause menu and of the death screen: the sprite or the colours of [Panels](#panels) |
 | `logo` | `false` | The logo of the theme above the panel of the pause menu. It shrinks down to half its size to fit, then goes away |
+| `pauseLogo` | none | Another image in place of that logo, usually a smaller one: `texture`, `width`, `height` |
 | `tooltip` | none | Colours of the tooltips: `background` (`veil` colour), `alpha` (244), `borderTop` (`rule` colour), `borderBottom` (same as the top) |
 | `list` | none | Rows of the lists of custom screens: `selected` and `hover` (both the `rule` colour) |
 

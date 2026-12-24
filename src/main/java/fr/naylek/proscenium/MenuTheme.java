@@ -169,7 +169,7 @@ public final class MenuTheme {
                 title.setY(column.top - 17);
             }
         }
-        TitleTheme.Logo logo = theme.logo();
+        TitleTheme.Logo logo = theme.menus().pauseLogo() != null ? theme.menus().pauseLogo() : theme.logo();
         int guiScale = (int) Minecraft.getInstance().getWindow().getGuiScale();
         int pixels = theme.menus().logo() ? logoPixels(top, logo.height(), guiScale) : 0;
         if (pixels > 0) {
