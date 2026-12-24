@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 /** Client settings ({@code config/proscenium-client.toml}), the same file as on NeoForge. */
 public final class ProsceniumConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger("proscenium");
-    private static final Pattern LINE = Pattern.compile("^\\s*(\\w+)\\s*=\\s*\"(.*)\"\\s*$");
+    private static final Pattern LINE = Pattern.compile("^\\s*(\\w+)\\s*=\\s*(?:\"(.*)\"|(true|false))\\s*$");
 
     enum Showcase {
         /** Only while no other installed mod depends on the library. */
@@ -29,6 +29,8 @@ public final class ProsceniumConfig {
     private static Showcase showcase = Showcase.AUTO;
     private static String hudSources = "";
     private static String titleScreen = "";
+    private static boolean themedMenus = true;
+    private static boolean themedTooltips = true;
 
     private ProsceniumConfig() {}
 
@@ -42,12 +44,20 @@ public final class ProsceniumConfig {
                 save();
                 return;
             }
+            boolean complete = false;
             for (String line : Files.readAllLines(file(), StandardCharsets.UTF_8)) {
                 Matcher found = LINE.matcher(line);
                 if (!found.matches()) {
                     continue;
                 }
-                if (found.group(1).equals("showcase")) {
+                if (found.group(3) != null) {
+                    if (found.group(1).equals("themedMenus")) {
+                        themedMenus = Boolean.parseBoolean(found.group(3));
+                    } else if (found.group(1).equals("themedTooltips")) {
+                        themedTooltips = Boolean.parseBoolean(found.group(3));
+                        complete = true;
+                    }
+                } else if (found.group(1).equals("showcase")) {
                     try {
                         showcase = Showcase.valueOf(found.group(2).toUpperCase(Locale.ROOT));
                     } catch (IllegalArgumentException e) {
@@ -58,6 +68,10 @@ public final class ProsceniumConfig {
                 } else if (found.group(1).equals("titleScreen")) {
                     titleScreen = found.group(2);
                 }
+            }
+            if (!complete) {
+                // a file of an older version: the new settings are written so that they can be found
+                save();
             }
         } catch (IOException e) {
             LOGGER.warn("Could not read {}", file(), e);
@@ -73,7 +87,11 @@ public final class ProsceniumConfig {
                 hudSourcePath = "%s"
                 #For modpacks: theme shown instead of the vanilla title screen, such as mytitle:ui/title.json.
                 titleScreen = "%s"
-                """.formatted(showcase.name(), hudSources, titleScreen);
+                #Let the title theme dress the pause menu, the death screen, the options and the other menus.
+                themedMenus = %s
+                #Let the title theme colour the tooltips.
+                themedTooltips = %s
+                """.formatted(showcase.name(), hudSources, titleScreen, themedMenus, themedTooltips);
         try {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), text, StandardCharsets.UTF_8);
@@ -104,6 +122,14 @@ public final class ProsceniumConfig {
         } catch (InvalidPathException e) {
             return Optional.empty();
         }
+    }
+
+    static boolean themedMenus() {
+        return themedMenus;
+    }
+
+    static boolean themedTooltips() {
+        return themedTooltips;
     }
 
     static void hideShowcase() {

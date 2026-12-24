@@ -3,7 +3,7 @@
     ./gradlew runCapture
     python tools/make_store_pictures.py
 
-Writes publishing/gallery/, docs/showcase.png and docs/wiki/images/. The GIF of the menu opening needs ffmpeg on the PATH;
+Writes publishing/gallery/, docs/showcase.png, docs/themed-menus.png and docs/wiki/images/. The GIF of the menu opening needs ffmpeg on the PATH;
 without it the GIF already there is kept. Run it again after a version bump: the title screens show the version.
 """
 import shutil
@@ -87,6 +87,14 @@ def side_by_side(left, right, gap=8):
     return out
 
 
+def menus():
+    """Four menus of the game in the colours of the first scene."""
+    out = Image.new("RGB", (1920, 1080), BACK)
+    for i, name in enumerate(("options", "worlds", "pause", "death")):
+        out.paste(shot(f"menu-{name}").resize((956, 536), Image.LANCZOS), (i % 2 * 964, i // 2 * 544))
+    return out
+
+
 def gif():
     if shutil.which("ffmpeg") is None:
         print("ffmpeg not found: menu-opening.gif kept as it is")
@@ -121,6 +129,8 @@ def main():
     save(shot("hud-low-health"), GALLERY / "11-low-health.png")
     save(shot("hud-vitals-hidden"), GALLERY / "14-vitals-hidden.png")
     save(shot("screen-camp"), GALLERY / "12-json-menu.png")
+    save(menus(), GALLERY / "13-themed-menus.png")
+    save(menus().resize((1288, 725), Image.LANCZOS), ROOT / "docs" / "themed-menus.png")
     save(shot("template-export"), GALLERY / "x-template-export.png")
     gif()
 
@@ -135,7 +145,7 @@ def main():
     save(shot("screen-camp").crop((380, 164, 900, 556)), WIKI / "custom-screen-camp.png")
     save(shot("screen-letter").crop((380, 230, 900, 490)), WIKI / "custom-screen-input.png")
     save(shot("screen-shop").crop((330, 174, 950, 546)), WIKI / "custom-screen-list.png")
-    print("pictures written to publishing/gallery, docs/showcase.png and docs/wiki/images")
+    print("pictures written to publishing/gallery, docs and docs/wiki/images")
 
 
 if __name__ == "__main__":

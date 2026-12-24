@@ -5,12 +5,13 @@
 A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **Fabric**:
 
 - **Animated title screens**, entirely described by a JSON file;
+- **themed menus**: pause, options, world list, death screen and tooltips in the style of the title theme ([format](docs/theme-format.md#menus));
 - a **movable HUD**: your mod declares its elements and their styles, players arrange them with an in-game editor (**F7**);
 - a **custom HUD** written in JSON, no Java needed ([guide](docs/wiki/Custom-HUD.md));
 - **custom screens**: menus with buttons and text fields, written in JSON too ([guide](docs/wiki/Custom-Screens.md));
 - queued **on-screen announcements**.
 
-A few lines of code; no mixin on NeoForge, a single small one on Fabric. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
+A few lines of code. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
 
 ![The six scenes of the built-in showcase](docs/showcase.png)
 
@@ -46,6 +47,11 @@ by [`tools/make_showcase_art.py`](tools/make_showcase_art.py) and the scripts of
 3. In `config/proscenium-client.toml`, set `titleScreen = "mytitle:ui/title.json"`.
 
 The setting wins over the showcase; a theme set by a mod in code wins over the setting.
+
+When the theme has a `menus` object, the other menus follow it. Players and packs turn that off with `themedMenus` and
+`themedTooltips`, in the same file.
+
+![Options, world list, pause menu and death screen in the colours of a scene](docs/themed-menus.png)
 
 ## What you get for free
 
@@ -102,24 +108,20 @@ public final class YourModClient {
     private static final ResourceLocation THEME = ResourceLocation.fromNamespaceAndPath("yourmod", "ui/title.json");
 
     public YourModClient() {
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening event) -> {
-            // exact class: another mod's own title screen (a subclass) is left alone
-            if (event.getNewScreen() != null && event.getNewScreen().getClass() == TitleScreen.class) {
-                TitleTheme.load(THEME).ifPresent(theme -> event.setNewScreen(new ThemedTitleScreen(theme)));
-            }
-        });
+        TitleScreens.use(THEME);
     }
 }
 ```
 
-If the theme is missing or invalid, the log says why and the vanilla screen is shown.
+If the theme is missing or invalid, the log says why and the vanilla screen is shown. Another mod's own title screen is left
+alone. The other menus of the game follow the theme when it has a [`menus`](docs/theme-format.md#menus) object.
 
 Declaring the dependency also switches the showcase off.
 
 Describe your screen in `assets/yourmod/ui/title.json`: see the [theme format](docs/theme-format.md) and the
 [showcase themes](src/main/resources/assets/proscenium/showcase).
 
-`ParallaxBackground.render` also works on its own, for instance behind the sub-screens of the main menu.
+`ParallaxBackground.render` also works on its own, for instance behind a screen of your mod.
 
 ## On Fabric
 

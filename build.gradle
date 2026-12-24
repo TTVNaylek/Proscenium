@@ -67,6 +67,8 @@ neoForge {
             systemProperty 'proscenium.quiet', 'true'
             // ./gradlew runCapture -Pscreens: only the part about JSON screens
             systemProperty 'proscenium.capture.screens', project.hasProperty('screens').toString()
+            // ./gradlew runCapture -Pmenus: only the menus of the game
+            systemProperty 'proscenium.capture.menus', project.hasProperty('menus').toString()
             programArguments.addAll '--width', '1280', '--height', '720'
         }
     }
@@ -111,6 +113,7 @@ tasks.withType(JavaCompile).configureEach {
 tasks.withType(Javadoc).configureEach {
     // shared parsing, public only so that the HUD and the screens can both use it
     exclude 'fr/naylek/proscenium/format/**'
+    exclude 'fr/naylek/proscenium/mixin/**'
     options.encoding = 'UTF-8'
     options.addBooleanOption('Xdoclint:all', true)
     options.addBooleanOption('Werror', true)

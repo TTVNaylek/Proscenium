@@ -94,7 +94,8 @@ final class ScreenList extends AbstractWidget {
     private void row(GuiGraphics g, Part.Frame frame, int index, int top, boolean over, int mouseX, int mouseY) {
         int bottom = top + model.rowHeight();
         if (index == state.selected() || over) {
-            g.fill(getX(), top, rowsRight(), bottom, (index == state.selected() ? 0x70 : 0x30) << 24 | theme.row());
+            g.fill(getX(), top, rowsRight(), bottom,
+                    index == state.selected() ? 0x70000000 | theme.selected() : 0x30000000 | theme.hover());
         }
         for (Part part : model.parts()) {
             g.pose().pushPose();
@@ -134,7 +135,7 @@ final class ScreenList extends AbstractWidget {
         }
         int top = getY() + (int) Math.round((height - thumb()) * state.scroll() / state.maxScroll());
         g.fill(getRight() - BAR, getY(), getRight(), getBottom(), 0x60000000);
-        g.fill(getRight() - BAR, top, getRight(), top + thumb(), 0xFF000000 | theme.row());
+        g.fill(getRight() - BAR, top, getRight(), top + thumb(), 0xFF000000 | theme.selected());
     }
 
     // ------------------------------------------------------------------------------------------------ input

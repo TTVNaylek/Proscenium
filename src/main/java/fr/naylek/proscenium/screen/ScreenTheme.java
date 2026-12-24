@@ -9,19 +9,17 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Sprites and colours of a screen, taken from a title theme. Colours are ARGB, except {@code row}
- * (selected rows), which has no alpha; {@code framed} and {@code flat} are null
+ * Sprites and colours of a screen, taken from a title theme. Colours are ARGB, except {@code selected}
+ * and {@code hover} (rows of the lists), which have no alpha; {@code framed} and {@code flat} are null
  * when the theme has no sprite for the panel.
  */
-record ScreenTheme(WidgetSprites button, ResourceLocation framed, ResourceLocation flat, int panel, int border, int row, int text,
+record ScreenTheme(WidgetSprites button, ResourceLocation framed, ResourceLocation flat, int panel, int border, int selected, int hover, int text,
         int textHover, int textDisabled) {
     /** Vanilla buttons on a dark panel. */
     private static final ScreenTheme NEUTRAL = new ScreenTheme(new WidgetSprites(
             ResourceLocation.withDefaultNamespace("widget/button"), ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-            ResourceLocation.withDefaultNamespace("widget/button_highlighted")), null, null, 0xE0101014, 0xFF6A6A74, 0xFFFFFF, 0xFFFFFFFF,
-            0xFFFFFFFF, 0xFFA0A0A0);
-    /** A veil made for a title screen may be nearly clear: a panel has to stay readable over the world. */
-    private static final int MIN_ALPHA = 0xD0;
+            ResourceLocation.withDefaultNamespace("widget/button_highlighted")), null, null, 0xE0101014, 0xFF6A6A74, 0xFFFFFF, 0xFFFFFF,
+            0xFFFFFFFF, 0xFFFFFFFF, 0xFFA0A0A0);
 
     /** The theme named by the file, else the title theme of the same mod or of the modpack, else the neutral one. */
     static ScreenTheme of(ResourceLocation screen, ResourceLocation wanted) {
@@ -35,11 +33,13 @@ record ScreenTheme(WidgetSprites button, ResourceLocation framed, ResourceLocati
     private static ScreenTheme from(TitleTheme theme) {
         String prefix = theme.spritePrefix();
         TitleTheme.Colors colors = theme.colors();
+        TitleTheme.Menus.Rows rows = theme.menus() == null ? null : theme.menus().list();
         return new ScreenTheme(new WidgetSprites(ResourceLocation.parse(prefix + "button"),
                 ResourceLocation.parse(prefix + "button_disabled"), ResourceLocation.parse(prefix + "button_highlighted")),
                 sprite(prefix + "panel"), sprite(prefix + "panel_flat"),
-                Math.clamp(colors.veilAlpha(), MIN_ALPHA, 255) << 24 | TitleTheme.rgb(colors.veil()), opaque(colors.rule()),
-                TitleTheme.rgb(colors.rule()),
+                theme.panelColor(), opaque(colors.rule()),
+                TitleTheme.rgb(rows == null || rows.selected() == null ? colors.rule() : rows.selected()),
+                TitleTheme.rgb(rows == null || rows.hover() == null ? colors.rule() : rows.hover()),
                 opaque(colors.text()), opaque(colors.textHover()), opaque(colors.textDisabled()));
     }
 

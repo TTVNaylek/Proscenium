@@ -43,6 +43,14 @@
     "brandText": "FFC470",
     "versionText": "D8C0CC"
   },
+  "menus": {
+    "logo": true,
+    "tooltip": {
+      "background": "0A0620",
+      "borderTop": "FFA84C",
+      "borderBottom": "FFF2A8"
+    }
+  },
   "background": {
     "width": 672,
     "height": 378,

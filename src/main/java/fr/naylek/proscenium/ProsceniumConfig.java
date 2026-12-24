@@ -35,6 +35,14 @@ public final class ProsceniumConfig {
                     "The file comes from a resource pack or a mod. Empty: no replacement.")
             .define("titleScreen", "");
 
+    private static final ModConfigSpec.BooleanValue THEMED_MENUS = BUILDER
+            .comment("Let the title theme dress the pause menu, the death screen, the options and the other menus.")
+            .define("themedMenus", true);
+
+    private static final ModConfigSpec.BooleanValue THEMED_TOOLTIPS = BUILDER
+            .comment("Let the title theme colour the tooltips.")
+            .define("themedTooltips", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     /** Theme chosen by the modpack, empty if none or not a valid resource location. */
@@ -55,6 +63,14 @@ public final class ProsceniumConfig {
         } catch (InvalidPathException e) {
             return Optional.empty();
         }
+    }
+
+    static boolean themedMenus() {
+        return SPEC.isLoaded() && THEMED_MENUS.get();
+    }
+
+    static boolean themedTooltips() {
+        return SPEC.isLoaded() && THEMED_TOOLTIPS.get();
     }
 
     static void hideShowcase() {

@@ -1,5 +1,6 @@
 package fr.naylek.proscenium.hud;
 
+import fr.naylek.proscenium.MenuTheme;
 import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.screen.ScreenFiles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -29,6 +30,7 @@ public final class HudClientEvents {
                 Hud.reload();
                 CustomHud.reload(manager);
                 ScreenFiles.reload(manager);
+                MenuTheme.reload();
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {

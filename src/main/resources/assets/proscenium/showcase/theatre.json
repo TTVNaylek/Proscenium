@@ -42,6 +42,14 @@
     "brandText": "FFD97A",
     "versionText": "C0BCD0"
   },
+  "menus": {
+    "logo": true,
+    "tooltip": {
+      "background": "12060F",
+      "borderTop": "E2B04C",
+      "borderBottom": "FFD97A"
+    }
+  },
   "background": {
     "width": 512,
     "height": 288,

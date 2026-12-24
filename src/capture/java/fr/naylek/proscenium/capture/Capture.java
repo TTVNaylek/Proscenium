@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import fr.naylek.proscenium.TitleScreens;
 import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import fr.naylek.proscenium.platform.Platform;
 import fr.naylek.proscenium.screen.ActionSpec;
 import fr.naylek.proscenium.screen.ScreenActions;
 import fr.naylek.proscenium.screen.ScreenHandle;
@@ -26,8 +27,16 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -160,6 +169,12 @@ public final class Capture {
             screens(mc);
             return;
         }
+        if (Boolean.getBoolean("proscenium.capture.menus")) {
+            menus(mc);
+            enterWorld(mc);
+            worldMenus(mc);
+            return;
+        }
         Index index = index(mc);
         check("showcase lists " + index.scenes().size() + " scenes", index.scenes().size() == 6);
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
@@ -203,6 +218,7 @@ public final class Capture {
             Thread.sleep(200);
         }
         vanillaCost(mc);
+        menus(mc);
         smallWindow(mc, index);
         storeShots(mc, index);
         pointerAt = 0L;
@@ -491,6 +507,111 @@ public final class Capture {
         run(() -> mc.setScreen(null));
         Thread.sleep(800);
         screens(mc);
+        worldMenus(mc);
+    }
+
+    // ------------------------------------------------------------------------------------------------ themed menus
+    /** Border of the pause panel and of the tooltips of the first scene: its "rule" colour. */
+    private static final int RULE = 0xFFA84C;
+
+    /** The menus reached from the title screen, in the colours of the first scene, then left to the game. */
+    private static void menus(Minecraft mc) throws Exception {
+        Screen title = mc.screen;
+        Supplier<Screen> options = () -> new OptionsScreen(title, mc.options);
+        menu(mc, "options", options.get());
+        cost(mc, "options");
+        menu(mc, "worlds", new SelectWorldScreen(title));
+        menu(mc, "video", new VideoSettingsScreen(title, mc, mc.options));
+        menu(mc, "servers", new JoinMultiplayerScreen(title));
+        run(() -> CreateWorldScreen.openFresh(mc, title));
+        waitFor(() -> mc.screen instanceof CreateWorldScreen, 60);
+        Thread.sleep(600);
+        still("menu-create-world");
+        run(() -> ((CreateWorldScreen) mc.screen).popScreen());
+        Platform.modList(title).ifPresent(list -> {
+            try {
+                menu(mc, "mods", list);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        setting("themedMenus", false);
+        menu(mc, "options-off", options.get());
+        cost(mc, "options-off");
+        setting("themedMenus", true);
+        run(() -> mc.setScreen(title));
+        Thread.sleep(300);
+    }
+
+    private static void menu(Minecraft mc, String name, Screen screen) throws Exception {
+        run(() -> mc.setScreen(screen));
+        Thread.sleep(700);
+        still("menu-" + name);
+    }
+
+    /** The menus of a game in progress: pause, options over the world, tooltips and death. */
+    private static void worldMenus(Minecraft mc) throws Exception {
+        menu(mc, "pause", new PauseScreen(true));
+        check("the pause menu has the panel of the scene", panelBorder(mc) == RULE);
+        setting("themedMenus", false);
+        Thread.sleep(200);
+        still("menu-pause-off");
+        check("themedMenus = false gives it back to the game", panelBorder(mc) != RULE);
+        setting("themedMenus", true);
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 854, 480));
+        Thread.sleep(600);
+        still("menu-pause-small");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        menu(mc, "options-world", new OptionsScreen(new PauseScreen(true), mc.options));
+        run(() -> mc.setScreen(new InventoryScreen(mc.player)));
+        Thread.sleep(300);
+        // the sword, first slot of the hotbar
+        point(mc, (mc.screen.width - 176) / 2.0 + 16, (mc.screen.height - 166) / 2.0 + 150);
+        still("menu-tooltip");
+        setting("themedTooltips", false);
+        Thread.sleep(200);
+        still("menu-tooltip-off");
+        setting("themedTooltips", true);
+        run(() -> mc.setScreen(null));
+        commands(mc.getSingleplayerServer(), "gamerule keepInventory true", "kill @p");
+        waitFor(() -> mc.screen instanceof DeathScreen, 20);
+        Thread.sleep(1500);
+        still("menu-death");
+        run(() -> mc.player.respawn());
+        waitFor(() -> mc.screen == null, 20);
+    }
+
+    /** Colour of the screen where the left border of the pause panel stands. */
+    private static int panelBorder(Minecraft mc) throws Exception {
+        return call(() -> {
+            int left = mc.screen.children().stream().filter(c -> c instanceof AbstractButton).mapToInt(c -> ((AbstractButton) c).getX())
+                    .min().orElseThrow() - 12;
+            int scale = (int) mc.getWindow().getGuiScale();
+            try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+                int abgr = image.getPixelRGBA(left * scale, mc.screen.height / 3 * scale);
+                return (abgr & 0xFF) << 16 | abgr & 0xFF00 | abgr >> 16 & 0xFF;
+            }
+        });
+    }
+
+    /** Changes a setting of the library for the time of the run: a field on Fabric, a value of the config file on NeoForge. */
+    private static void setting(String name, boolean value) throws Exception {
+        Class<?> config = Class.forName("fr.naylek.proscenium.ProsceniumConfig");
+        for (Field field : config.getDeclaredFields()) {
+            if (!field.getName().replace("_", "").equalsIgnoreCase(name)) {
+                continue;
+            }
+            field.setAccessible(true);
+            if (field.getType() == boolean.class) {
+                field.setBoolean(null, value);
+            } else {
+                Object setting = field.get(null);
+                setting.getClass().getMethod("set", Object.class).invoke(setting, value);
+            }
+            return;
+        }
+        throw new IllegalStateException("no setting " + name);
     }
 
     // ------------------------------------------------------------------------------------------------ JSON screens
