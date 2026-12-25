@@ -89,6 +89,7 @@ Every part has a `type`, and accepts `x`, `y` (from the top left of the element,
 | `align` | no | `left` | `left`, `center`, `right`: which end of the text sits at `x` |
 | `wrap` | no | one line | Width, in pixels, at which the text goes to the next line (from 0.7) |
 | `scale` | no | 1 | 0.5 to 4 (from 0.7) |
+| `fit` | no | none | Width, in pixels. A longer text is drawn smaller, down to half its size, then cut with "...". Not with `wrap` (from 0.9) |
 
 ### `bar`
 
@@ -108,7 +109,9 @@ Every part has a `type`, and accepts `x`, `y` (from the top left of the element,
 | `texture` | yes | | `namespace:textures/gui/file.png` |
 | `width`, `height` | yes | | Size drawn |
 | `u`, `v` | no | 0 | Top left of the region in the image |
-| `textureWidth`, `textureHeight` | no | `width`, `height` | Size of the whole image, for sprite sheets |
+| `textureWidth`, `textureHeight` | no | `width`, `height` x `frames` | Size of the whole image, for sprite sheets |
+| `frames` | no | 1 | Animated texture: number of frames, one above the other (from 0.9) |
+| `frameMillis` | no | 100 | Duration of a frame, in milliseconds (from 0.9) |
 
 ### `item`
 
@@ -132,5 +135,6 @@ can place what is not visible right now.
 
 ## Not in this version
 
-Several styles per element, lists and loops, calculations, animations, server data (scoreboard, NBT), images read outside
+Several styles per element, lists and loops, calculations, movements (only in [boss bars and title
+cards](Boss-Bars-and-Title-Cards)), server data (scoreboard, NBT), images read outside
 resource packs, an in-game content editor. For menus with buttons, see [Custom screens](Custom-Screens).

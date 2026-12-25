@@ -2,6 +2,21 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Boss bars** described in JSON, in `assets/<namespace>/proscenium/bossbars/` or `config/proscenium/bossbars/`: a file dresses the bars it matches by name, colour or notches, with the health just lost shown for a moment and a shake on hits. In the column of the game, or in a place of its own that players move with the HUD editor ([guide](docs/wiki/Boss-Bars-and-Title-Cards.md)).
+- **Title cards** described in JSON, in `assets/<namespace>/proscenium/cards/` or `config/proscenium/cards/`: they turn the titles of `/title`, datapacks and servers into animated cards, without Java. Mods show their own with `TitleCards.show`.
+- Movements for their parts: `enter` and `leave`, with a distance, a size, an opacity, a side to be uncovered from, a delay and a length.
+- Everywhere: `fit` on `text` parts, a width that a longer text shrinks to, then is cut; `frames` and `frameMillis` on `image` parts, for animated textures.
+- Client command `/proscenium card <id> [title]`, to try a card.
+- Settings `bossBars` and `titleCards` in `config/proscenium-client.toml`, both on, to give the bars and the titles back to the game.
+- The demo HUD of the showcase comes with a boss bar and a title card.
+- Development: `runCapture -Pmoments` plays the boss bars and the cards only.
+
+### Fixed
+- Custom HUD: a translucent image could be drawn opaque, depending on what the game had drawn before it.
+
 ## [0.8.0] - 2026-12-24
 
 ### Added

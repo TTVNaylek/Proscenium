@@ -541,11 +541,11 @@ public final class Capture {
             }
             files.put(config.resolve(demo.replace("/", "/demo_") + ".json"), text);
             if (demo.startsWith("bossbars")) {
+                String own = "\"anchor\": \"bottom\",\\s*\"y\": -52,";
                 // the bars of the column; what is neither red nor named stays the game's
                 files.put(config.resolve("bossbars/demo_every_boss.json"),
-                        text.replaceFirst("\"width\": 204,", "\"match\": { \"color\": \"red\" }, \"width\": 204,"));
-                files.put(config.resolve("bossbars/demo_own_place.json"), text.replaceFirst("\"width\": 204,",
-                        "\"match\": { \"name\": \"Keeper\" }, \"anchor\": \"bottom\", \"y\": -60, \"width\": 204,"));
+                        text.replaceFirst(own, "\"match\": { \"color\": \"red\" },"));
+                files.put(config.resolve("bossbars/demo_own_place.json"), text.replaceFirst("\"anchor\"", "\"match\": { \"name\": \"Keeper\" }, \"anchor\""));
             } else {
                 files.put(config.resolve("cards/demo_guardian.json"),
                         text.replace("\"titles\": true,", "").replace("\"y\": -56,", "\"y\": 40,"));
@@ -567,9 +567,16 @@ public final class Capture {
         note(String.format(Locale.ROOT, "cost  a dressed boss bar: %.3f ms per frame (%.3f without)", with, before));
         commands(server, "bossbar set check:column value 55");
         frames("bar-hit", 20, 1800);
+        commands(server, "bossbar set check:column visible false", "bossbar add check:keeper \"Keeper\"",
+                "bossbar set check:keeper players @a", "bossbar set check:keeper value 62",
+                "title @a subtitle \"The river is lit for you\"", "title @a title \"Lantern Night\"");
+        Thread.sleep(2000);
+        commands(server, "bossbar set check:keeper value 40");
+        Thread.sleep(450);
+        still("moments-both");
+        commands(server, "title @a clear", "bossbar set check:column visible true");
         commands(server, "bossbar add check:game \"Nobody dresses me\"", "bossbar set check:game players @a",
-                "bossbar set check:game value 70", "bossbar add check:keeper \"Keeper\"", "bossbar set check:keeper players @a",
-                "bossbar set check:keeper value 40",
+                "bossbar set check:game value 70",
                 "bossbar add check:second \"A second warden with a name far too long for the width of its bar\"",
                 "bossbar set check:second color red", "bossbar set check:second players @a", "bossbar set check:second value 80");
         Thread.sleep(1800);

@@ -1,6 +1,8 @@
 {
   "version": 1,
   "name": "Every boss",
+  "anchor": "bottom",
+  "y": -52,
   "width": 204,
   "height": 26,
   "shake": 2,

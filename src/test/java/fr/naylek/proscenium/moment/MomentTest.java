@@ -210,6 +210,7 @@ class MomentTest {
         Path showcase = Path.of("src/main/resources/assets/proscenium/showcase");
         BarFile bar = BarFile.parse(Files.readString(showcase.resolve("bossbars/every_boss.json")), "n", KNOWN);
         assertEquals(BarFile.Match.ALL, bar.match());
+        assertEquals(Anchor.BOTTOM, bar.placement().anchor());
         CardFile card = CardFile.parse(Files.readString(showcase.resolve("cards/every_title.json")), "n", KNOWN);
         assertTrue(card.titles().all());
         BarFile.parse(Files.readString(Path.of("docs/examples/bossbars/wither.json")), "n", KNOWN);
