@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.9.0] - 2026-12-25
 
 ### Added
 - **Boss bars** described in JSON, in `assets/<namespace>/proscenium/bossbars/` or `config/proscenium/bossbars/`: a file dresses the bars it matches by name, colour or notches, with the health just lost shown for a moment and a shake on hits. In the column of the game, or in a place of its own that players move with the HUD editor ([guide](docs/wiki/Boss-Bars-and-Title-Cards.md)).
