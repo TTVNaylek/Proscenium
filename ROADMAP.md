@@ -14,7 +14,7 @@ A feature enters the library once it has proven itself in a real mod and has not
 | 0.6 | Showcase and modpacks | Six showcase scenes to use as templates, title screen chosen in the config file without Java, column on the left, centre or right, custom HUD elements that replace the vanilla parts they stand for | published (2026-12-15) |
 | 0.7 | Custom screens | Panels and buttons described in JSON (command, link, open a screen, close) and one-line text fields, opened by a key or a command; developers add their own actions ([spec](docs/specs/0.7-custom-screens.md)) | published (2026-12-24) |
 | 0.8 | Themed menus | Pause menu, menu sub-screens, tooltips, panels and widgets sharing the title theme; scrolling lists and items given by a variable in custom screens ([spec](docs/specs/0.8-themed-menus.md)) | published (2026-12-24) |
-| 0.9 | Big moments | Animated title cards and boss bars | planned |
+| 0.9 | Big moments | Animated title cards and boss bars, described in JSON ([spec](docs/specs/0.9-big-moments.md)) | in progress |
 | 0.10 | Choices and voices | Card picking screen, speech bubbles above characters | planned |
 | 0.11 | Books | Illustrated journal screens with animated pages | planned |
 | 0.12 | Sound | Menu music and interface sounds described by the theme | planned |
