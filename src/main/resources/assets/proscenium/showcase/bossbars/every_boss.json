@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Every boss",
+  "width": 204,
+  "height": 26,
+  "shake": 2,
+  "parts": [
+    {
+      "type": "text",
+      "x": 102,
+      "y": 1,
+      "text": "{boss:name}",
+      "color": "FFE2A0",
+      "align": "center",
+      "fit": 150,
+      "enter": { "opacity": 0, "y": 4, "delay": 8, "ticks": 8 },
+      "leave": { "opacity": 0, "ticks": 8 }
+    },
+    {
+      "type": "text",
+      "x": 196,
+      "y": 3,
+      "text": "{boss:percent}%",
+      "color": "D8B0A0",
+      "align": "right",
+      "scale": 0.75,
+      "enter": { "opacity": 0, "delay": 12, "ticks": 8 },
+      "leave": { "opacity": 0, "ticks": 8 }
+    },
+    {
+      "type": "bar",
+      "x": 10,
+      "y": 15,
+      "width": 184,
+      "height": 7,
+      "value": "boss:trail",
+      "max": 1,
+      "color": "FFE9B8",
+      "background": "E0140C1C",
+      "enter": { "reveal": "center", "ticks": 14 },
+      "leave": { "reveal": "center", "ticks": 12 }
+    },
+    {
+      "type": "bar",
+      "x": 10,
+      "y": 15,
+      "width": 184,
+      "height": 7,
+      "value": "boss:progress",
+      "max": 1,
+      "texture": "proscenium:textures/showcase/hud/boss_fill.png",
+      "enter": { "reveal": "left", "delay": 8, "ticks": 20 },
+      "leave": { "reveal": "center", "ticks": 12 }
+    },
+    {
+      "type": "bar",
+      "x": 10,
+      "y": 15,
+      "width": 184,
+      "height": 7,
+      "value": "boss:progress",
+      "max": 1,
+      "color": "80FFFFFF",
+      "when": { "var": "boss:hit", "above": 0.7 }
+    },
+    {
+      "type": "image",
+      "x": 0,
+      "y": 11,
+      "width": 204,
+      "height": 15,
+      "texture": "proscenium:textures/showcase/hud/boss_frame.png",
+      "enter": { "reveal": "center", "ticks": 14 },
+      "leave": { "reveal": "center", "ticks": 12 }
+    }
+  ]
+}

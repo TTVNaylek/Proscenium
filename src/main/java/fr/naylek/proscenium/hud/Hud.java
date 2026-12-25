@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import fr.naylek.proscenium.moment.BossBars;
 import fr.naylek.proscenium.platform.Platform;
 import java.io.IOException;
 import java.io.InputStream;
@@ -123,7 +124,8 @@ public final class Hud {
      * @return true if at least one element is described by a file
      */
     public static boolean hasFileElements() {
-        return fromFiles.keySet().stream().anyMatch(id -> !id.getPath().startsWith("demo_"));
+        return BossBars.hasFiles() || fromFiles.keySet().stream()
+                .anyMatch(id -> !id.getPath().substring(id.getPath().lastIndexOf('/') + 1).startsWith("demo_"));
     }
 
     private static List<HudElement> all() {

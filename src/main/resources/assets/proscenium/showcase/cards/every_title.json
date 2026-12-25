@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Every title",
+  "titles": true,
+  "anchor": "center",
+  "y": -56,
+  "width": 280,
+  "height": 58,
+  "hold": 60,
+  "sample": { "title": "Lantern Night", "subtitle": "The river is lit for you" },
+  "parts": [
+    {
+      "type": "image",
+      "x": 0,
+      "y": 0,
+      "width": 280,
+      "height": 58,
+      "texture": "proscenium:textures/showcase/hud/card_band.png",
+      "enter": { "reveal": "center", "opacity": 0, "ticks": 12 },
+      "leave": { "opacity": 0, "delay": 4, "ticks": 12 }
+    },
+    {
+      "type": "text",
+      "x": 140,
+      "y": 9,
+      "text": "{card:title}",
+      "color": "FFE2A0",
+      "align": "center",
+      "scale": 2,
+      "fit": 250,
+      "enter": { "y": -10, "opacity": 0, "delay": 5, "ticks": 12 },
+      "leave": { "y": -6, "opacity": 0, "ticks": 10 }
+    },
+    {
+      "type": "image",
+      "x": 30,
+      "y": 30,
+      "width": 220,
+      "height": 9,
+      "texture": "proscenium:textures/showcase/hud/card_line.png",
+      "enter": { "reveal": "center", "delay": 3, "ticks": 18 },
+      "leave": { "reveal": "center", "ticks": 12 }
+    },
+    {
+      "type": "image",
+      "x": 133,
+      "y": 27,
+      "width": 15,
+      "height": 15,
+      "texture": "proscenium:textures/showcase/hud/card_gem.png",
+      "frames": 8,
+      "frameMillis": 110,
+      "enter": { "opacity": 0, "delay": 2, "ticks": 8 },
+      "leave": { "opacity": 0, "ticks": 10 }
+    },
+    {
+      "type": "text",
+      "x": 140,
+      "y": 44,
+      "text": "{card:subtitle}",
+      "color": "F0C8B0",
+      "align": "center",
+      "fit": 250,
+      "enter": { "y": 8, "opacity": 0, "delay": 11, "ticks": 12 },
+      "leave": { "y": 5, "opacity": 0, "ticks": 10 }
+    }
+  ]
+}

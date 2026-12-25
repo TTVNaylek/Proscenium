@@ -4,7 +4,9 @@ import com.google.gson.Gson;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.naylek.proscenium.TitleScreens;
 import fr.naylek.proscenium.hud.custom.CustomHud;
+import fr.naylek.proscenium.hud.Hud;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
+import fr.naylek.proscenium.moment.TitleCards;
 import fr.naylek.proscenium.platform.Platform;
 import fr.naylek.proscenium.screen.ActionSpec;
 import fr.naylek.proscenium.screen.ScreenActions;
@@ -20,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -173,6 +176,11 @@ public final class Capture {
             menus(mc);
             enterWorld(mc);
             worldMenus(mc);
+            return;
+        }
+        if (Boolean.getBoolean("proscenium.capture.moments")) {
+            enterWorld(mc);
+            moments(mc);
             return;
         }
         Index index = index(mc);
@@ -506,7 +514,143 @@ public final class Capture {
         run(() -> mc.setScreen(null));
         Thread.sleep(800);
         screens(mc);
+        moments(mc);
         worldMenus(mc);
+    }
+
+    // ------------------------------------------------------------------------------------------------ boss bars and cards
+    private static ResourceLocation custom(String path) {
+        return ResourceLocation.fromNamespaceAndPath("custom", path);
+    }
+
+    /** Whether an element of the HUD has something to show. */
+    private static boolean there(Minecraft mc, String element) throws Exception {
+        return call(() -> Hud.bounds(custom(element), mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight())
+                .isPresent());
+    }
+
+    /** Files of this part only, next to the demonstration ones of the showcase. */
+    private static void moments(Minecraft mc) throws Exception {
+        IntegratedServer server = mc.getSingleplayerServer();
+        Path config = mc.gameDirectory.toPath().resolve("config/proscenium");
+        Map<Path, String> files = new java.util.LinkedHashMap<>();
+        for (String demo : List.of("bossbars/every_boss", "cards/every_title")) {
+            String text;
+            try (var in = mc.getResourceManager().open(ResourceLocation.fromNamespaceAndPath("proscenium", "showcase/" + demo + ".json"))) {
+                text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+            files.put(config.resolve(demo.replace("/", "/demo_") + ".json"), text);
+            if (demo.startsWith("bossbars")) {
+                // the bars of the column; what is neither red nor named stays the game's
+                files.put(config.resolve("bossbars/demo_every_boss.json"),
+                        text.replaceFirst("\"width\": 204,", "\"match\": { \"color\": \"red\" }, \"width\": 204,"));
+                files.put(config.resolve("bossbars/demo_own_place.json"), text.replaceFirst("\"width\": 204,",
+                        "\"match\": { \"name\": \"Keeper\" }, \"anchor\": \"bottom\", \"y\": -60, \"width\": 204,"));
+            } else {
+                files.put(config.resolve("cards/demo_guardian.json"),
+                        text.replace("\"titles\": true,", "").replace("\"y\": -56,", "\"y\": 40,"));
+            }
+        }
+        files.put(config.resolve("bossbars/demo_wrong.json"), "{\"version\":1,\"width\":9,\"height\":9,\"y\":4,\"parts\":[]}");
+        for (var file : files.entrySet()) {
+            Files.createDirectories(file.getKey().getParent());
+            Files.writeString(file.getKey(), file.getValue());
+        }
+        run(() -> CustomHud.reload(mc.getResourceManager()));
+
+        double before = frameCost(mc, null);
+        commands(server, "bossbar add check:column \"Ancient Warden\"", "bossbar set check:column color red",
+                "bossbar set check:column players @a", "bossbar set check:column value 100");
+        frames("bar-enter", 20, 1600);
+        still("bar-column");
+        double with = frameCost(mc, null);
+        note(String.format(Locale.ROOT, "cost  a dressed boss bar: %.3f ms per frame (%.3f without)", with, before));
+        commands(server, "bossbar set check:column value 55");
+        frames("bar-hit", 20, 1800);
+        commands(server, "bossbar add check:game \"Nobody dresses me\"", "bossbar set check:game players @a",
+                "bossbar set check:game value 70", "bossbar add check:keeper \"Keeper\"", "bossbar set check:keeper players @a",
+                "bossbar set check:keeper value 40",
+                "bossbar add check:second \"A second warden with a name far too long for the width of its bar\"",
+                "bossbar set check:second color red", "bossbar set check:second players @a", "bossbar set check:second value 80");
+        Thread.sleep(1800);
+        still("bar-four");
+        check("a bar with an anchor is an element of the HUD", there(mc, "bossbar/demo_own_place"));
+        check("a wrong boss bar file only drops itself", !there(mc, "bossbar/demo_wrong"));
+        setting("bossBars", false);
+        Thread.sleep(300);
+        still("bar-off");
+        check("bossBars = false gives the bars back to the game", !there(mc, "bossbar/demo_own_place"));
+        setting("bossBars", true);
+        commands(server, "bossbar remove check:game", "bossbar remove check:second", "bossbar remove check:keeper");
+        Thread.sleep(1500);
+        check("a bar that is gone leaves its place", !there(mc, "bossbar/demo_own_place"));
+        commands(server, "bossbar remove check:column");
+        frames("bar-leave", 20, 900);
+        still("bar-gone");
+        // a real boss: its name is a translation key, whatever the language
+        Files.writeString(config.resolve("bossbars/demo_own_place.json"), files.get(config.resolve("bossbars/demo_own_place.json"))
+                .replace("Keeper", "entity.minecraft.wither"));
+        run(() -> CustomHud.reload(mc.getResourceManager()));
+        commands(server, "difficulty easy", "execute at @p run summon minecraft:wither ~20 ~2 ~ {NoAI:1b}");
+        Thread.sleep(2500);
+        check("the wither is known by its key", there(mc, "bossbar/demo_own_place"));
+        still("bar-wither");
+        commands(server, "tp @e[type=minecraft:wither] ~ -200 ~", "kill @e[type=minecraft:wither]", "difficulty peaceful");
+        Thread.sleep(1500);
+
+        // the titles of the game
+        commands(server, "title @a times 10 50 15", "title @a subtitle \"The river is lit for you\"",
+                "title @a title \"Lantern Night\"");
+        frames("card-enter", 20, 1300);
+        check("a title of the game becomes a card", there(mc, "card/demo_every_title") && call(TitleCards::replacesTitle));
+        still("card-title");
+        note(String.format(Locale.ROOT, "cost  a title card: %.3f ms per frame", frameCost(mc, null)));
+        frames("card-leave", 20, 2600);
+        check("the card goes away with the title", !there(mc, "card/demo_every_title"));
+        commands(server, "title @a subtitle \"\"", "title @a title \"First\"");
+        Thread.sleep(700);
+        commands(server, "title @a title \"A second title, much longer than the first one and than the card\"");
+        Thread.sleep(1000);
+        still("card-second");
+        commands(server, "title @a clear");
+        Thread.sleep(200);
+        check("/title clear removes the card", !there(mc, "card/demo_every_title"));
+        commands(server, "title @a reset");
+        // the cards of a mod
+        run(() -> {
+            TitleCards.show(custom("demo_guardian"), Component.literal("The Warden"), Component.literal("Keeper of the gate"));
+            TitleCards.show(custom("demo_guardian"), Component.literal("And then"), null);
+            TitleCards.show(custom("nothing_here"), Component.literal("?"), null);
+        });
+        Thread.sleep(1800);
+        check("a mod shows its card", there(mc, "card/demo_guardian") && !call(TitleCards::replacesTitle));
+        still("card-java");
+        Thread.sleep(4500);
+        check("the next card follows", there(mc, "card/demo_guardian"));
+        still("card-java-next");
+        run(() -> TitleCards.clear(custom("demo_guardian")));
+        check("a mod takes its cards away", !there(mc, "card/demo_guardian"));
+        run(() -> mc.player.connection.sendCommand("proscenium card custom:demo_guardian From the command"));
+        Thread.sleep(1200);
+        still("card-command");
+        run(() -> TitleCards.clear(custom("demo_guardian")));
+        setting("titleCards", false);
+        run(() -> TitleCards.show(custom("demo_guardian"), Component.literal("The Warden"), Component.literal("Keeper of the gate")));
+        Thread.sleep(900);
+        check("titleCards = false gives the titles back to the game", !call(TitleCards::replacesTitle)
+                && !there(mc, "card/demo_guardian"));
+        still("card-off");
+        setting("titleCards", true);
+        commands(server, "title @a clear");
+
+        run(() -> HudEditorScreen.open(null, null));
+        Thread.sleep(1200);
+        still("moments-editor");
+        run(() -> mc.setScreen(null));
+        for (Path file : files.keySet()) {
+            Files.deleteIfExists(file);
+        }
+        run(() -> CustomHud.reload(mc.getResourceManager()));
     }
 
     // ------------------------------------------------------------------------------------------------ themed menus
@@ -818,6 +962,7 @@ public final class Capture {
      * Cost of one frame of a screen: the game caps menus at 60 FPS, so the frame rate says nothing. The screen is drawn
      * 240 more times in a row, each time waiting for the graphics card to finish, and the median is kept.
      */
+    /** Drawing of a screen, or of the whole HUD without one. */
     private static double frameCost(Minecraft mc, Screen screen) throws Exception {
         return call(() -> {
             double[] millis = new double[240];
@@ -825,7 +970,11 @@ public final class Capture {
                 GL11.glFinish();
                 long start = System.nanoTime();
                 GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-                screen.render(graphics, screen.width / 3 + i % 40, screen.height / 2, 0F);
+                if (screen == null) {
+                    mc.gui.render(graphics, mc.getTimer());
+                } else {
+                    screen.render(graphics, screen.width / 3 + i % 40, screen.height / 2, 0F);
+                }
                 graphics.flush();
                 RenderSystem.disableScissor();
                 GL11.glFinish();

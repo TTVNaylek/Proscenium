@@ -31,6 +31,8 @@ public final class ProsceniumConfig {
     private static String titleScreen = "";
     private static boolean themedMenus = true;
     private static boolean themedTooltips = true;
+    private static boolean bossBars = true;
+    private static boolean titleCards = true;
 
     private ProsceniumConfig() {}
 
@@ -55,6 +57,10 @@ public final class ProsceniumConfig {
                         themedMenus = Boolean.parseBoolean(found.group(3));
                     } else if (found.group(1).equals("themedTooltips")) {
                         themedTooltips = Boolean.parseBoolean(found.group(3));
+                    } else if (found.group(1).equals("bossBars")) {
+                        bossBars = Boolean.parseBoolean(found.group(3));
+                    } else if (found.group(1).equals("titleCards")) {
+                        titleCards = Boolean.parseBoolean(found.group(3));
                         complete = true;
                     }
                 } else if (found.group(1).equals("showcase")) {
@@ -91,7 +97,12 @@ public final class ProsceniumConfig {
                 themedMenus = %s
                 #Let the title theme colour the tooltips.
                 themedTooltips = %s
-                """.formatted(showcase.name(), hudSources, titleScreen, themedMenus, themedTooltips);
+                #Let the files of mods, resource packs and the config folder dress the boss bars.
+                bossBars = %s
+                #Let those files dress the big titles, and show the cards of mods. Off: the titles of the game.
+                titleCards = %s
+                """.formatted(showcase.name(), hudSources, titleScreen, themedMenus, themedTooltips, bossBars,
+                titleCards);
         try {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), text, StandardCharsets.UTF_8);
@@ -130,6 +141,24 @@ public final class ProsceniumConfig {
 
     static boolean themedTooltips() {
         return themedTooltips;
+    }
+
+    /**
+     * Whether files may dress the boss bars.
+     *
+     * @return the setting
+     */
+    public static boolean bossBars() {
+        return bossBars;
+    }
+
+    /**
+     * Whether title cards are shown.
+     *
+     * @return the setting
+     */
+    public static boolean titleCards() {
+        return titleCards;
     }
 
     static void hideShowcase() {

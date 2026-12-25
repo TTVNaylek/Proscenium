@@ -69,6 +69,8 @@ neoForge {
             systemProperty 'proscenium.capture.screens', project.hasProperty('screens').toString()
             // ./gradlew runCapture -Pmenus: only the menus of the game
             systemProperty 'proscenium.capture.menus', project.hasProperty('menus').toString()
+            // ./gradlew runCapture -Pmoments: only the boss bars and the title cards
+            systemProperty 'proscenium.capture.moments', project.hasProperty('moments').toString()
             programArguments.addAll '--width', '1280', '--height', '720'
         }
     }

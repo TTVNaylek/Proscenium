@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "Wither",
+  "match": { "name": "entity.minecraft.wither" },
+  "width": 200,
+  "height": 20,
+  "shake": 2,
+  "parts": [
+    { "type": "item", "x": 0, "y": 2, "item": "minecraft:wither_skeleton_skull", "enter": { "scale": 0, "ticks": 12 } },
+    { "type": "text", "x": 20, "y": 0, "text": "{boss:name}", "color": "E6DCC8", "fit": 140 },
+    { "type": "text", "x": 200, "y": 0, "text": "{boss:percent}%", "color": "9C8F76", "align": "right" },
+    { "type": "bar", "x": 20, "y": 11, "width": 180, "height": 6, "value": "boss:trail", "max": 1,
+      "color": "F0E0B0", "background": "C0100C10", "enter": { "reveal": "left", "ticks": 16 } },
+    { "type": "bar", "x": 20, "y": 11, "width": 180, "height": 6, "value": "boss:progress", "max": 1, "color": "8A6BD0",
+      "when": { "var": "boss:progress", "above": 0.5 }, "enter": { "reveal": "left", "ticks": 16 } },
+    { "type": "bar", "x": 20, "y": 11, "width": 180, "height": 6, "value": "boss:progress", "max": 1, "color": "D0453A",
+      "when": { "not": { "var": "boss:progress", "above": 0.5 } } }
+  ]
+}

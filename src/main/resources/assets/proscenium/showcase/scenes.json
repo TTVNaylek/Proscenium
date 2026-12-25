@@ -19,5 +19,11 @@
     "performance",
     "vials",
     "vitals"
+  ],
+  "demoBossBars": [
+    "every_boss"
+  ],
+  "demoCards": [
+    "every_title"
   ]
 }

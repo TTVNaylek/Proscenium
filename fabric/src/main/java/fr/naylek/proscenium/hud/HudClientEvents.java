@@ -2,6 +2,8 @@ package fr.naylek.proscenium.hud;
 
 import fr.naylek.proscenium.MenuTheme;
 import fr.naylek.proscenium.hud.custom.CustomHud;
+import fr.naylek.proscenium.moment.BossBars;
+import fr.naylek.proscenium.moment.TitleCards;
 import fr.naylek.proscenium.screen.ScreenFiles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -18,7 +20,10 @@ public final class HudClientEvents {
 
     /** Registers the drawing, the reloading of layout files and the announcements. */
     public static void register() {
-        HudRenderCallback.EVENT.register((graphics, delta) -> Hud.render(graphics, delta.getGameTimeDeltaPartialTick(false)));
+        HudRenderCallback.EVENT.register((graphics, delta) -> {
+            Hud.render(graphics, delta.getGameTimeDeltaPartialTick(false));
+            BossBars.renderLeaving(graphics);
+        });
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
@@ -36,8 +41,14 @@ public final class HudClientEvents {
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             if (!minecraft.isPaused()) {
                 Announcer.tickAll();
+                BossBars.tick();
+                TitleCards.tick();
             }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> Announcer.clearAll());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
+            Announcer.clearAll();
+            BossBars.clear();
+            TitleCards.clearAll();
+        });
     }
 }
