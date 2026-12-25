@@ -40,6 +40,8 @@ message, draw it with an element of your own, shown while `current()` has someth
 `entrance` and `opacity` drive the animation; `waitWhile` holds messages back behind a loading overlay. Keep one element
 per announcer: players then place and style each kind separately.
 
+From 0.9, [title cards](https://github.com/TTVNaylek/Proscenium/blob/main/docs/wiki/Boss-Bars-and-Title-Cards.md) do this without any drawing code: the look is a JSON file.
+
 ### Layouts
 
 Each field comes from the first of: the player's file, `assets/<modid>/ui/hud.json` (yours or a resource pack's), the

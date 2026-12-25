@@ -84,6 +84,7 @@ loom {
             property 'proscenium.capture', file('build/capture').absolutePath
             property 'proscenium.capture.screens', project.hasProperty('screens').toString()
             property 'proscenium.capture.menus', project.hasProperty('menus').toString()
+            property 'proscenium.capture.moments', project.hasProperty('moments').toString()
             programArgs '--width', '1280', '--height', '720'
         }
     }

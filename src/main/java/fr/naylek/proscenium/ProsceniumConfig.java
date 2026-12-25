@@ -43,6 +43,14 @@ public final class ProsceniumConfig {
             .comment("Let the title theme colour the tooltips.")
             .define("themedTooltips", true);
 
+    private static final ModConfigSpec.BooleanValue BOSS_BARS = BUILDER
+            .comment("Let the files of mods, resource packs and the config folder dress the boss bars.")
+            .define("bossBars", true);
+
+    private static final ModConfigSpec.BooleanValue TITLE_CARDS = BUILDER
+            .comment("Let those files dress the big titles, and show the cards of mods. Off: the titles of the game.")
+            .define("titleCards", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     /** Theme chosen by the modpack, empty if none or not a valid resource location. */
@@ -71,6 +79,24 @@ public final class ProsceniumConfig {
 
     static boolean themedTooltips() {
         return SPEC.isLoaded() && THEMED_TOOLTIPS.get();
+    }
+
+    /**
+     * Whether files may dress the boss bars.
+     *
+     * @return the setting
+     */
+    public static boolean bossBars() {
+        return SPEC.isLoaded() && BOSS_BARS.get();
+    }
+
+    /**
+     * Whether title cards are shown.
+     *
+     * @return the setting
+     */
+    public static boolean titleCards() {
+        return SPEC.isLoaded() && TITLE_CARDS.get();
     }
 
     static void hideShowcase() {

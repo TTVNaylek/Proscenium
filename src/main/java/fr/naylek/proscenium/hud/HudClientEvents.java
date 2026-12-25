@@ -2,14 +2,18 @@ package fr.naylek.proscenium.hud;
 
 import fr.naylek.proscenium.MenuTheme;
 import fr.naylek.proscenium.hud.custom.CustomHud;
+import fr.naylek.proscenium.moment.BossBars;
+import fr.naylek.proscenium.moment.TitleCards;
 import fr.naylek.proscenium.screen.ScreenFiles;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -34,7 +38,10 @@ public final class HudClientEvents {
      */
     public static void register(IEventBus modBus) {
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.CROSSHAIR, Hud.LAYER,
-                (graphics, delta) -> Hud.render(graphics, delta.getGameTimeDeltaPartialTick(false))));
+                (graphics, delta) -> {
+                    Hud.render(graphics, delta.getGameTimeDeltaPartialTick(false));
+                    BossBars.renderLeaving(graphics);
+                }));
         modBus.addListener((RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((ResourceManagerReloadListener) manager -> {
                     Hud.reload();
@@ -45,13 +52,28 @@ public final class HudClientEvents {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             if (!Minecraft.getInstance().isPaused()) {
                 Announcer.tickAll();
+                BossBars.tick();
+                TitleCards.tick();
             }
         });
-        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> Announcer.clearAll());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
+            Announcer.clearAll();
+            BossBars.clear();
+            TitleCards.clearAll();
+        });
+        // last, so that a mod drawing its own bar goes first: one that is already cancelled does not come here
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (CustomizeGuiOverlayEvent.BossEventProgress event) -> {
+            int height = BossBars.dress(event.getGuiGraphics(), event.getBossEvent(), event.getY());
+            if (height >= 0) {
+                event.setIncrement(height);
+                event.setCanceled(true);
+            }
+        });
         // the game leaves out the parts of its HUD that a shown element replaces
         NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre event) -> {
             String part = VANILLA.get(event.getName());
-            if (part != null && Hud.hides(part)) {
+            if (part != null && Hud.hides(part)
+                    || event.getName().equals(VanillaGuiLayers.TITLE) && TitleCards.replacesTitle()) {
                 event.setCanceled(true);
             }
         });

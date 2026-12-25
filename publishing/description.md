@@ -31,7 +31,7 @@ in the centre or on the right.
 
 One file adds an element made of texts, bars, images and items: position, biome, time, armour left, a warning when health
 is low. Players move, resize or hide every element from an in-game editor (**F7**), and their layout is saved. Click
-**Try the demo HUD** in the showcase to get eleven ready-made files to study.
+**Try the demo HUD** in the showcase to get ready-made files to study.
 
 ![Demo HUD](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/8-json-hud.png)
 
@@ -41,6 +41,13 @@ Pause, options, world list, death screen and tooltips take the look of your titl
 buttons, your colours. Players can turn it off in the config file.
 
 ![Themed menus](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/13-themed-menus.png)
+
+## Boss bars and big titles
+
+One file dresses the bars of the bosses you choose: the dragon, the wither, the raids, the bosses of other mods. Another turns the
+titles of `/title`, of datapacks and of servers into animated cards. Texts slide in, frames open, lost health lingers for a moment.
+
+![A boss bar and a title card](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/15-big-moments.png)
 
 ## Menus with buttons, in JSON too
 

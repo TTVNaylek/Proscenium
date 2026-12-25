@@ -6,12 +6,11 @@ import com.google.gson.JsonObject;
 import fr.naylek.proscenium.format.Condition;
 import fr.naylek.proscenium.format.FormatException;
 import fr.naylek.proscenium.format.Json;
+import fr.naylek.proscenium.format.Layout;
 import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.format.Part;
-import fr.naylek.proscenium.hud.Anchor;
 import fr.naylek.proscenium.hud.VanillaParts;
 import fr.naylek.proscenium.hud.Placement;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,9 +19,7 @@ import net.minecraft.network.chat.Component;
 /** The content of one element file. */
 record Definition(Component name, Placement placement, boolean enlarge, int width, int height, Condition when,
         List<Part> parts, Set<String> replaces) {
-    static final String MODEL = "custom";
     private static final int VERSION = 1;
-    private static final int PARTS = 64;
 
     /**
      * @param text     content of the file
@@ -32,39 +29,13 @@ record Definition(Component name, Placement placement, boolean enlarge, int widt
      */
     static Definition parse(String text, String fallback, Names known) {
         JsonObject json = Json.root(text, VERSION);
-        Anchor anchor = Json.anchor(json, "", "top_left");
-        float scale = 1F;
-        if (json.has("scale")) {
-            JsonElement value = json.get("scale");
-            if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
-                throw new FormatException("scale", "expected a number");
-            }
-            scale = Math.clamp(value.getAsFloat(), Placement.MIN_SCALE, Placement.MAX_SCALE);
-        }
-        Placement placement = new Placement(anchor, Json.integer(json, "", "x", 0), Json.integer(json, "", "y", 0), scale,
-                MODEL, Json.bool(json, "", "visible", true));
-        int width = Json.integer(json, "", "width");
-        int height = Json.integer(json, "", "height");
-        if (width <= 0 || height <= 0) {
-            throw new FormatException(width <= 0 ? "width" : "height", "must be above zero");
-        }
-        if (!(json.get("parts") instanceof JsonArray list) || list.isEmpty() || list.size() > PARTS) {
-            throw new FormatException("parts", "a list of 1 to " + PARTS + " parts");
-        }
-        List<Part> parts = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) {
-            if (!(list.get(i) instanceof JsonObject part)) {
-                throw new FormatException("parts[" + i + "]", "expected an object");
-            }
-            Part read = Part.parse("parts[" + i + "]", part, known);
-            if (read.hover() != null) {
-                throw new FormatException("parts[" + i + "].tooltip", "only in custom screens: the HUD has no pointer");
-            }
-            parts.add(read);
-        }
+        Placement placement = Layout.placement(json, "top_left");
+        int width = Layout.size(json, "width");
+        int height = Layout.size(json, "height");
+        List<Part> parts = Layout.parts(json, (where, part) -> Layout.hudPart(where, part, known));
         Condition when = json.has("when") ? Condition.parse("when", json.get("when"), known) : Condition.ALWAYS;
         return new Definition(Json.name(json, fallback), placement, Json.bool(json, "", "enlarge", false), width, height, when,
-                List.copyOf(parts), replaces(json));
+                parts, replaces(json));
     }
 
     /** Parts of the vanilla HUD the element stands in for. */

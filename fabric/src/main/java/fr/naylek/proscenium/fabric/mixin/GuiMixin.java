@@ -2,6 +2,7 @@ package fr.naylek.proscenium.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import fr.naylek.proscenium.hud.Hud;
+import fr.naylek.proscenium.moment.TitleCards;
 import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -58,6 +59,13 @@ public class GuiMixin {
     @Inject(method = "renderItemHotbar", at = @At("HEAD"), cancellable = true)
     private void proscenium$hotbar(CallbackInfo info) {
         cancel("hotbar", info);
+    }
+
+    @Inject(method = "renderTitle", at = @At("HEAD"), cancellable = true)
+    private void proscenium$title(CallbackInfo info) {
+        if (TitleCards.replacesTitle()) {
+            info.cancel();
+        }
     }
 
     @ModifyExpressionValue(method = "renderPlayerHealth", at = @At(value = "INVOKE",

@@ -2,6 +2,6 @@
   "required": true,
   "package": "fr.naylek.proscenium.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GuiMixin", "MinecraftMixin"],
+  "client": ["BossHealthOverlayMixin", "GuiMixin", "MinecraftMixin"],
   "injectors": { "defaultRequire": 1 }
 }

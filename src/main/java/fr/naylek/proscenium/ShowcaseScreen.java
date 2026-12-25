@@ -40,7 +40,19 @@ final class ShowcaseScreen extends ThemedTitleScreen {
     private static long noticeUntil;
 
     /** Content of {@code scenes.json}. */
-    private record Index(List<String> scenes, List<String> demoHud) {}
+    private record Index(List<String> scenes, List<String> demoHud, List<String> demoBossBars, List<String> demoCards) {
+        /** The demonstration files: folder in the showcase, folder in the config, names. */
+        private List<Demo> demo() {
+            return List.of(new Demo("hud", "elements", demoHud), new Demo("bossbars", "bossbars", demoBossBars),
+                    new Demo("cards", "cards", demoCards));
+        }
+    }
+
+    private record Demo(String from, String to, List<String> names) {
+        private Path target(String name) {
+            return Platform.configDir().resolve("proscenium").resolve(to).resolve(DEMO_PREFIX + name + ".json");
+        }
+    }
 
     private final Index index;
     /** Screen to go back to when opened from the mod list; {@code null} when it replaces the title screen. */
@@ -197,39 +209,39 @@ final class ShowcaseScreen extends ThemedTitleScreen {
         }
     }
 
-    private static Path elements() {
-        return Platform.configDir().resolve("proscenium").resolve("elements");
-    }
-
     private boolean demoHudInstalled() {
         return index.demoHud() != null && !index.demoHud().isEmpty()
-                && Files.exists(elements().resolve(DEMO_PREFIX + index.demoHud().get(0) + ".json"));
+                && Files.exists(index.demo().get(0).target(index.demoHud().get(0)));
     }
 
-    /** Copies the demonstration elements to the config folder, where a pack maker would put theirs, or removes them. */
+    /** Copies the demonstration files to the config folder, where a pack maker would put theirs, or removes them. */
     private void toggleDemoHud() {
         if (index.demoHud() == null) {
             return;
         }
         boolean remove = demoHudInstalled();
+        int count = 0;
         try {
-            Files.createDirectories(elements());
-            for (String name : index.demoHud()) {
-                Path target = elements().resolve(DEMO_PREFIX + name + ".json");
-                if (remove) {
-                    Files.deleteIfExists(target);
-                    continue;
-                }
-                Optional<Resource> source = minecraft.getResourceManager().getResource(file("hud/" + name));
-                if (source.isPresent()) {
-                    try (var in = source.get().open()) {
-                        Files.write(target, in.readAllBytes());
+            for (Demo demo : index.demo()) {
+                for (String name : demo.names() == null ? List.<String>of() : demo.names()) {
+                    Path target = demo.target(name);
+                    count++;
+                    if (remove) {
+                        Files.deleteIfExists(target);
+                        continue;
+                    }
+                    Files.createDirectories(target.getParent());
+                    Optional<Resource> source = minecraft.getResourceManager().getResource(file(demo.from() + "/" + name));
+                    if (source.isPresent()) {
+                        try (var in = source.get().open()) {
+                            Files.write(target, in.readAllBytes());
+                        }
                     }
                 }
             }
             CustomHud.reload(minecraft.getResourceManager());
             say(Component.translatable(remove ? "proscenium.showcase.hud.removed" : "proscenium.showcase.hud.installed",
-                    index.demoHud().size()));
+                    count));
         } catch (IOException e) {
             LOGGER.error("Could not change the demonstration HUD", e);
             say(Component.translatable("proscenium.hud.save_failed", String.valueOf(e.getMessage())));

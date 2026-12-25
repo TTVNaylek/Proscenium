@@ -131,6 +131,7 @@ def main():
     save(shot("screen-camp"), GALLERY / "12-json-menu.png")
     save(menus(), GALLERY / "13-themed-menus.png")
     save(menus().resize((1288, 725), Image.LANCZOS), ROOT / "docs" / "themed-menus.png")
+    save(shot("moments-both"), GALLERY / "15-big-moments.png")
     save(shot("template-export"), GALLERY / "x-template-export.png")
     gif()
 
@@ -145,6 +146,7 @@ def main():
     save(shot("screen-camp").crop((380, 164, 900, 556)), WIKI / "custom-screen-camp.png")
     save(shot("screen-letter").crop((380, 230, 900, 490)), WIKI / "custom-screen-input.png")
     save(shot("screen-shop").crop((330, 174, 950, 546)), WIKI / "custom-screen-list.png")
+    save(shot("moments-both"), WIKI / "big-moments.png")
     print("pictures written to publishing/gallery, docs and docs/wiki/images")
 
 

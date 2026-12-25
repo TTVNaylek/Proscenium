@@ -9,6 +9,7 @@ A client side interface library for **Minecraft 1.21.1**, on **NeoForge** and **
 - a **movable HUD**: your mod declares its elements and their styles, players arrange them with an in-game editor (**F7**);
 - a **custom HUD** written in JSON, no Java needed ([guide](docs/wiki/Custom-HUD.md));
 - **custom screens**: menus with buttons and text fields, written in JSON too ([guide](docs/wiki/Custom-Screens.md));
+- **boss bars and title cards**, animated and written in JSON ([guide](docs/wiki/Boss-Bars-and-Title-Cards.md));
 - queued **on-screen announcements**.
 
 A few lines of code. Used by [Abysse](https://github.com/TTVNaylek/Abysse-wiki).
@@ -32,7 +33,8 @@ becomes a showcase with six scenes. It never overrides the menu of a pack whose 
 - The arrows of the corner panel go through the scenes; each one is a single JSON file.
 - "Use this scene as a template" writes the scene as a resource pack in `resourcepacks/`, with its images and a short
   guide: edit the JSON, then point the config at it (below).
-- "Try the demo HUD" installs eleven HUD elements in `config/proscenium/elements`; the same link removes them.
+- "Try the demo HUD" installs eleven HUD elements, a boss bar and a title card in `config/proscenium`; the same link removes
+  them.
 - "Hide the showcase" brings the vanilla screen back for good.
 - The **Config** button of the mod list opens the showcase again at any time.
 - `config/proscenium-client.toml`: `showcase = "AUTO"`, `"ALWAYS"` or `"NEVER"`.
@@ -190,6 +192,18 @@ ScreenActions.register(ResourceLocation.fromNamespaceAndPath("yourmod", "trade")
 
 ![A camp menu written in JSON](docs/wiki/images/custom-screen-camp.png)
 
+## Boss bars and title cards without Java
+
+A JSON file in `config/proscenium/bossbars/` dresses the bars of the bosses you choose; one in `config/proscenium/cards/` turns
+the big titles of `/title` into animated cards. Each part slides, fades or is uncovered. See the [guide](docs/wiki/Boss-Bars-and-Title-Cards.md).
+Mods send the ordinary boss bar of the game, and show their own cards from the client:
+
+```java
+TitleCards.show(ResourceLocation.fromNamespaceAndPath("yourmod", "guardian"), title, subtitle);
+```
+
+![A boss bar and a title card written in JSON](docs/wiki/images/big-moments.png)
+
 ## Announcements
 
 Short messages shown one after the other, such as a title when the player enters a place. The library keeps the queue
@@ -207,6 +221,7 @@ places.show(Component.literal("The Roots"), null);        // client thread
 - [HUD elements and editor](docs/hud.md)
 - [Custom HUD](docs/wiki/Custom-HUD.md), [variables](docs/wiki/Variables.md), [conditions](docs/wiki/Conditions.md)
 - [Custom screens](docs/wiki/Custom-Screens.md), [screen actions](docs/wiki/Screen-Actions.md)
+- [Boss bars and title cards](docs/wiki/Boss-Bars-and-Title-Cards.md)
 - [Roadmap](ROADMAP.md)
 - Javadoc: `./gradlew javadoc`, then open `build/docs/javadoc/index.html`
 

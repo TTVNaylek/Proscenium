@@ -56,6 +56,31 @@ ScreenLists.register(ResourceLocation.fromNamespaceAndPath("mymod", "offers"),
   your server, which checks it.
 - A list that throws shows empty, with one message in the log.
 
+## Title cards
+
+*From version 0.9.*
+
+Put them in `assets/<modid>/proscenium/cards/<name>.json`, format in [Boss bars and title cards](Boss-Bars-and-Title-Cards). Show one
+on the client thread, for instance when your own packet arrives:
+
+```java
+TitleCards.show(ResourceLocation.fromNamespaceAndPath("mymod", "guardian"),
+        Component.translatable("entity.mymod.guardian"), Component.translatable("entity.mymod.guardian.title"));
+```
+
+- The subtitle can be null.
+- Cards of the same file follow each other: three wait at most, and the current one, shown again, only stays longer. Cards of
+  different files can be on screen together.
+- `TitleCards.waitWhile(id, condition)`, called once when your mod starts, holds a card back behind a loading screen.
+  `TitleCards.clear(id)` takes its cards away.
+- When the player has turned the cards off, the texts are shown as a title of the game.
+
+## Boss bars
+
+Nothing to call: send the ordinary boss bar of the game (`ServerBossEvent`), and ship
+`assets/<modid>/proscenium/bossbars/<name>.json` with the translation key of its name in `match`. Players without Proscenium see
+the bar of the game.
+
 ## Declare elements in Java
 
 For anything the JSON format cannot draw: see [HUD editor](HUD-Editor#for-mod-makers).
