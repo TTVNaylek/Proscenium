@@ -204,6 +204,16 @@ TitleCards.show(ResourceLocation.fromNamespaceAndPath("yourmod", "guardian"), ti
 
 ![A boss bar and a title card written in JSON](docs/wiki/images/big-moments.png)
 
+## Speech bubbles
+
+A bubble above a character of the world, with text written letter by letter and pages. A JSON file in
+`assets/<yourmod>/proscenium/bubbles/` says how it looks, your mod says who speaks, on the client. See the
+[guide](docs/wiki/Speech-Bubbles.md).
+
+```java
+SpeechBubbles.say(ResourceLocation.fromNamespaceAndPath("yourmod", "smith"), entity, entity.getDisplayName(), text);
+```
+
 ## Announcements
 
 Short messages shown one after the other, such as a title when the player enters a place. The library keeps the queue
