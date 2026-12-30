@@ -51,6 +51,10 @@ public final class ProsceniumConfig {
             .comment("Let those files dress the big titles, and show the cards of mods. Off: the titles of the game.")
             .define("titleCards", true);
 
+    private static final ModConfigSpec.BooleanValue SPEECH_BUBBLES = BUILDER
+            .comment("Show what characters say in bubbles above them. Off: in your chat.")
+            .define("speechBubbles", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 
     /** Theme chosen by the modpack, empty if none or not a valid resource location. */
@@ -97,6 +101,15 @@ public final class ProsceniumConfig {
      */
     public static boolean titleCards() {
         return SPEC.isLoaded() && TITLE_CARDS.get();
+    }
+
+    /**
+     * Whether speech bubbles are shown.
+     *
+     * @return the setting
+     */
+    public static boolean speechBubbles() {
+        return SPEC.isLoaded() && SPEECH_BUBBLES.get();
     }
 
     static void hideShowcase() {

@@ -33,6 +33,7 @@ public final class ProsceniumConfig {
     private static boolean themedTooltips = true;
     private static boolean bossBars = true;
     private static boolean titleCards = true;
+    private static boolean speechBubbles = true;
 
     private ProsceniumConfig() {}
 
@@ -61,6 +62,8 @@ public final class ProsceniumConfig {
                         bossBars = Boolean.parseBoolean(found.group(3));
                     } else if (found.group(1).equals("titleCards")) {
                         titleCards = Boolean.parseBoolean(found.group(3));
+                    } else if (found.group(1).equals("speechBubbles")) {
+                        speechBubbles = Boolean.parseBoolean(found.group(3));
                         complete = true;
                     }
                 } else if (found.group(1).equals("showcase")) {
@@ -101,8 +104,10 @@ public final class ProsceniumConfig {
                 bossBars = %s
                 #Let those files dress the big titles, and show the cards of mods. Off: the titles of the game.
                 titleCards = %s
+                #Show what characters say in bubbles above them. Off: in your chat.
+                speechBubbles = %s
                 """.formatted(showcase.name(), hudSources, titleScreen, themedMenus, themedTooltips, bossBars,
-                titleCards);
+                titleCards, speechBubbles);
         try {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), text, StandardCharsets.UTF_8);
@@ -159,6 +164,15 @@ public final class ProsceniumConfig {
      */
     public static boolean titleCards() {
         return titleCards;
+    }
+
+    /**
+     * Whether speech bubbles are shown.
+     *
+     * @return the setting
+     */
+    public static boolean speechBubbles() {
+        return speechBubbles;
     }
 
     static void hideShowcase() {

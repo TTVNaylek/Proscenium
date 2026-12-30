@@ -5,9 +5,11 @@ import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.moment.BossBars;
 import fr.naylek.proscenium.moment.TitleCards;
 import fr.naylek.proscenium.screen.ScreenFiles;
+import fr.naylek.proscenium.speech.SpeechBubbles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resources.ResourceLocation;
@@ -35,6 +37,7 @@ public final class HudClientEvents {
                 Hud.reload();
                 CustomHud.reload(manager);
                 ScreenFiles.reload(manager);
+                SpeechBubbles.reload(manager);
                 MenuTheme.reload();
             }
         });
@@ -43,12 +46,16 @@ public final class HudClientEvents {
                 Announcer.tickAll();
                 BossBars.tick();
                 TitleCards.tick();
+                SpeechBubbles.tick();
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
             Announcer.clearAll();
             BossBars.clear();
             TitleCards.clearAll();
+            SpeechBubbles.clearAll();
         });
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> SpeechBubbles.render(context.camera(),
+                context.projectionMatrix(), context.tickCounter().getGameTimeDeltaPartialTick(false)));
     }
 }
