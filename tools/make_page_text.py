@@ -14,8 +14,9 @@ BUTTONS = {"wiki": "Read the wiki", "bug": "Report a bug", "source": "Source cod
 
 
 def url(name):
-    assert (PAGE / "images" / f"{name}.webp").exists(), name
-    return f"{BASE}{name}.webp"
+    file = f"{name}.avif" if name == "banner" else f"{name}.webp"       # the banner is a film
+    assert (PAGE / "images" / file).exists(), name
+    return BASE + file
 
 
 def image(match):

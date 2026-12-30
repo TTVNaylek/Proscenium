@@ -1,15 +1,16 @@
 """Draw the pictures of the CurseForge and Modrinth page: python tools/make_page_art.py [name...]
 
 Animated banner, section headers, cards and buttons, written to publishing/page/images/. Everything comes from the library:
-the curtains, buttons, panels and icons of its showcase, and the stills of `./gradlew runCapture`, which must be run first.
+the curtains, buttons, panels and icons of its showcase, and the pictures of `./gradlew runCapture` and `./gradlew runCapture -Popening`, which must be run first.
+The banner needs ffmpeg.
 A picture is shown at half its size on the page: no text under 34 px.
 """
-import json
+import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "publishing" / "page" / "images"
@@ -211,56 +212,8 @@ SCENES = (("festival", "LANTERN NIGHT", 90), ("aurora", "NORTHERN CAMP", 0), ("n
           ("theatre", "GRAND STAGE", 0), ("islands", "SKY ISLANDS", 120), ("abyss", "DEEP SEA", 0))
 
 
-def add(scene, layer, at, strength=1.0):
-    """Additive blending, as the game draws lights."""
-    full = Image.new("RGBA", scene.size, (0, 0, 0, 0))
-    full.paste(layer, at)
-    alpha = full.getchannel("A").point(lambda a: int(a * strength))
-    lit = ImageChops.multiply(full.convert("RGB"), Image.merge("RGB", (alpha,) * 3))
-    return ImageChops.add(scene.convert("RGB"), lit).convert("RGBA")
-
-
-def scenery(name, seconds):
-    """The scenery of a theme, without its menu: its textured layers and a few of its lights, at a given time."""
-    theme = json.loads((ASSETS / "showcase" / f"{name}.json").read_text(encoding="utf-8"))["background"]
-    size = theme.get("width", 512), theme.get("height", 288)
-    o = Image.new("RGBA", size, tuple(bytes.fromhex(theme.get("fill", "000000"))) + (255,))
-    rng = np.random.default_rng(7)
-    for layer in theme["layers"]:
-        if "texture" in layer and "emitter" not in layer:
-            im = load(ASSETS / layer["texture"].split(":")[1])
-            count = layer.get("frames", 1)
-            if count > 1:
-                tall = im.height // count
-                index = int(seconds * 1000 / layer.get("frameMillis", 100)) % count
-                im = im.crop((0, index * tall, im.width, (index + 1) * tall))
-            box = layer.get("area", {"x": 0, "y": 0, "width": size[0], "height": size[1]})
-            if im.size != (box["width"], box["height"]):
-                im = im.resize((box["width"], box["height"]), Image.NEAREST)
-            drift = layer.get("drift", {})
-            wave = np.sin(seconds / drift.get("period", 1) * 2 * np.pi) if drift else 0
-            at = round(box["x"] + drift.get("x", 0) * wave), round(box["y"] + drift.get("y", 0) * wave)
-            strength = layer.get("opacity", 1.0) * (0.8 if "pulse" in layer else 1)
-            if layer.get("additive"):
-                o = add(o, im, at, strength)
-            else:
-                if strength < 1:
-                    im.putalpha(im.getchannel("A").point(lambda a, s=strength: int(a * s)))
-                full = Image.new("RGBA", size)
-                full.paste(im, at)
-                o.alpha_composite(full)
-        elif "emitter" in layer and layer["emitter"].get("colors"):
-            emitter, draw = layer["emitter"], ImageDraw.Draw(o)
-            box = emitter.get("area", {"x": 0, "y": 0, "width": size[0], "height": size[1]})
-            for _ in range(min(emitter.get("count", 20), 90) // 2):
-                x, y = box["x"] + rng.uniform(0, box["width"]), box["y"] + rng.uniform(0, box["height"])
-                color = tuple(bytes.fromhex(emitter["colors"][rng.integers(len(emitter["colors"]))][-6:]))
-                if rng.uniform() < 0.7:
-                    draw.point((x, y), fill=color + (255,))
-    return o
-
-
-def banner(name="banner"):
+def banner_pictures():
+    """The pictures of the banner, from the sceneries filmed in game by `./gradlew runCapture -Popening`, 30 per second."""
     left, right = (load(SHOW / "theatre" / f"curtain_{side}.png") for side in ("left", "right"))
     valance, audience, logo = (load(SHOW / "theatre" / f"{n}.png") for n in ("valance", "audience", "logo"))
     left, right = left.crop((0, 0, 96, 288)), right.crop((right.width - 96, 0, right.width, 288))
@@ -268,38 +221,48 @@ def banner(name="banner"):
     halo = Image.new("RGBA", (512, 288), (6, 2, 12, 0))                # darker behind the name, whatever the scene
     ImageDraw.Draw(halo).rounded_rectangle((146, 84, 366, 166), 30, fill=(6, 2, 12, 150))
     halo = halo.filter(ImageFilter.GaussianBlur(16))
-    images, times = [], []
+    front = Image.new("RGBA", (512, 288))
+    front.alpha_composite(valance.crop((0, 0, 512, 288)))
+    front.alpha_composite(audience.crop((0, 0, 512, 288)))
+    front.alpha_composite(halo)
+    front.alpha_composite(logo, ((512 - logo.width) // 2, 92))
+    front.alpha_composite(line, ((512 - line.width) // 2, 142))
+    front = front.resize((1024, 576), Image.NEAREST)
 
-    def stage(scene, shut, dim=0.0):
-        o = scene.copy()
-        if dim:
-            o = Image.blend(o, Image.new("RGBA", o.size, (8, 3, 10, 255)), dim)
-        wide = round(72 + (262 - 72) * shut)
-        o.alpha_composite(left.resize((wide, 288), Image.NEAREST), (0, 0))
-        o.alpha_composite(right.resize((wide, 288), Image.NEAREST), (512 - wide, 0))
-        o.alpha_composite(valance)
-        o.alpha_composite(audience)
-        o.alpha_composite(halo)
-        o.alpha_composite(logo, ((512 - logo.width) // 2, 92))
-        o.alpha_composite(line, ((512 - line.width) // 2, 142))
-        return o.convert("RGB").crop((0, 0, 512, 288)).resize((1024, 576), Image.NEAREST)
+    def stage(scene, shut):
+        o = scene.convert("RGBA")
+        if shut:
+            o = Image.blend(o, Image.new("RGBA", o.size, (8, 3, 10, 255)), shut)
+        wide = round(144 + (524 - 144) * shut)
+        o.alpha_composite(left.resize((wide, 576), Image.NEAREST), (0, 0))
+        o.alpha_composite(right.resize((wide, 576), Image.NEAREST), (1024 - wide, 0))
+        o.alpha_composite(front)
+        return o.convert("RGB")
 
-    for k, (scene, _, x) in enumerate(SCENES):
-        views = [scenery(scene, 1.6 + i * 0.35).crop((x, 0 if scene in ("aurora", "theatre", "abyss") else 60, x + 512, 288 if scene in ("aurora", "theatre", "abyss") else 348)) for i in range(5)]
-        for shut, dim, time in ((1, 0.6, 260), (0.8, 0.4, 70), (0.45, 0.2, 70), (0.15, 0, 80)):
-            images.append(stage(views[0], shut, dim))
-            times.append(time)
-        for view in views:
-            images.append(stage(view, 0))
-            times.append(420)
-        for shut, dim, time in ((0.2, 0, 70), (0.55, 0.2, 70), (0.85, 0.4, 70)):
-            images.append(stage(views[-1], shut, dim))
-            times.append(time)
+    def shut_at(i, count):
+        """1 when the curtains hide the scenery, dark by then: they part in 0.8 s and close in 0.6 s, gently at both ends."""
+        t = min(1.0, max(0.0, min((i - 2) / 24, (count - 1 - i) / 18)))
+        return 1 - t * t * (3 - 2 * t)
+
+    films = [sorted((SHOTS / f"scenery-{scene}").glob("*.png")) for scene, _, _ in SCENES]
+    pictures = [(file, shut_at(i, len(files))) for files in films for i, file in enumerate(files)]
     # the first picture is the one a reader sees without animation: an open stage
-    turn = 5
-    images, times = images[turn:] + images[:turn], times[turn:] + times[:turn]
+    for file, shut in pictures[50:] + pictures[:50]:
+        with Image.open(file) as picture:
+            yield stage(picture, shut)
+
+
+def banner():
+    """An animated AVIF, compressed like a film: as WebP, the same pictures weigh four times more and stutter while they load."""
     OUT.mkdir(parents=True, exist_ok=True)
-    images[0].save(OUT / f"{name}.webp", save_all=True, append_images=images[1:], duration=times, loop=0, quality=72, method=4)
+    ffmpeg = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1024x576", "-r", "30",
+                               "-i", "-", "-pix_fmt", "yuv420p", "-c:v", "libsvtav1", "-crf", "30", "-preset", "4", "-loop", "0",
+                               str(OUT / "banner.avif")], stdin=subprocess.PIPE)
+    for picture in banner_pictures():
+        ffmpeg.stdin.write(picture.tobytes())
+    ffmpeg.stdin.close()
+    if ffmpeg.wait() != 0:
+        raise SystemExit("ffmpeg failed: banner.avif is not written")
 
 
 # ------------------------------------------------------------------ headers and buttons
@@ -456,8 +419,8 @@ def main():
             button(name, *BUTTONS[name])
         else:
             CARDS[name]()
-        path = OUT / f"{name}.webp"
-        print(name, Image.open(path).size, path.stat().st_size // 1024, "KB")
+        path = next(OUT.glob(f"{name}.*"))
+        print(path.name, path.stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":

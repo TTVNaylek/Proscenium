@@ -36,7 +36,7 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 `page/description.md` is generated, do not edit it by hand:
 
 1. texts in `page/source.md`, pictures drawn by `python tools/make_page_art.py [name...]` from the assets of the showcase and
-   the stills of `./gradlew runCapture`;
+   the stills of `./gradlew runCapture`; the animated banner, `banner.avif`, from `./gradlew runCapture -Popening`, needs ffmpeg;
 2. `python tools/make_page_text.py` assembles the page and a preview, `build/page.html` (needs the `markdown` module);
 3. merge into `main` first, since the page shows the pictures of that branch, **then** put the text online, in the "Markdown"
    format. From a browser tool, which loses line breaks, use `build/page-line.html` and check the page after saving.
