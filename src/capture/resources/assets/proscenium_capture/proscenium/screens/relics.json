@@ -107,7 +107,8 @@
    "actions": [
     {
      "do": "proscenium_capture:note",
-     "text": "{list:drop.key}"
+     "text": "{list:drop.key}",
+     "times": 1
     },
     {
      "do": "close"

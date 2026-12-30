@@ -1120,7 +1120,7 @@ public final class Capture {
         still("choice-second-step");
         run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_KP_2, 0, 0));
         Thread.sleep(200);
-        check("the second row takes over " + ACTIONS, ACTIONS.equals(List.of("star", "drop")) && call(() -> mc.screen == null));
+        check("the second row takes over " + ACTIONS, ACTIONS.equals(List.of("star", "drop x1")) && call(() -> mc.screen == null));
     }
 
     private record Offer(String name, Item cost, int price, Item result) {}
