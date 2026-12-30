@@ -49,12 +49,13 @@ public final class HudClientEvents {
                 SpeechBubbles.tick();
             }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
+        // it may come from the thread of the network, when the server cuts the line
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> minecraft.execute(() -> {
             Announcer.clearAll();
             BossBars.clear();
             TitleCards.clearAll();
             SpeechBubbles.clearAll();
-        });
+        }));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> SpeechBubbles.render(context.camera(),
                 context.projectionMatrix(), context.tickCounter().getGameTimeDeltaPartialTick(false)));
     }

@@ -1,5 +1,6 @@
 package fr.naylek.proscenium.speech;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -15,6 +16,7 @@ import fr.naylek.proscenium.hud.HudContext;
 import fr.naylek.proscenium.hud.HudVariables;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -26,17 +28,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 /**
- * Draws a bubble in the world, facing the camera, the tip of its tail above the head of the speaker. The walls hide it; it is
- * brought forward along the line of sight, which changes neither its place nor its size on screen, so that the model of the
- * speaker does not cut it.
+ * Draws a bubble in the world, facing the camera, the tip of its tail above the head of the speaker. Nothing cuts it, neither the
+ * speaker nor a low ceiling, water or glass: whether it shows at all is decided by {@link SpeechBubbles}.
  */
 final class BubbleRenderer {
     /** Blocks between the head and the tip of the tail. */
     private static final double ABOVE_HEAD = 0.45;
-    /** Blocks the bubble comes forward, beyond half the width of the speaker. */
-    private static final double FORWARD = 0.8;
     /** Distance under which the bubble keeps its size on screen. */
     private static final double NEAR = 3.5;
     /** Part of the distance beyond {@link #NEAR} made up for: 0 shrinks like an object, 1 keeps the size. */
@@ -95,7 +96,31 @@ final class BubbleRenderer {
         }
     }
 
-    static void draw(Minecraft minecraft, SpeechBubbles.Talk talk, Camera camera, Matrix4f projection, float partialTick) {
+    /** Draws several bubbles over the world, each one over those before it. */
+    static void inFront(Minecraft minecraft, int count, IntConsumer draw) {
+        // in "Fabulous" graphics, particles have a surface of their own, which would show the world through a bubble
+        int surface = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+        minecraft.getMainRenderTarget().bindWrite(false);
+        // a slice of the nearest depths for each; the nearest thing of the world stands behind
+        double slice = 0.5 / count;
+        try {
+            for (int i = 0; i < count; i++) {
+                GL11.glDepthRange((count - 1 - i) * slice, (count - i) * slice);
+                draw.accept(i);
+            }
+        } finally {
+            GL11.glDepthRange(0.0, 1.0);
+            GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, surface);
+        }
+    }
+
+    /**
+     * Draws a bubble.
+     *
+     * @param seen how much of it shows, from 0 to 1
+     * @return false if there was nothing to draw yet, or no longer
+     */
+    static boolean draw(Minecraft minecraft, SpeechBubbles.Talk talk, Camera camera, Matrix4f projection, float seen, float partialTick) {
         BubbleFile file = talk.file;
         Speech speech = talk.speech;
         Motion.State state = file.enter().entering(speech.age(partialTick));
@@ -103,7 +128,7 @@ final class BubbleRenderer {
             state = state.and(file.leave().leaving(speech.left(partialTick)));
         }
         if (state.empty()) {
-            return;
+            return false;
         }
         Part.Frame frame = new Part.Frame(values(minecraft, talk, partialTick), minecraft.player, minecraft.font, false);
         int width = width(file, speech, frame);
@@ -121,7 +146,7 @@ final class BubbleRenderer {
         RenderSystem.enableDepthTest();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        g.setColor(1F, 1F, 1F, state.opacity());
+        g.setColor(1F, 1F, 1F, state.opacity() * seen);
         // the fog of lava or of blindness would take the text and leave the panel
         float fog = RenderSystem.getShaderFogStart();
         RenderSystem.setShaderFogStart(Float.MAX_VALUE);
@@ -158,6 +183,7 @@ final class BubbleRenderer {
                 Lighting.setupLevel();
             }
         }
+        return true;
     }
 
     private static Function<String, Object> values(Minecraft minecraft, SpeechBubbles.Talk talk, float partialTick) {
@@ -198,11 +224,6 @@ final class BubbleRenderer {
     private static void place(PoseStack pose, Entity speaker, Camera camera, Matrix4f projection, int windowHeight, int total,
             float partialTick) {
         Vec3 offset = speaker.getPosition(partialTick).add(0.0, speaker.getBbHeight() + ABOVE_HEAD, 0.0).subtract(camera.getPosition());
-        double distance = offset.length();
-        double brought = Math.max(1.0, distance - (speaker.getBbWidth() * 0.5 + FORWARD));
-        if (brought < distance) {
-            offset = offset.scale(brought / distance);
-        }
         float halfView = 1F / projection.m11();
         int screen = Math.max(1, windowHeight);
         float pixels = Math.max(2F, screen / 390F);
@@ -219,9 +240,11 @@ final class BubbleRenderer {
                 offset = offset.add(0.0, -Math.min(excess / Math.max(0.5F, up.y()), speaker.getBbHeight() * 0.55), 0.0);
             }
         }
-        pose.translate(offset.x, offset.y, offset.z);
+        // drawn one block away, smaller: it looks the same, and its layers stand well apart in the depth buffer
+        float closer = 1F / (float) Math.max(0.1, offset.length());
+        pose.translate(offset.x * closer, offset.y * closer, offset.z * closer);
         pose.mulPose(camera.rotation());
-        pose.scale(scale, -scale, scale);
+        pose.scale(scale * closer, -scale * closer, scale * closer);
     }
 
     private static void frame(GuiGraphics g, BubbleFile file, int width, int height) {
@@ -276,6 +299,8 @@ final class BubbleRenderer {
     private static void tail(GuiGraphics g, BubbleFile file, int width, int height) {
         BubbleFile.Tail tail = file.tail();
         if (tail != null) {
+            // the plain panel turns it off once drawn
+            RenderSystem.enableBlend();
             g.blit(tail.texture(), width / 2 - tail.width() / 2, height - tail.overlap(), 0, 0, tail.width(), tail.height(),
                     tail.width(), tail.height());
         } else if (file.frame() == null) {

@@ -180,6 +180,8 @@ reaches the list, then Up, Down, Home and End.
 A row of cards, one of which the player picks: a class at the start of a pack, a path, a gift, a relic. The cards are written
 in the file, no Java needed, or [come from a mod](For-Developers#lists-for-screens), like the rows of a list.
 
+![Three cards to pick from](images/custom-screen-choices.png)
+
 ```json
 "choices": [
   { "id": "path", "y": 28, "cardWidth": 112, "cardHeight": 152, "gap": 10,

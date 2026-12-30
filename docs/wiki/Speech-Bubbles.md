@@ -5,6 +5,8 @@
 A bubble above a character of the world, whose text is written letter by letter and turns its pages. One JSON file says how it
 looks; a mod says who speaks and what.
 
+![Two villagers speaking](images/speech-bubbles.png)
+
 **A mod is needed to make someone speak.** Without one, a file can only be tried with the [command](#try-it) below. A resource pack
 can restyle the bubbles of a mod, by shipping a file with the same name.
 
@@ -37,7 +39,7 @@ can restyle the bubbles of a mod, by shipping a file with the same name.
 | `version` | yes | | Always `1` |
 | `text` | yes | | Where the speech stands, see below. `{}` keeps every default |
 | `frame` | no | a dark panel | Texture around the text |
-| `tail` | no | a small point | Texture of the point turned towards the speaker |
+| `tail` | no | a small point, or none with a `frame` | Texture of the point turned towards the speaker |
 | `minWidth` | no | 0 | The bubble follows its text, but is never narrower |
 | `parts` | no | none | Up to 16 [parts](Custom-HUD#parts) (not `input`): the name, a portrait, the page |
 | `values` | no | none | More variables, given by the mod |
@@ -85,9 +87,10 @@ The example above is in
 
 ## In the world
 
-- The bubble faces the player, is hidden by walls, and stays readable at night. Up close it keeps the same size on screen, farther
+- The bubble faces the player and stays readable at night. It shows as long as the player sees the speaker, through glass and water
+  too, and fades out when a wall hides them. Up close it keeps the same size on screen, farther
   away it shrinks.
-- One bubble per character and four at most: a fifth closes the farthest.
+- One bubble per character and four at most, the nearest ones.
 - It goes away with its speaker, and hides with the HUD (F1). The name the game writes above the speaker is hidden meanwhile.
 
 In `config/proscenium-client.toml`, `speechBubbles = false` writes the texts in the player's chat instead.

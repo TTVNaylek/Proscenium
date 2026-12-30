@@ -7,6 +7,7 @@ import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.hud.HudVariables;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -21,7 +23,11 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
@@ -35,6 +41,8 @@ public final class SpeechBubbles {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Bubbles open at once; one more closes the farthest. */
     private static final int MOST = 4;
+    /** Part of the fading done in a tick. */
+    private static final float FADE = 0.25F;
 
     /** A character speaking. */
     static final class Talk {
@@ -44,12 +52,22 @@ public final class SpeechBubbles {
         final Speech speech;
         Component name;
         Map<String, String> values;
+        /** How much of it shows, from 0 to 1: it fades out when something hides the speaker. */
+        private float seen;
+        private float seenBefore;
+        /** Whether it was drawn in the last frame. */
+        private boolean drawn;
 
         private Talk(Entity speaker, ResourceLocation id, BubbleFile file) {
             this.speaker = speaker;
             this.id = id;
             this.file = file;
             this.speech = file.speech();
+        }
+
+        private void look(Minecraft minecraft) {
+            seenBefore = seen;
+            seen = Math.clamp(seen + (inSight(minecraft, speaker) ? FADE : -FADE), 0F, 1F);
         }
     }
 
@@ -108,8 +126,11 @@ public final class SpeechBubbles {
         Talk talk = find(speaker);
         if (talk == null || talk.file != file) {
             TALKS.removeIf(t -> t.speaker == speaker);
-            makeRoom(minecraft);
+            if (!makeRoom(minecraft, speaker)) {
+                return;
+            }
             talk = new Talk(speaker, bubble, file);
+            talk.seen = talk.seenBefore = inSight(minecraft, speaker) ? 1F : 0F;
             TALKS.add(talk);
         }
         talk.name = name;
@@ -172,6 +193,7 @@ public final class SpeechBubbles {
             if (!near(minecraft, talk.speaker, talk.file)) {
                 talk.speech.close();
             }
+            talk.look(minecraft);
             return !talk.speech.tick();
         });
     }
@@ -194,28 +216,31 @@ public final class SpeechBubbles {
             return;
         }
         // the nearest one last, over the others
-        TALKS.stream().filter(talk -> talk.speaker.level() == minecraft.level)
-                .sorted(Comparator.comparingDouble((Talk talk) -> -talk.speaker.position().distanceToSqr(camera.getPosition())))
-                .forEach(talk -> {
-                    try {
-                        BubbleRenderer.draw(minecraft, talk, camera, projection, partialTick);
-                    } catch (RuntimeException e) {
-                        if (REPORTED.add("draw " + talk.id)) {
-                            LOGGER.error("Speech bubble {} could not be drawn (reported once)", talk.id, e);
-                        }
-                    }
-                });
+        List<Talk> talks = TALKS.stream().filter(talk -> talk.speaker.level() == minecraft.level)
+                .sorted(Comparator.comparingDouble((Talk talk) -> -talk.speaker.position().distanceToSqr(camera.getPosition()))).toList();
+        BubbleRenderer.inFront(minecraft, talks.size(), rank -> {
+            Talk talk = talks.get(rank);
+            talk.drawn = false;
+            float seen = Mth.lerp(partialTick, talk.seenBefore, talk.seen);
+            try {
+                talk.drawn = seen > 0F && BubbleRenderer.draw(minecraft, talk, camera, projection, seen, partialTick);
+            } catch (RuntimeException e) {
+                if (REPORTED.add("draw " + talk.id)) {
+                    LOGGER.error("Speech bubble {} could not be drawn (reported once)", talk.id, e);
+                }
+            }
+        });
     }
 
     /**
      * Whether the name the game writes above an entity gives way to its bubble. Used by the library.
      *
      * @param entity any entity
-     * @return true as long as its bubble is on screen
+     * @return true as long as its bubble is drawn: not when a wall hides it
      */
     public static boolean hidesName(Entity entity) {
         return !TALKS.isEmpty() && ProsceniumConfig.speechBubbles() && !Minecraft.getInstance().options.hideGui
-                && TALKS.stream().anyMatch(talk -> talk.speaker == entity);
+                && TALKS.stream().anyMatch(talk -> talk.speaker == entity && talk.drawn);
     }
 
     static Collection<ResourceLocation> ids() {
@@ -230,12 +255,28 @@ public final class SpeechBubbles {
         return minecraft.player.distanceToSqr(speaker) <= (double) file.distance() * file.distance();
     }
 
-    private static void makeRoom(Minecraft minecraft) {
+    /** Closes the farthest bubble when there are too many; false when the new speaker is the farthest. */
+    private static boolean makeRoom(Minecraft minecraft, Entity speaker) {
         List<Talk> open = TALKS.stream().filter(talk -> !talk.speech.leaving()).toList();
-        if (open.size() >= MOST) {
-            open.stream().max(Comparator.comparingDouble(talk -> minecraft.player.distanceToSqr(talk.speaker)))
-                    .ifPresent(talk -> talk.speech.close());
+        if (open.size() < MOST) {
+            return true;
         }
+        Talk farthest = Collections.max(open, Comparator.comparingDouble(talk -> minecraft.player.distanceToSqr(talk.speaker)));
+        if (minecraft.player.distanceToSqr(speaker) >= minecraft.player.distanceToSqr(farthest.speaker)) {
+            return false;
+        }
+        farthest.speech.close();
+        return true;
+    }
+
+    /** Whether the camera sees the face, a side of the head or the body of an entity. Water and glass hide nothing. */
+    private static boolean inSight(Minecraft minecraft, Entity speaker) {
+        Vec3 from = minecraft.gameRenderer.getMainCamera().getPosition();
+        Vec3 eyes = speaker.getEyePosition();
+        Vec3 side = eyes.subtract(from).cross(new Vec3(0.0, 1.0, 0.0)).normalize().scale(speaker.getBbWidth() * 0.5);
+        return Stream.of(eyes, eyes.add(side), eyes.subtract(side), speaker.getBoundingBox().getCenter())
+                .anyMatch(to -> minecraft.level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, speaker))
+                        .getType() == HitResult.Type.MISS);
     }
 
     private static void reportOnce(String key, String message, Object... values) {

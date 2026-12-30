@@ -117,6 +117,8 @@ public final class Capture {
         });
         Thread thread = new Thread(() -> {
             try {
+                // the one of the run before would pass for this one after a crash
+                Files.deleteIfExists(Path.of(FOLDER, "report.txt"));
                 script();
                 note("RESULT: finished");
             } catch (Throwable e) {
@@ -157,6 +159,8 @@ public final class Capture {
         run(() -> {
             mc.options.pauseOnLostFocus = false;
             mc.options.onboardAccessibility = false;
+            // its hints would stand in the corner of the pictures
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             if (!mc.screen.getClass().getName().startsWith("fr.naylek.proscenium.")) {
                 mc.setScreen(new TitleScreen());
             }
@@ -845,7 +849,7 @@ public final class Capture {
         String z = " " + (p.getZ() + 0.5);
         String villager = "summon minecraft:villager ";
         String still = " {NoAI:1b,NoGravity:1b,Invulnerable:1b,Rotation:[90f,0f],CustomName:'\"%s\"'}";
-        commands(server, "kill @e[type=minecraft:villager,distance=..40]", around(-10, -1, 6, "minecraft:air"),
+        commands(server, "kill @e[type=minecraft:villager]", around(-10, -1, 6, "minecraft:air"),
                 around(-1, -1, -1, "minecraft:cherry_planks"), "tp @p " + (p.getX() + 0.5) + " " + p.getY() + z + " 270 0",
                 villager + (p.getX() + 3.5) + " " + p.getY() + z + still.formatted("Durin"),
                 villager + (p.getX() + 6.5) + " " + p.getY() + " " + (p.getZ() + 4.5) + still.formatted("Ada"));
@@ -862,6 +866,7 @@ public final class Capture {
         still("bubble-typing");
         run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
         Thread.sleep(300);
+        run(() -> mc.getToasts().clear());
         still("bubble-near");
         check("the bubble hides the name of its speaker only", call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))
                 && !SpeechBubbles.hidesName(speaker(mc, "Ada"))));
@@ -870,6 +875,7 @@ public final class Capture {
         run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
         say(mc, "demo_plain", "Ada", "I heard that.");
         Thread.sleep(900);
+        run(() -> mc.getToasts().clear());
         still("bubble-two");
         check("the last page has nothing after it", !call(() -> {
             boolean more = true;
@@ -883,13 +889,37 @@ public final class Capture {
         still("bubble-f1");
         check("F1 leaves the name to the game", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
         run(() -> mc.options.hideGui = false);
-        // a post in the middle: it hides a strip of the bubble, which shows on both sides
-        String post = "fill " + (p.getX() + 1) + " " + p.getY() + " " + p.getZ() + " " + (p.getX() + 1) + " " + (p.getY() + 4) + " " + p.getZ();
-        commands(server, post + " minecraft:oak_fence");
-        say(mc, "demo_smith", "Durin", "A part of this is behind a post.");
+        // what hides the speaker hides the bubble, and only that
+        String wall = "fill " + (p.getX() + 1) + " " + p.getY() + " " + (p.getZ() - 2) + " " + (p.getX() + 1) + " " + (p.getY() + 4) + " " + (p.getZ() + 2);
+        String ceiling = "fill " + p.getX() + " " + (p.getY() + 2) + " " + (p.getZ() - 2) + " " + (p.getX() + 5) + " " + (p.getY() + 2) + " " + (p.getZ() + 2);
+        commands(server, wall + " minecraft:blue_stained_glass");
+        say(mc, "demo_smith", "Durin", "Glass does not hide what I say.");
         Thread.sleep(1500);
+        still("bubble-glass");
+        check("a bubble shows behind glass", call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        commands(server, wall + " minecraft:stone");
+        Thread.sleep(800);
         still("bubble-wall");
-        commands(server, post + " minecraft:air",
+        check("a wall hides the bubble and leaves the name to the game", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        commands(server, wall + " minecraft:air", ceiling + " minecraft:stone");
+        say(mc, "demo_smith", "Durin", "The ceiling is low in here.");
+        Thread.sleep(1500);
+        still("bubble-ceiling");
+        run(() -> {
+            // in the same frame: the surfaces of this mode are made by the reload
+            mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.FABULOUS);
+            mc.levelRenderer.allChanged();
+        });
+        Thread.sleep(2500);
+        say(mc, "demo_smith", "Durin", "The ceiling is low in here.");
+        Thread.sleep(1500);
+        still("bubble-fabulous");
+        check("a bubble shows in fabulous graphics", call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        run(() -> {
+            mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.FANCY);
+            mc.levelRenderer.allChanged();
+        });
+        commands(server, ceiling + " minecraft:air",
                 "tp @e[type=minecraft:villager,name=Durin] " + (p.getX() + 11.5) + " " + p.getY() + z);
         Thread.sleep(800);
         say(mc, "demo_smith", "Durin", "I am much farther away now.");
