@@ -5,6 +5,7 @@ import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.moment.BossBars;
 import fr.naylek.proscenium.moment.TitleCards;
 import fr.naylek.proscenium.screen.ScreenFiles;
+import fr.naylek.proscenium.speech.SpeechBubbles;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
@@ -17,8 +18,11 @@ import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.TriState;
 
 /** Hooks the HUD into the game. Used by the library itself; mods have nothing to call here. */
 public final class HudClientEvents {
@@ -47,6 +51,7 @@ public final class HudClientEvents {
                     Hud.reload();
                     CustomHud.reload(manager);
                     ScreenFiles.reload(manager);
+                    SpeechBubbles.reload(manager);
                     MenuTheme.reload();
                 }));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
@@ -54,12 +59,25 @@ public final class HudClientEvents {
                 Announcer.tickAll();
                 BossBars.tick();
                 TitleCards.tick();
+                SpeechBubbles.tick();
             }
         });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             Announcer.clearAll();
             BossBars.clear();
             TitleCards.clearAll();
+            SpeechBubbles.clearAll();
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (RenderNameTagEvent event) -> {
+            if (SpeechBubbles.hidesName(event.getEntity())) {
+                event.setCanRender(TriState.FALSE);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((RenderLevelStageEvent event) -> {
+            if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+                SpeechBubbles.render(event.getCamera(), event.getProjectionMatrix(),
+                        event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            }
         });
         // last, so that a mod drawing its own bar goes first: one that is already cancelled does not come here
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (CustomizeGuiOverlayEvent.BossEventProgress event) -> {

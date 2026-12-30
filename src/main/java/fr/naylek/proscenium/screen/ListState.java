@@ -26,9 +26,10 @@ final class ListState {
      * Takes the rows of this tick. The selection follows its key; if the row is gone, the one now in its place is selected.
      * When no row at all is left from before (another tab, another merchant), the list starts again from its top.
      *
+     * @return whether no row is left from before
      * @throws IllegalArgumentException if a row breaks what was declared, or if a key is used twice; nothing is changed
      */
-    void update(List<ScreenLists.Row> found) {
+    boolean update(List<ScreenLists.Row> found) {
         List<ScreenLists.Row> kept = List.copyOf(found.size() > MAX ? found.subList(0, MAX) : found);
         String key = key();
         int same = -1;
@@ -51,6 +52,7 @@ final class ListState {
         }
         selected = rows.isEmpty() ? -1 : same >= 0 ? same : Math.clamp(selected, 0, rows.size() - 1);
         scrollTo(scroll);
+        return fresh;
     }
 
     List<ScreenLists.Row> rows() {

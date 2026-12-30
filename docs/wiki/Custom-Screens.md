@@ -34,7 +34,7 @@ opens it. No Java needed; mods add [their own button actions](Screen-Actions).
 
 After a change, close the screen, press **F3+T** and open it again: no restart needed, except for the `key`.
 
-The two screens pictured here are in
+The screens pictured here are in
 [`docs/examples/screens`](https://github.com/TTVNaylek/Proscenium/tree/main/docs/examples/screens).
 
 ## Where the files go
@@ -65,6 +65,7 @@ Screens read the player, so they only open in a world.
 | `parts` | no | none | Up to 128 [parts](#parts), drawn in order |
 | `buttons` | no | none | Up to 64 [buttons](#buttons) |
 | `lists` | no | none | Up to 4 [lists](#lists) (from 0.8) |
+| `choices` | no | none | Up to 4 [rows of cards](#choices) (from 0.10) |
 | `name` | no | file name | Read by the narrator: a text, or `{ "translate": "key" }` |
 | `theme` | no | see [Look](#look) | A title theme, such as `mymod:ui/title` |
 | `background` | no | `dim` | Behind the panel: `none`, `dim` or `blur` |
@@ -171,6 +172,66 @@ how they look. Lists are drawn over the parts and under the buttons.
 
 The first row is selected when the screen opens, and when the whole content of the list changes, as behind tabs. Click, wheel and scroll bar work as expected; with the keyboard, Tab
 reaches the list, then Up, Down, Home and End.
+
+## Choices
+
+*From version 0.10.*
+
+A row of cards, one of which the player picks: a class at the start of a pack, a path, a gift, a relic. The cards are written
+in the file, no Java needed, or [come from a mod](For-Developers#lists-for-screens), like the rows of a list.
+
+![Three cards to pick from](images/custom-screen-choices.png)
+
+```json
+"choices": [
+  { "id": "path", "y": 28, "cardWidth": 112, "cardHeight": 152, "gap": 10,
+    "cards": [
+      { "key": "miner", "name": "Miner", "icon": { "item": "minecraft:iron_pickaxe" } },
+      { "key": "scout", "name": "Scout", "icon": { "item": "minecraft:spyglass" } }
+    ],
+    "parts": [
+      { "type": "item", "x": 48, "y": 22, "var": "row:icon" },
+      { "type": "text", "x": 56, "y": 56, "align": "center", "text": "{row:name}", "fit": 100 }
+    ],
+    "enter": { "y": 60, "opacity": 0, "ticks": 6 },
+    "hover": { "y": -5 },
+    "actions": [ { "do": "command", "command": "trigger path_{list:path.key}" }, { "do": "close" } ] }
+]
+```
+
+| Field | Required | Default | Meaning |
+|---|---|---|---|
+| `id` | yes | | Unique among the lists and the choices of the file |
+| `cards` or `rows` | one of them | | `cards`: 1 to 8 cards, see below. `rows`: a list declared by a mod, of which the first 8 rows are shown |
+| `cardWidth`, `cardHeight` | yes | | Size of a card |
+| `x`, `y` | no | 0 | The row is centred in the panel, `y` pixels under its top. `x` moves it sideways |
+| `gap` | no | 8 | Between two cards |
+| `parts` | yes | | 1 to 32 parts (not `input`), placed from the top left corner of each card |
+| `enabled` | no | always | [Condition](Conditions); a card that fails it is dimmed and cannot be picked |
+| `when` | no | always | Condition to show the row |
+| `enter` | no | none | [Movement](Boss-Bars-and-Title-Cards#movements) of each card as it arrives |
+| `stagger` | no | 2 | Ticks between a card and the next, 0 to 20 |
+| `hover` | no | none | `x`, `y` and `scale` of the card under the pointer, or reached with the keyboard |
+| `picked`, `leave` | no | none | Movement of the card picked, and of the others |
+| `actions` | yes | | 1 to 8 [actions](Screen-Actions), run once the cards have left |
+
+**The fields of a card.** `key` is required and different on each card. The others are yours, with the same rules as the `id` of an
+`input`: a number, a text (with variables, or `{ "translate": "key" }`), or an item, `{ "item": "minecraft:spyglass" }`. A field
+missing on a card is empty there.
+
+**Reading them.** `row:<field>` inside the `parts` and `enabled` of the choice, and `list:<id>.<field>` everywhere, as for the lists:
+it is the card pointed at, then the one picked. Each card also has `row:index`, its number from 1, and `row:hover`, 1 on the card
+pointed at.
+
+**Picking.** A click, the keys 1 to 8, or Tab, the arrows and Enter. Nothing can be picked while the cards arrive, so a click meant
+for the game does not choose. Once a card is picked, the rest of the screen waits for its actions, Escape included. If the screen is still
+open after them, the cards arrive again. With several rows, the number keys go to the one reached with Tab, else to the first.
+
+A choice in the file only sends its actions: **the server must check** that the player may choose, and may still choose. `trigger` does
+this well, since a player can only use it once until the datapack allows it again.
+
+A complete example to copy is in
+[`docs/examples/screens/path.json`](https://github.com/TTVNaylek/Proscenium/blob/main/docs/examples/screens/path.json).
 
 ## Look
 

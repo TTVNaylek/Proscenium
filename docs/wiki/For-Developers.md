@@ -55,6 +55,9 @@ ScreenLists.register(ResourceLocation.fromNamespaceAndPath("mymod", "offers"),
 - In an [action](Screen-Actions#add-your-own), `context.screen().selected("offers")` gives the key of the selected row. Send it to
   your server, which checks it.
 - A list that throws shows empty, with one message in the log.
+- The same rows can fill a [choice](Custom-Screens#choices), a row of cards (from 0.10): the first 8 are shown, and
+  `context.screen().selected("<id>")` gives the key of the card picked. A choice cannot use a list that has a column named `index` or
+  `hover`.
 
 ## Title cards
 
@@ -74,6 +77,30 @@ TitleCards.show(ResourceLocation.fromNamespaceAndPath("mymod", "guardian"),
 - `TitleCards.waitWhile(id, condition)`, called once when your mod starts, holds a card back behind a loading screen.
   `TitleCards.clear(id)` takes its cards away.
 - When the player has turned the cards off, the texts are shown as a title of the game.
+
+## Speech bubbles
+
+*From version 0.10.*
+
+Put the look in `assets/<modid>/proscenium/bubbles/<name>.json`, format in [Speech bubbles](Speech-Bubbles). Then, on the client
+thread, for instance when your own packet arrives:
+
+```java
+ResourceLocation smith = ResourceLocation.fromNamespaceAndPath("mymod", "smith");
+SpeechBubbles.say(smith, entity, entity.getDisplayName(), Component.translatable("mymod.smith.hello"));
+
+// the player clicks on the character: complete the page, turn it, then your own next line
+if (!SpeechBubbles.advance(entity)) {
+    askServerForNextLine(entity);
+}
+```
+
+- The bubble is only on the client. If your characters live on the server, send your own packet with the entity and the text.
+- A character already speaking in the same bubble changes its text, without the entrance playing again.
+- `say(id, entity, name, text, Map.of("job", "Smith"))` fills the variables the file declares under `values`.
+- `close(entity)` takes the bubble away. Nothing is shown for a speaker farther than the `distance` of the file.
+- The text is plain: its colours and styles are left out.
+- When the player has turned the bubbles off, `say` writes the text in their chat, and `advance` returns false.
 
 ## Boss bars
 

@@ -12,6 +12,7 @@ import fr.naylek.proscenium.screen.ActionSpec;
 import fr.naylek.proscenium.screen.ScreenActions;
 import fr.naylek.proscenium.screen.ScreenHandle;
 import fr.naylek.proscenium.screen.ScreenLists;
+import fr.naylek.proscenium.speech.SpeechBubbles;
 import java.io.File;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -106,8 +107,18 @@ public final class Capture {
             ACTIONS.add(c.screen().selected("offers"));
             LEFT.merge(c.screen().selected("offers"), 1, (left, one) -> left - one);
         });
+        ScreenLists.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "relics"),
+                ScreenLists.columns().text("name").item("icon").number("open"), c -> RELICS.stream().map(name -> ScreenLists.row(name)
+                        .set("name", "The " + name).set("icon", new ItemStack(Items.AMETHYST_SHARD)).set("open", name.equals("moon") ? 0 : 1))
+                        .toList());
+        ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "relic"), c -> {
+            ACTIONS.add(c.screen().selected("relic"));
+            RELICS.clear();
+        });
         Thread thread = new Thread(() -> {
             try {
+                // the one of the run before would pass for this one after a crash
+                Files.deleteIfExists(Path.of(FOLDER, "report.txt"));
                 script();
                 note("RESULT: finished");
             } catch (Throwable e) {
@@ -148,6 +159,8 @@ public final class Capture {
         run(() -> {
             mc.options.pauseOnLostFocus = false;
             mc.options.onboardAccessibility = false;
+            // its hints would stand in the corner of the pictures
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             if (!mc.screen.getClass().getName().startsWith("fr.naylek.proscenium.")) {
                 mc.setScreen(new TitleScreen());
             }
@@ -172,6 +185,11 @@ public final class Capture {
             screens(mc);
             return;
         }
+        if (Boolean.getBoolean("proscenium.capture.choices")) {
+            enterWorld(mc);
+            choices(mc);
+            return;
+        }
         if (Boolean.getBoolean("proscenium.capture.menus")) {
             menus(mc);
             enterWorld(mc);
@@ -181,6 +199,11 @@ public final class Capture {
         if (Boolean.getBoolean("proscenium.capture.moments")) {
             enterWorld(mc);
             moments(mc);
+            return;
+        }
+        if (Boolean.getBoolean("proscenium.capture.speech")) {
+            enterWorld(mc);
+            speech(mc);
             return;
         }
         Index index = index(mc);
@@ -515,7 +538,25 @@ public final class Capture {
         Thread.sleep(800);
         screens(mc);
         moments(mc);
+        demoHud(mc, false);
+        speech(mc);
+        demoHud(mc, true);
         worldMenus(mc);
+    }
+
+    /** Puts the demo HUD aside, for the pictures it would cover, then back. */
+    private static void demoHud(Minecraft mc, boolean shown) throws Exception {
+        Path elements = mc.gameDirectory.toPath().resolve("config/proscenium/elements");
+        Path aside = elements.resolveSibling("elements-aside");
+        if (Files.exists(shown ? aside : elements)) {
+            deleteTree(shown ? elements : aside);
+            Files.move(shown ? aside : elements, shown ? elements : aside);
+        }
+        run(() -> {
+            CustomHud.reload(mc.getResourceManager());
+            mc.gui.getChat().clearMessages(false);
+        });
+        Thread.sleep(300);
     }
 
     // ------------------------------------------------------------------------------------------------ boss bars and cards
@@ -764,6 +805,212 @@ public final class Capture {
         throw new IllegalStateException("no setting " + name);
     }
 
+    // ------------------------------------------------------------------------------------------------ speech bubbles
+    /** The villager carrying this name, on the client. */
+    private static net.minecraft.world.entity.Entity speaker(Minecraft mc, String name) {
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (entity.hasCustomName() && entity.getCustomName().getString().equals(name)) {
+                return entity;
+            }
+        }
+        throw new IllegalStateException("nobody is called " + name);
+    }
+
+    private static void say(Minecraft mc, String bubble, String name, String text) throws Exception {
+        run(() -> SpeechBubbles.say(custom(bubble), speaker(mc, name), Component.literal(name), Component.literal(text)));
+    }
+
+    /** Lines of the chat of the player. */
+    @SuppressWarnings("unchecked")
+    private static int chatLines(Minecraft mc) throws Exception {
+        Field lines = net.minecraft.client.gui.components.ChatComponent.class.getDeclaredField("allMessages");
+        lines.setAccessible(true);
+        return call(() -> {
+            try {
+                return ((List<Object>) lines.get(mc.gui.getChat())).size();
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    private static void speech(Minecraft mc) throws Exception {
+        IntegratedServer server = mc.getSingleplayerServer();
+        Path config = mc.gameDirectory.toPath().resolve("config/proscenium/bubbles");
+        Files.createDirectories(config);
+        Map<Path, String> files = Map.of(config.resolve("demo_plain.json"), "{\"version\":1,\"text\":{\"bottom\":9}}",
+                config.resolve("demo_wrong.json"), "{\"version\":1,\"text\":{},\"speed\":-1}",
+                config.resolve("demo_smith.json"), """
+                {"version": 1, "minWidth": 170,
+                 "text": {"x": 12, "y": 30, "right": 12, "bottom": 18, "wrap": 170, "lines": 3, "color": "F4E7C8"},
+                 "frame": {"texture": "minecraft:textures/gui/sprites/toast/advancement.png",
+                           "textureWidth": 160, "textureHeight": 32, "border": 4},
+                 "tail": {"texture": "proscenium_capture:textures/tail.png", "width": 15, "height": 11, "overlap": 3},
+                 "values": {"job": "Smith"},
+                 "parts": [
+                   {"type": "item", "x": 9, "y": 7, "item": "minecraft:anvil"},
+                   {"type": "text", "x": 19, "y": 15, "text": "x2"},
+                   {"type": "text", "x": 38, "y": 12, "text": "{bubble:name}, {bubble:job}", "color": "FFD25A"},
+                   {"type": "bar", "anchor": "top_right", "x": -40, "y": 13, "width": 30, "height": 5, "value": "bubble:page",
+                    "max": "bubble:pages", "color": "4FD8B0", "background": "100C08"},
+                   {"type": "item", "anchor": "top_right", "x": -62, "y": 7, "item": "minecraft:diamond_sword"},
+                   {"type": "text", "anchor": "bottom_right", "x": -10, "y": -13, "align": "right", "text": "{bubble:page}/{bubble:pages}",
+                    "color": "CDB183", "when": {"var": "bubble:done", "is": 1}}
+                 ]}
+                """);
+        for (var file : files.entrySet()) {
+            Files.writeString(file.getKey(), file.getValue());
+        }
+        run(() -> SpeechBubbles.reload(mc.getResourceManager()));
+        BlockPos p = lookout;
+        String z = " " + (p.getZ() + 0.5);
+        String villager = "summon minecraft:villager ";
+        String still = " {NoAI:1b,NoGravity:1b,Invulnerable:1b,Rotation:[90f,0f],CustomName:'\"%s\"'}";
+        commands(server, "kill @e[type=minecraft:villager]", around(-10, -1, 6, "minecraft:air"),
+                around(-1, -1, -1, "minecraft:cherry_planks"), "tp @p " + (p.getX() + 0.5) + " " + p.getY() + z + " 270 0",
+                villager + (p.getX() + 3.5) + " " + p.getY() + z + still.formatted("Durin"),
+                villager + (p.getX() + 6.5) + " " + p.getY() + " " + (p.getZ() + 4.5) + still.formatted("Ada"));
+        Thread.sleep(1500);
+
+        String words = "The river froze last night, all the way to the mill. Take the old bridge, and keep a torch in your hand: "
+                + "what sleeps under the ice does not like the light. And if you meet my brother, tell him that the forge is still warm.";
+        // the same anvil in the hotbar, to compare its light
+        commands(server, "item replace entity @p hotbar.4 with minecraft:anvil 2");
+        double before = frameTime(mc);
+        check("a name shows while nothing is said", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        say(mc, "demo_smith", "Durin", words);
+        frames("bubble-enter", 20, 900);
+        still("bubble-typing");
+        run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
+        Thread.sleep(300);
+        run(() -> mc.getToasts().clear());
+        still("bubble-near");
+        check("the bubble hides the name of its speaker only", call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))
+                && !SpeechBubbles.hidesName(speaker(mc, "Ada"))));
+        note(String.format(Locale.ROOT, "cost  a speech bubble: %.3f ms per frame (%.3f without)", frameTime(mc), before));
+        check("a click turns the page", call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+        run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
+        say(mc, "demo_plain", "Ada", "I heard that.");
+        Thread.sleep(900);
+        run(() -> mc.getToasts().clear());
+        still("bubble-two");
+        check("the last page has nothing after it", !call(() -> {
+            boolean more = true;
+            for (int i = 0; i < 9 && more; i++) {
+                more = SpeechBubbles.advance(speaker(mc, "Durin"));
+            }
+            return more;
+        }));
+        run(() -> mc.options.hideGui = true);
+        Thread.sleep(300);
+        still("bubble-f1");
+        check("F1 leaves the name to the game", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        run(() -> mc.options.hideGui = false);
+        // what hides the speaker hides the bubble, and only that
+        String wall = "fill " + (p.getX() + 1) + " " + p.getY() + " " + (p.getZ() - 2) + " " + (p.getX() + 1) + " " + (p.getY() + 4) + " " + (p.getZ() + 2);
+        String ceiling = "fill " + p.getX() + " " + (p.getY() + 2) + " " + (p.getZ() - 2) + " " + (p.getX() + 5) + " " + (p.getY() + 2) + " " + (p.getZ() + 2);
+        commands(server, wall + " minecraft:blue_stained_glass");
+        say(mc, "demo_smith", "Durin", "Glass does not hide what I say.");
+        Thread.sleep(1500);
+        still("bubble-glass");
+        check("a bubble shows behind glass", call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        commands(server, wall + " minecraft:stone");
+        Thread.sleep(800);
+        still("bubble-wall");
+        check("a wall hides the bubble and leaves the name to the game", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        commands(server, wall + " minecraft:air", ceiling + " minecraft:stone");
+        say(mc, "demo_smith", "Durin", "The ceiling is low in here.");
+        Thread.sleep(1500);
+        still("bubble-ceiling");
+        run(() -> {
+            // in the same frame: the surfaces of this mode are made by the reload
+            mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.FABULOUS);
+            mc.levelRenderer.allChanged();
+        });
+        Thread.sleep(2500);
+        say(mc, "demo_smith", "Durin", "The ceiling is low in here.");
+        Thread.sleep(1500);
+        still("bubble-fabulous");
+        check("a bubble shows in fabulous graphics", call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        run(() -> {
+            mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.FANCY);
+            mc.levelRenderer.allChanged();
+        });
+        commands(server, ceiling + " minecraft:air",
+                "tp @e[type=minecraft:villager,name=Durin] " + (p.getX() + 11.5) + " " + p.getY() + z);
+        Thread.sleep(800);
+        say(mc, "demo_smith", "Durin", "I am much farther away now.");
+        Thread.sleep(1500);
+        still("bubble-far");
+        commands(server, "tp @e[type=minecraft:villager,name=Durin] " + (p.getX() + 2.1) + " " + p.getY() + z);
+        Thread.sleep(800);
+        say(mc, "demo_smith", "Durin", "And now, right under your nose.");
+        Thread.sleep(1500);
+        still("bubble-close");
+        check("somebody is aimed at", call(() -> mc.crosshairPickEntity != null));
+        run(() -> SpeechBubbles.close(speaker(mc, "Durin")));
+        Thread.sleep(500);
+        still("bubble-closed");
+        check("the name is back once the bubble is closed", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        check("a closed bubble has nothing to say", !call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+        run(() -> mc.player.connection.sendCommand("proscenium bubble custom:demo_smith From the command"));
+        Thread.sleep(200);
+        check("the command makes the one aimed at speak", call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+        Thread.sleep(600);
+        still("bubble-command");
+        run(() -> SpeechBubbles.close(speaker(mc, "Durin")));
+        Thread.sleep(500);
+        int lines = chatLines(mc);
+        say(mc, "demo_wrong", "Durin", "Nobody reads this.");
+        check("a wrong file only drops itself", !call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))) && chatLines(mc) == lines);
+        setting("speechBubbles", false);
+        say(mc, "demo_smith", "Durin", "In the chat, then.");
+        Thread.sleep(400);
+        check("speechBubbles = false writes in the chat", chatLines(mc) == lines + 1
+                && !call(() -> SpeechBubbles.advance(speaker(mc, "Durin")) || SpeechBubbles.hidesName(speaker(mc, "Durin"))));
+        still("bubble-off");
+        setting("speechBubbles", true);
+        say(mc, "demo_smith", "Durin", "Farewell.");
+        commands(server, "tp @e[type=minecraft:villager] ~ -300 ~", "kill @e[type=minecraft:villager]");
+        Thread.sleep(1500);
+        still("bubble-gone");
+        for (Path file : files.keySet()) {
+            Files.deleteIfExists(file);
+        }
+        run(() -> SpeechBubbles.reload(mc.getResourceManager()));
+        commands(server, "item replace entity @p hotbar.4 with minecraft:air", stand());
+    }
+
+    /** Median time of the bubbles alone, drawn again over the last frame. */
+    private static double frameTime(Minecraft mc) throws Exception {
+        return call(() -> {
+            double[] millis = new double[240];
+            var camera = mc.gameRenderer.getMainCamera();
+            var projection = mc.gameRenderer.getProjectionMatrix(70.0);
+            // the matrices of the world, as during the frame
+            RenderSystem.backupProjectionMatrix();
+            RenderSystem.setProjectionMatrix(projection, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+            var view = RenderSystem.getModelViewStack();
+            view.pushMatrix();
+            view.identity().rotate(camera.rotation().conjugate(new org.joml.Quaternionf()));
+            RenderSystem.applyModelViewMatrix();
+            mc.getMainRenderTarget().bindWrite(true);
+            for (int i = 0; i < millis.length; i++) {
+                GL11.glFinish();
+                long start = System.nanoTime();
+                SpeechBubbles.render(camera, projection, 0F);
+                GL11.glFinish();
+                millis[i] = (System.nanoTime() - start) / 1_000_000.0;
+            }
+            mc.getMainRenderTarget().unbindWrite();
+            view.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.restoreProjectionMatrix();
+            Arrays.sort(millis);
+            return millis[millis.length / 2];
+        });
+    }
+
     // ------------------------------------------------------------------------------------------------ JSON screens
     /** What the test action was given. */
     private static final List<String> ACTIONS = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -845,6 +1092,84 @@ public final class Capture {
         check("a file with a wrong argument is refused",
                 !call(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "broken"))));
         shop(mc);
+        demoHud(mc, false);
+        choices(mc);
+        demoHud(mc, true);
+    }
+
+    private static final List<String> RELICS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** A choice written in a file, then one given by a mod followed by a second step. */
+    private static void choices(Minecraft mc) throws Exception {
+        ResourceLocation path = ResourceLocation.fromNamespaceAndPath("example", "path");
+        run(() -> {
+            ScreenActions.open(path);
+            mc.screen.keyPressed(GLFW.GLFW_KEY_1, 0, 0);
+        });
+        Thread.sleep(200);
+        still("choice-arriving");
+        Thread.sleep(800);
+        check("a card cannot be picked while it arrives", shown(mc).equals("Choose your path"));
+        still("choice");
+        double cardX = mc.screen.width / 2.0;
+        double cardY = mc.screen.height / 2.0 - 45;
+        point(mc, cardX, cardY);
+        point(mc, cardX, cardY + 20);
+        Thread.sleep(200);
+        still("choice-hover");
+        check("the card pointed at is the selected one", call(() -> ((ScreenHandle) mc.screen).selected("path")).equals("scout"));
+        point(mc, cardX, cardY);
+        still("choice-tooltip");
+        cost(mc, "the choice screen");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 520, 320));
+        Thread.sleep(600);
+        still("choice-small");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        run(() -> {
+            mc.screen.mouseClicked(cardX, cardY + 40, 0);
+            mc.screen.mouseReleased(cardX, cardY + 40, 0);
+        });
+        Thread.sleep(200);
+        still("choice-picked");
+        check("the screen waits for the cards to leave", shown(mc).equals("Choose your path"));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0));
+        check("escape does not drop the choice", shown(mc).equals("Choose your path"));
+        Thread.sleep(800);
+        check("a click picks a card, then its actions run", call(() -> mc.screen == null));
+        run(() -> ScreenActions.open(path));
+        Thread.sleep(1000);
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_3, 0, 0));
+        Thread.sleep(1000);
+        check("the key 3 picks the third card", call(() -> mc.screen == null));
+
+        ACTIONS.clear();
+        RELICS.addAll(List.of("sun", "moon", "star"));
+        run(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "relics")));
+        Thread.sleep(800);
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_2, 0, 0));
+        Thread.sleep(200);
+        check("a card that is not allowed cannot be picked", ACTIONS.isEmpty());
+        // Tab, then the arrows
+        run(() -> mc.setLastInputType(net.minecraft.client.InputType.KEYBOARD_TAB));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_TAB, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_END, 0, 0));
+        Thread.sleep(300);
+        still("choice-mod-keyboard");
+        run(() -> {
+            mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+        });
+        Thread.sleep(300);
+        check("the keyboard picks a card once " + ACTIONS, ACTIONS.equals(List.of("star")));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0));
+        Thread.sleep(200);
+        check("a key held down does not pick again " + ACTIONS, ACTIONS.equals(List.of("star")));
+        still("choice-second-step");
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_KP_2, 0, 0));
+        Thread.sleep(200);
+        check("the second row takes over " + ACTIONS, ACTIONS.equals(List.of("star", "drop x1")) && call(() -> mc.screen == null));
     }
 
     private record Offer(String name, Item cost, int price, Item result) {}

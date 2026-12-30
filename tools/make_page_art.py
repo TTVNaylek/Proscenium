@@ -424,13 +424,23 @@ def c_screens():
     keep(o, "card-screens")
 
 
+def c_voices():
+    o = panel(W, 1150, 17)
+    framed(o, shot("choice-hover", 1240, 630, (240, 150, 1040, 556), 1.2), (W - 1240) // 2, M + 14)
+    title(o, M + 14, 730, "PICK A CARD", 5)
+    write(o, M + 14, 836, "A class, a path, a gift:\n*up to eight cards* that arrive,\nlift under the pointer,\nthen run your command.", 42)
+    framed(o, shot("bubble-near", 700, 340, (420, 26, 860, 240), 1.12), 832, 748, (255, 154, 200))
+    keep(o, "card-voices")
+
+
 HEADERS = {"head-scenes": ("SIX SCENES INSIDE", LANTERN), "head-yours": ("MAKE IT YOURS", STAR), "head-hud": ("A HUD OF YOUR OWN", COMPASS),
            "head-menus": ("THE MENUS FOLLOW", ICON + "options"), "head-moments": ("BIG MOMENTS", GEM), "head-screens": ("YOUR OWN SCREENS", ICON + "mods"),
+           "head-voices": ("CHOICES AND VOICES", STAR),
            "head-first": ("YOUR FIRST SCREEN", FIRE), "head-developers": ("FOR DEVELOPERS", BALLOON), "head-install": ("BEFORE YOU INSTALL", MOON),
            "head-packs": ("FOR MODPACKS", HEART), "head-help": ("QUESTIONS", JELLY)}
 BUTTONS = {"button-wiki": ("Read the wiki", ICON + "language"), "button-bug": ("Report a bug", ICON + "quit"), "button-source": ("Source code", ICON + "mods")}
 CARDS = {"card-promise": c_promise, "card-scenes": c_scenes, "card-json": c_json, "card-hud": c_hud, "card-menus": c_menus, "card-moments": c_moments,
-         "card-screens": c_screens}
+         "card-screens": c_screens, "card-voices": c_voices}
 
 
 def main():

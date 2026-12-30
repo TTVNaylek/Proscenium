@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "text": { "x": 10, "y": 20, "right": 10, "bottom": 10, "wrap": 160, "color": "E8E0D0" },
+  "minWidth": 90,
+  "parts": [
+    { "type": "text", "x": 10, "y": 7, "text": "{bubble:name}", "color": "FFC979" },
+    { "type": "text", "anchor": "bottom_right", "x": -6, "y": -9, "align": "right", "scale": 0.7, "color": "9AA7B8",
+      "text": "{bubble:page}/{bubble:pages}", "when": { "var": "bubble:pages", "above": 1 } }
+  ]
+}

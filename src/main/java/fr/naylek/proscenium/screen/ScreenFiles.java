@@ -5,8 +5,10 @@ import fr.naylek.proscenium.format.JsonFiles;
 import fr.naylek.proscenium.format.Names;
 import fr.naylek.proscenium.hud.HudVariables;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
@@ -35,7 +37,8 @@ public final class ScreenFiles {
         JsonFiles.read(resources, FOLDER, CONFIG_FOLDER, WHAT,
                 (id, text) -> found.put(id, ScreenModel.parse(text, id.getPath(), Names.of(HudVariables::exists, HudVariables::isItem))));
         found.forEach((id, model) -> {
-            model.buttons().stream().flatMap(b -> b.actions().stream())
+            Stream.concat(model.buttons().stream().map(ScreenModel.Button::actions), model.choices().stream().map(ScreenModel.Choices::actions))
+                    .flatMap(List::stream)
                     .filter(a -> a.target() != null && !found.containsKey(a.target()))
                     .forEach(a -> LOGGER.warn("Screen {}: {}.screen: there is no valid screen {}", id, a.where(), a.target()));
             if (model.key() != null && !ScreenKeys.has(id)) {

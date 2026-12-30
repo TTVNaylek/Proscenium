@@ -56,6 +56,18 @@ link or lead to another menu. Conditions show, hide or disable them.
 
 ![A menu written in JSON](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/12-json-menu.png)
 
+## Cards to pick from, characters that speak
+
+A menu can offer up to eight cards: a class, a path, a gift. They arrive one after the other, lift under the pointer, and the one
+picked runs your command. Written in the file, no Java needed.
+
+![A choice written in JSON](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/16-choices.png)
+
+Mods can make their characters speak in bubbles above their heads, written letter by letter, with pages. A JSON file gives them
+their look.
+
+![A speech bubble](https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/gallery/17-speech-bubbles.png)
+
 ## Nothing is lost
 
 Single player, multiplayer, Realms, mods, options, language, accessibility, credits and quit are all there, including the

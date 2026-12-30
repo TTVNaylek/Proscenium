@@ -97,27 +97,53 @@ final class ScreenList extends AbstractWidget {
             g.fill(getX(), top, rowsRight(), bottom,
                     index == state.selected() ? 0x70000000 | theme.selected() : 0x30000000 | theme.hover());
         }
-        for (Part part : model.parts()) {
-            g.pose().pushPose();
-            guarded.accept(model.where() + " part at " + part.x() + "," + part.y(), () -> {
-                if (!part.when().test(frame.values())) {
-                    return;
-                }
-                int x = getX() + part.x();
-                int y = top + part.y();
-                g.pose().translate(x, y, 0F);
-                part.drawing().draw(g, frame);
-                if (over && part.hovers(mouseX - getX(), mouseY - top)) {
-                    hovered = part.hover().apply(frame);
-                }
-            });
-            g.pose().popPose();
+        g.pose().pushPose();
+        g.pose().translate(getX(), top, 0F);
+        ItemStack found = parts(g, model.where(), model.parts(), frame, over, mouseX - getX(), mouseY - top, guarded);
+        g.pose().popPose();
+        if (!found.isEmpty()) {
+            hovered = found;
         }
         guarded.accept(model.where() + ".enabled", () -> {
             if (!model.enabled().test(frame.values())) {
                 g.fill(getX(), top, rowsRight(), bottom, ABOVE_ITEMS, 0xA0000000 | theme.panel() & 0xFFFFFF);
             }
         });
+    }
+
+    /**
+     * Draws the parts of a row from the current origin.
+     *
+     * @param over whether the pointer, at {@code mouseX, mouseY} from that origin, is on the row
+     * @return the item whose tooltip shows, empty if none
+     */
+    static ItemStack parts(GuiGraphics g, String where, List<Part> parts, Part.Frame frame, boolean over, double mouseX, double mouseY,
+            BiConsumer<String, Runnable> guarded) {
+        ItemStack[] found = {ItemStack.EMPTY};
+        for (Part part : parts) {
+            g.pose().pushPose();
+            guarded.accept(where + " part at " + part.x() + "," + part.y(), () -> {
+                if (!part.when().test(frame.values())) {
+                    return;
+                }
+                g.pose().translate(part.x(), part.y(), 0F);
+                part.drawing().draw(g, frame);
+                if (over && part.hovers(mouseX, mouseY)) {
+                    found[0] = part.hover().apply(frame);
+                }
+            });
+            g.pose().popPose();
+        }
+        return found[0];
+    }
+
+    /** Reads a row aloud: its texts, then its place among the others. */
+    static void narrate(NarrationElementOutput output, String where, List<Part> parts, Part.Frame frame, int index, int count,
+            BiConsumer<String, Runnable> guarded) {
+        guarded.accept(where + " narration", () -> output.add(NarratedElementType.TITLE, parts.stream()
+                .filter(part -> part.spoken() != null && part.when().test(frame.values()))
+                .map(part -> part.spoken().apply(frame)).filter(text -> !text.isBlank()).collect(Collectors.joining(", "))));
+        output.add(NarratedElementType.POSITION, Component.translatable("narrator.position.list", index + 1, count));
     }
 
     /** Right edge of the rows: the bar takes its place only when it is needed. */
@@ -200,10 +226,6 @@ final class ScreenList extends AbstractWidget {
             return;
         }
         Part.Frame frame = frame(outside, state.rows().get(state.selected()));
-        guarded.accept(model.where() + " narration", () -> output.add(NarratedElementType.TITLE, model.parts().stream()
-                .filter(part -> part.spoken() != null && part.when().test(frame.values()))
-                .map(part -> part.spoken().apply(frame)).filter(text -> !text.isBlank()).collect(Collectors.joining(", "))));
-        output.add(NarratedElementType.POSITION,
-                Component.translatable("narrator.position.list", state.selected() + 1, state.rows().size()));
+        narrate(output, model.where(), model.parts(), frame, state.selected(), state.rows().size(), guarded);
     }
 }

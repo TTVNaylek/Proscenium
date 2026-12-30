@@ -181,8 +181,8 @@ HudVariables.number(ResourceLocation.fromNamespaceAndPath("yourmod", "mana"), c 
 
 ## Custom screens without Java
 
-Drop a JSON file in `config/proscenium/screens/`: a panel, texts, gauges, text fields, lists and buttons that send a command,
-open a link or another screen. A key or `/proscenium screen open <id>` shows it. See the [guide](docs/wiki/Custom-Screens.md) and
+Drop a JSON file in `config/proscenium/screens/`: a panel, texts, gauges, text fields, lists, cards to pick from
+and buttons that send a command, open a link or another screen. A key or `/proscenium screen open <id>` shows it. See the [guide](docs/wiki/Custom-Screens.md) and
 the [examples](docs/examples/screens). Mods add their own [actions](docs/wiki/Screen-Actions.md):
 
 ```java
@@ -203,6 +203,18 @@ TitleCards.show(ResourceLocation.fromNamespaceAndPath("yourmod", "guardian"), ti
 ```
 
 ![A boss bar and a title card written in JSON](docs/wiki/images/big-moments.png)
+
+## Speech bubbles
+
+A bubble above a character of the world, with text written letter by letter and pages. A JSON file in
+`assets/<yourmod>/proscenium/bubbles/` says how it looks, your mod says who speaks, on the client. See the
+[guide](docs/wiki/Speech-Bubbles.md).
+
+```java
+SpeechBubbles.say(ResourceLocation.fromNamespaceAndPath("yourmod", "smith"), entity, entity.getDisplayName(), text);
+```
+
+![Two villagers speaking](docs/wiki/images/speech-bubbles.png)
 
 ## Announcements
 
