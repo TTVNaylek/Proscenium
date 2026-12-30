@@ -1,0 +1,133 @@
+{
+ "version": 1,
+ "name": "Relics",
+ "panel": {
+  "width": 240,
+  "height": 130
+ },
+ "parts": [
+  {
+   "type": "text",
+   "x": 120,
+   "y": 112,
+   "align": "center",
+   "text": "{list:relic.name} {list:relic.key}"
+  }
+ ],
+ "choices": [
+  {
+   "id": "relic",
+   "rows": "proscenium_capture:relics",
+   "y": 20,
+   "cardWidth": 60,
+   "cardHeight": 70,
+   "when": {
+    "var": "list:relic.count",
+    "above": 0
+   },
+   "enabled": {
+    "var": "row:open",
+    "is": 1
+   },
+   "parts": [
+    {
+     "type": "bar",
+     "x": 0,
+     "y": 0,
+     "width": 60,
+     "height": 70,
+     "value": 0,
+     "max": 1,
+     "background": "24304A"
+    },
+    {
+     "type": "text",
+     "x": 30,
+     "y": 8,
+     "align": "center",
+     "text": "{row:name}",
+     "fit": 56
+    },
+    {
+     "type": "item",
+     "x": 22,
+     "y": 30,
+     "var": "row:icon"
+    }
+   ],
+   "enter": {
+    "opacity": 0,
+    "ticks": 4
+   },
+   "actions": [
+    {
+     "do": "proscenium_capture:relic"
+    }
+   ]
+  },
+  {
+   "id": "drop",
+   "y": 20,
+   "cardWidth": 60,
+   "cardHeight": 70,
+   "when": {
+    "var": "list:relic.count",
+    "is": 0
+   },
+   "cards": [
+    {
+     "key": "keep",
+     "name": "Keep"
+    },
+    {
+     "key": "drop",
+     "name": "Drop"
+    }
+   ],
+   "parts": [
+    {
+     "type": "bar",
+     "x": 0,
+     "y": 0,
+     "width": 60,
+     "height": 70,
+     "value": 0,
+     "max": 1,
+     "background": "24304A"
+    },
+    {
+     "type": "text",
+     "x": 30,
+     "y": 8,
+     "align": "center",
+     "text": "{row:name}",
+     "fit": 56
+    }
+   ],
+   "actions": [
+    {
+     "do": "proscenium_capture:note",
+     "text": "{list:drop.key}"
+    },
+    {
+     "do": "close"
+    }
+   ]
+  }
+ ],
+ "buttons": [
+  {
+   "id": "skip",
+   "x": 80,
+   "y": 94,
+   "width": 80,
+   "height": 14,
+   "label": "Skip",
+   "actions": [
+    {
+     "do": "close"
+    }
+   ]
+  }
+ ]
+}

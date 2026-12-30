@@ -106,6 +106,14 @@ public final class Capture {
             ACTIONS.add(c.screen().selected("offers"));
             LEFT.merge(c.screen().selected("offers"), 1, (left, one) -> left - one);
         });
+        ScreenLists.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "relics"),
+                ScreenLists.columns().text("name").item("icon").number("open"), c -> RELICS.stream().map(name -> ScreenLists.row(name)
+                        .set("name", "The " + name).set("icon", new ItemStack(Items.AMETHYST_SHARD)).set("open", name.equals("moon") ? 0 : 1))
+                        .toList());
+        ScreenActions.register(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "relic"), c -> {
+            ACTIONS.add(c.screen().selected("relic"));
+            RELICS.clear();
+        });
         Thread thread = new Thread(() -> {
             try {
                 script();
@@ -170,6 +178,11 @@ public final class Capture {
         if (Boolean.getBoolean("proscenium.capture.screens")) {
             enterWorld(mc);
             screens(mc);
+            return;
+        }
+        if (Boolean.getBoolean("proscenium.capture.choices")) {
+            enterWorld(mc);
+            choices(mc);
             return;
         }
         if (Boolean.getBoolean("proscenium.capture.menus")) {
@@ -845,6 +858,76 @@ public final class Capture {
         check("a file with a wrong argument is refused",
                 !call(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "broken"))));
         shop(mc);
+        choices(mc);
+    }
+
+    private static final List<String> RELICS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** A choice written in a file, then one given by a mod followed by a second step. */
+    private static void choices(Minecraft mc) throws Exception {
+        ResourceLocation path = ResourceLocation.fromNamespaceAndPath("example", "path");
+        run(() -> {
+            ScreenActions.open(path);
+            mc.screen.keyPressed(GLFW.GLFW_KEY_1, 0, 0);
+        });
+        Thread.sleep(200);
+        still("choice-arriving");
+        Thread.sleep(800);
+        check("a card cannot be picked while it arrives", shown(mc).equals("Choose your path"));
+        still("choice");
+        double cardX = mc.screen.width / 2.0;
+        double cardY = mc.screen.height / 2.0 - 45;
+        point(mc, cardX, cardY);
+        point(mc, cardX, cardY + 20);
+        Thread.sleep(200);
+        still("choice-hover");
+        check("the card pointed at is the selected one", call(() -> ((ScreenHandle) mc.screen).selected("path")).equals("scout"));
+        point(mc, cardX, cardY);
+        still("choice-tooltip");
+        cost(mc, "the choice screen");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 520, 320));
+        Thread.sleep(600);
+        still("choice-small");
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(600);
+        run(() -> {
+            mc.screen.mouseClicked(cardX, cardY + 40, 0);
+            mc.screen.mouseReleased(cardX, cardY + 40, 0);
+        });
+        Thread.sleep(200);
+        still("choice-picked");
+        check("the screen waits for the cards to leave", shown(mc).equals("Choose your path"));
+        Thread.sleep(800);
+        check("a click picks a card, then its actions run", call(() -> mc.screen == null));
+        run(() -> ScreenActions.open(path));
+        Thread.sleep(1000);
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_3, 0, 0));
+        Thread.sleep(1000);
+        check("the key 3 picks the third card", call(() -> mc.screen == null));
+
+        ACTIONS.clear();
+        RELICS.addAll(List.of("sun", "moon", "star"));
+        run(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "relics")));
+        Thread.sleep(800);
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_2, 0, 0));
+        Thread.sleep(200);
+        check("a card that is not allowed cannot be picked", ACTIONS.isEmpty());
+        // Tab, then the arrows
+        run(() -> mc.setLastInputType(net.minecraft.client.InputType.KEYBOARD_TAB));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_TAB, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_END, 0, 0));
+        Thread.sleep(300);
+        still("choice-mod-keyboard");
+        run(() -> {
+            mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+            mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0);
+        });
+        Thread.sleep(300);
+        check("the keyboard picks a card once " + ACTIONS, ACTIONS.equals(List.of("star")));
+        still("choice-second-step");
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_KP_2, 0, 0));
+        Thread.sleep(200);
+        check("the second row takes over " + ACTIONS, ACTIONS.equals(List.of("star", "drop")) && call(() -> mc.screen == null));
     }
 
     private record Offer(String name, Item cost, int price, Item result) {}

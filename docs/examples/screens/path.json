@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "Choose your path",
+  "key": { "default": "key.keyboard.o", "label": "Choose your path" },
+  "panel": { "anchor": "center", "width": 360, "height": 206, "style": "none" },
+  "parts": [
+    { "type": "text", "x": 180, "y": 4, "align": "center", "scale": 1.5, "text": "Choose your path", "color": "FFE9B0" },
+    { "type": "text", "x": 180, "y": 192, "align": "center", "text": "Click a card, or press its number", "color": "9AA7B8" }
+  ],
+  "choices": [
+    { "id": "path", "y": 28, "cardWidth": 112, "cardHeight": 152, "gap": 10,
+      "cards": [
+        { "key": "miner", "name": "Miner", "icon": { "item": "minecraft:iron_pickaxe" }, "gift": "A pickaxe and torches",
+          "quote": "The deeper, the better." },
+        { "key": "scout", "name": "Scout", "icon": { "item": "minecraft:spyglass" }, "gift": "A spyglass and a map",
+          "quote": "See it before it sees you." },
+        { "key": "cook", "name": "Cook", "icon": { "item": "minecraft:cake" }, "gift": "A campfire and a full bag",
+          "quote": "Nobody fights hungry." }
+      ],
+      "parts": [
+        { "type": "bar", "x": -2, "y": -2, "width": 116, "height": 156, "value": 0, "max": 1, "background": "FFE9B0",
+          "when": { "var": "row:hover", "is": 1 } },
+        { "type": "bar", "x": 0, "y": 0, "width": 112, "height": 152, "value": 0, "max": 1, "background": "3A4A66" },
+        { "type": "bar", "x": 1, "y": 1, "width": 110, "height": 150, "value": 0, "max": 1, "background": "141B28" },
+        { "type": "bar", "x": 40, "y": 14, "width": 32, "height": 32, "value": 0, "max": 1, "background": "24304A" },
+        { "type": "item", "x": 48, "y": 22, "var": "row:icon", "tooltip": true },
+        { "type": "text", "x": 56, "y": 56, "align": "center", "text": "{row:name}", "fit": 100, "scale": 1.5, "color": "FFE9B0" },
+        { "type": "text", "x": 56, "y": 80, "align": "center", "text": "{row:gift}", "wrap": 98, "color": "C9D6E8" },
+        { "type": "text", "x": 56, "y": 108, "align": "center", "text": "{row:quote}", "wrap": 98, "color": "7F8DA3" },
+        { "type": "text", "x": 6, "y": 140, "text": "{row:index}", "color": "7F8DA3" }
+      ],
+      "enter": { "y": 60, "opacity": 0, "ticks": 6 }, "stagger": 2,
+      "hover": { "y": -5 },
+      "picked": { "y": -20, "scale": 1.1, "opacity": 0, "ticks": 10 },
+      "leave": { "y": 40, "opacity": 0, "ticks": 6 },
+      "actions": [ { "do": "command", "command": "me takes the path of the {list:path.name}" }, { "do": "close" } ] }
+  ]
+}

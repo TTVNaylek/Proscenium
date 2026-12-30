@@ -67,6 +67,8 @@ neoForge {
             systemProperty 'proscenium.quiet', 'true'
             // ./gradlew runCapture -Pscreens: only the part about JSON screens
             systemProperty 'proscenium.capture.screens', project.hasProperty('screens').toString()
+            // ./gradlew runCapture -Pchoices: only the cards to pick from
+            systemProperty 'proscenium.capture.choices', project.hasProperty('choices').toString()
             // ./gradlew runCapture -Pmenus: only the menus of the game
             systemProperty 'proscenium.capture.menus', project.hasProperty('menus').toString()
             // ./gradlew runCapture -Pmoments: only the boss bars and the title cards
