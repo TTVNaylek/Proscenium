@@ -87,6 +87,7 @@ loom {
             property 'proscenium.capture.menus', project.hasProperty('menus').toString()
             property 'proscenium.capture.moments', project.hasProperty('moments').toString()
             property 'proscenium.capture.speech', project.hasProperty('speech').toString()
+            property 'proscenium.capture.opening', project.hasProperty('opening').toString()
             programArgs '--width', '1280', '--height', '720'
         }
     }

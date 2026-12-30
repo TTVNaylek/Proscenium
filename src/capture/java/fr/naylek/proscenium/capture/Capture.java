@@ -24,7 +24,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
@@ -48,6 +52,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.TimeSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -206,6 +211,10 @@ public final class Capture {
             speech(mc);
             return;
         }
+        if (Boolean.getBoolean("proscenium.capture.opening")) {
+            opening(mc);
+            return;
+        }
         Index index = index(mc);
         check("showcase lists " + index.scenes().size() + " scenes", index.scenes().size() == 6);
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
@@ -320,6 +329,74 @@ public final class Capture {
         });
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
         Thread.sleep(1500);
+    }
+
+    /**
+     * The first scene opening, for the GIF of the store pages. The clock of the game moves by 10 ms per picture, however long
+     * a picture takes, so the motion is as even as in game. Taken by {@link #frames}, the gaps between pictures would vary.
+     */
+    private static void opening(Minecraft mc) throws Exception {
+        int step = 10;
+        int count = 480;
+        String name = "opening";
+        File folder = new File(FOLDER, "screenshots/" + name);
+        deleteTree(folder.toPath());
+        folder.mkdirs();
+        Field x = MouseHandler.class.getDeclaredField("xpos");
+        Field y = MouseHandler.class.getDeclaredField("ypos");
+        x.setAccessible(true);
+        y.setAccessible(true);
+        TimeSource.NanoTimeSource real = Util.timeSource;
+        // scenes repeat every hour of that clock, so each run shows the same thing: at 14 s, the dragon flies right of the title
+        AtomicLong millis = new AtomicLong((System.nanoTime() / 3_600_000_000_000L + 2) * 3_600_000L + 14_000L);
+        Field faded = Class.forName("fr.naylek.proscenium.ThemedTitleScreen").getDeclaredField("faded");
+        faded.setAccessible(true);
+        TitleScreens.use(ResourceLocation.fromNamespaceAndPath("proscenium", "showcase/festival.json"));
+        run(() -> {
+            GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720);
+            Util.timeSource = () -> millis.get() * 1_000_000L;
+        });
+        Thread.sleep(800);
+        try {
+            run(() -> {
+                try {
+                    // the entrance of the title and buttons plays, without the fade from black: a store shows the first picture
+                    faded.setBoolean(null, false);
+                    mc.setScreen(new TitleScreen());
+                    faded.setBoolean(null, true);
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            for (int i = 0; i < count; i++) {
+                String file = name + "/" + String.format("%04d", i) + ".png";
+                double t = i * step / 1000.0;
+                // rests under the buttons, then glides up to the first one
+                double glide = Math.max(0, Math.min(1, (t - 1.5) / 1.7));
+                double rise = glide * glide * (3 - 2 * glide);
+                CompletableFuture<Void> drawn = new CompletableFuture<>();
+                run(() -> {
+                    try {
+                        x.setDouble(mc.mouseHandler, mc.getWindow().getScreenWidth() * 0.5);
+                        y.setDouble(mc.mouseHandler, mc.getWindow().getScreenHeight() * (0.93 - 0.50 * rise));
+                    } catch (IllegalAccessException e) {
+                        throw new IllegalStateException(e);
+                    }
+                    // called once the frame that follows is drawn
+                    RenderSystem.recordRenderCall(() -> {
+                        Screenshot.grab(new File(FOLDER), file, mc.getMainRenderTarget(), message -> {});
+                        millis.addAndGet(step);
+                        drawn.complete(null);
+                    });
+                });
+                drawn.get(20, TimeUnit.SECONDS);
+            }
+        } finally {
+            run(() -> Util.timeSource = real);
+            TitleScreens.use(null);
+        }
+        Thread.sleep(1500);
+        check("opening written to " + name, folder.list().length == count);
     }
 
     private static String label(Index index, int i) {
