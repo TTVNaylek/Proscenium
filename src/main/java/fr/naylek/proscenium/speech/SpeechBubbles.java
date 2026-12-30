@@ -207,6 +207,17 @@ public final class SpeechBubbles {
                 });
     }
 
+    /**
+     * Whether the name the game writes above an entity gives way to its bubble. Used by the library.
+     *
+     * @param entity any entity
+     * @return true as long as its bubble is on screen
+     */
+    public static boolean hidesName(Entity entity) {
+        return !TALKS.isEmpty() && ProsceniumConfig.speechBubbles() && !Minecraft.getInstance().options.hideGui
+                && TALKS.stream().anyMatch(talk -> talk.speaker == entity);
+    }
+
     static Collection<ResourceLocation> ids() {
         return files.keySet();
     }

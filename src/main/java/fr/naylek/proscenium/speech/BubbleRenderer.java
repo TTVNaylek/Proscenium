@@ -87,6 +87,8 @@ final class BubbleRenderer {
             pose().scale(1F, 1F, ITEM_DEPTH);
             // lit as in the interface, whatever the camera looks at
             pose().last().normal().identity();
+            // the interface has these lights on before it draws a block; here the ones of the world are
+            Lighting.setupFor3DItems();
             draw.run();
             flush();
             pose().popPose();
