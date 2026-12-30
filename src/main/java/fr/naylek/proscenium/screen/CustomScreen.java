@@ -1,6 +1,7 @@
 package fr.naylek.proscenium.screen;
 
 import com.mojang.logging.LogUtils;
+import fr.naylek.proscenium.format.Motion;
 import fr.naylek.proscenium.format.Part;
 import fr.naylek.proscenium.hud.HudContext;
 import fr.naylek.proscenium.hud.HudVariables;
@@ -20,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector2i;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 /**
@@ -44,6 +46,8 @@ final class CustomScreen extends Screen implements ScreenHandle {
     private final List<Field> fields = new ArrayList<>();
     private final Map<String, ListState> states = new HashMap<>();
     private final List<ScreenList> lists = new ArrayList<>();
+    private final Map<String, ChoiceState> times = new HashMap<>();
+    private final List<ScreenChoices> choices = new ArrayList<>();
     private ScreenLayout layout = new ScreenLayout(0, 0, 1F);
 
     private CustomScreen(ResourceLocation id, ScreenModel model, CustomScreen previous) {
@@ -55,6 +59,16 @@ final class CustomScreen extends Screen implements ScreenHandle {
         model.inputs().forEach(input -> typed.put(input.id(), input.value()));
         model.lists().forEach(list -> states.put(list.id(),
                 new ListState(ScreenLists.get(list.source()).columns(), list.height(), list.rowHeight())));
+        // a row of cards does not scroll
+        model.choices().forEach(choice -> {
+            states.put(choice.id(), new ListState(choice.columns(), ScreenModel.CARDS, 1));
+            times.put(choice.id(), new ChoiceState(end(choice.enter()), choice.stagger(),
+                    Math.max(end(choice.picked()), end(choice.leave()))));
+        });
+    }
+
+    private static int end(Motion motion) {
+        return motion == null ? 0 : motion.end();
     }
 
     /** Shows a screen over the current one; false, with a message in the log, if that is not possible. */
@@ -120,6 +134,7 @@ final class CustomScreen extends Screen implements ScreenHandle {
         buttons.clear();
         fields.clear();
         lists.clear();
+        choices.clear();
         for (ScreenModel.Input input : model.inputs()) {
             EditBox box = new EditBox(font, input.x(), input.y(), input.width(), input.height(), Component.empty());
             box.setMaxLength(input.maxLength());
@@ -133,6 +148,10 @@ final class CustomScreen extends Screen implements ScreenHandle {
         for (ScreenModel.Rows list : model.lists()) {
             lists.add(addWidget(new ScreenList(list, states.get(list.id()), theme, () -> layout, () -> frame(0F), this::guarded)));
         }
+        for (ScreenModel.Choices choice : model.choices()) {
+            choices.add(addWidget(new ScreenChoices(choice, states.get(choice.id()), times.get(choice.id()), theme, () -> frame(0F),
+                    this::guarded, this::leaving, () -> chosen(choice))));
+        }
         for (ScreenModel.Button button : model.buttons()) {
             buttons.add(addWidget(new ScreenButton(button, theme, () -> press(button))));
         }
@@ -142,6 +161,12 @@ final class CustomScreen extends Screen implements ScreenHandle {
     @Override
     public void tick() {
         refresh();
+        // an action may open another screen: the rest of this one no longer matters
+        List.copyOf(choices).forEach(choice -> {
+            if (shown()) {
+                choice.tick();
+            }
+        });
     }
 
     private HudContext context(float partialTick) {
@@ -179,6 +204,38 @@ final class CustomScreen extends Screen implements ScreenHandle {
                 report(list.where() + ".rows", e);
             }
         }
+        for (ScreenModel.Choices choice : model.choices()) {
+            ListState state = states.get(choice.id());
+            ChoiceState time = times.get(choice.id());
+            // the cards that are leaving stay as they were
+            if (time.picked() >= 0) {
+                continue;
+            }
+            boolean fresh;
+            try {
+                fresh = state.update(cards(choice, context));
+            } catch (RuntimeException e) {
+                fresh = state.update(List.of());
+                report(choice.where() + ".rows", e);
+            }
+            if (fresh) {
+                time.restart();
+            }
+        }
+    }
+
+    private List<ScreenLists.Row> cards(ScreenModel.Choices choice, HudContext context) {
+        if (choice.source() == null) {
+            return choice.written(values(context));
+        }
+        List<ScreenLists.Row> rows = ScreenLists.get(choice.source()).rows().apply(context);
+        if (rows.size() <= ScreenModel.CARDS) {
+            return rows;
+        }
+        if (REPORTED.add(id + " " + choice.where() + " size")) {
+            LOGGER.warn("Screen {}: {} gives {} cards, only the first {} are shown", id, choice.source(), rows.size(), ScreenModel.CARDS);
+        }
+        return rows.subList(0, ScreenModel.CARDS);
     }
 
     /** Texts and conditions of the widgets follow the game. */
@@ -191,6 +248,13 @@ final class CustomScreen extends Screen implements ScreenHandle {
         Function<String, Object> values = values(context(0F));
         for (ScreenList list : lists) {
             guarded(list.model.where(), () -> list.visible = list.model.when().test(values));
+        }
+        for (ScreenChoices choice : choices) {
+            guarded(choice.model.where(), () -> {
+                choice.visible = choice.model.when().test(values);
+                times.get(choice.model.id()).show(choice.visible);
+            });
+            choice.place(model.panel(), layout, width, height);
         }
         for (Field field : fields) {
             guarded("input " + field.model().id(), () -> {
@@ -215,7 +279,29 @@ final class CustomScreen extends Screen implements ScreenHandle {
         }
     }
 
+    /** The cards have left: the actions of the one picked, if it is still there and still allowed. */
+    private void chosen(ScreenModel.Choices choice) {
+        ListState state = states.get(choice.id());
+        String key = state.key();
+        times.get(choice.id()).restart();
+        refresh();
+        boolean still = state.key().equals(key) && choices.stream()
+                .anyMatch(row -> row.model == choice && row.visible && row.enabled(state.selected()));
+        if (minecraft.player != null && still) {
+            HudContext context = context(0F);
+            ActionCall.run(choice.actions(), values(context), this, context, (call, e) -> report(call.where(), e));
+        }
+    }
+
+    /** Whether a card has been picked and its actions have not run yet: nothing else can be chosen meanwhile. */
+    private boolean leaving() {
+        return times.values().stream().anyMatch(time -> time.picked() >= 0);
+    }
+
     private void press(ScreenModel.Button button) {
+        if (leaving()) {
+            return;
+        }
         // the values may have changed since the last tick; the player chose a row, not the one that took its place
         List<String> chosen = model.lists().stream().map(list -> selected(list.id())).toList();
         refresh();
@@ -287,6 +373,12 @@ final class CustomScreen extends Screen implements ScreenHandle {
                 hovered[0] = list.hovered;
             }
         }
+        for (ScreenChoices choice : choices) {
+            choice.render(g, x, y, partialTick);
+            if (choice.visible && !choice.hovered.isEmpty()) {
+                hovered[0] = choice.hovered;
+            }
+        }
         fields.forEach(field -> field.box().render(g, x, y, partialTick));
         buttons.forEach(button -> button.render(g, x, y, partialTick));
         if (minecraft.getDebugOverlay().showDebugScreen()) {
@@ -343,6 +435,9 @@ final class CustomScreen extends Screen implements ScreenHandle {
         for (ScreenList list : lists) {
             outline(g, list.model.id(), list);
         }
+        for (ScreenChoices choice : choices) {
+            outline(g, choice.model.id(), choice);
+        }
         for (ScreenButton button : buttons) {
             outline(g, button.model.id(), button);
         }
@@ -376,6 +471,21 @@ final class CustomScreen extends Screen implements ScreenHandle {
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         return super.mouseScrolled(layout.localX(x), layout.localY(y), scrollX, scrollY);
+    }
+
+    /** The keys 1 to 8 pick a card, unless the player is typing. */
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        int number = key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_8 ? key - GLFW.GLFW_KEY_1
+                : key >= GLFW.GLFW_KEY_KP_1 && key <= GLFW.GLFW_KEY_KP_8 ? key - GLFW.GLFW_KEY_KP_1 : -1;
+        if (number >= 0 && !(getFocused() instanceof EditBox) && !leaving()) {
+            for (ScreenChoices choice : choices) {
+                if (choice.visible) {
+                    return choice.pick(number);
+                }
+            }
+        }
+        return super.keyPressed(key, scan, modifiers);
     }
 
     @Override

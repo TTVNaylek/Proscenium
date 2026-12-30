@@ -3,6 +3,7 @@ package fr.naylek.proscenium.format;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -24,7 +25,8 @@ public record MovingPart(Part part, Motion enter, Motion leave) {
         return new MovingPart(Layout.hudPart(where, still, known), motion(where, json, "enter"), motion(where, json, "leave"));
     }
 
-    private static Motion motion(String where, JsonObject json, String key) {
+    /** The movement under a key, or null. */
+    public static Motion motion(String where, JsonObject json, String key) {
         if (!json.has(key)) {
             return null;
         }
@@ -59,27 +61,35 @@ public record MovingPart(Part part, Motion enter, Motion leave) {
     public static void paint(GuiGraphics g, List<MovingPart> parts, Part.Frame frame, float age, float left) {
         Part.paint(g, parts.stream().map(MovingPart::part).toList(), frame, (index, draw) -> {
             MovingPart moving = parts.get(index);
-            Motion.State state = moving.state(age, left);
-            if (state.empty()) {
-                return;
-            }
-            PoseStack pose = g.pose();
-            pose.translate(state.x(), state.y(), 0F);
-            pose.scale(state.scale(), state.scale(), 1F);
-            boolean cut = state.shown() < 1F;
-            if (cut) {
-                uncover(g, moving.part().span().apply(frame), state);
-            }
-            g.setColor(1F, 1F, 1F, state.opacity());
-            try {
-                draw.run();
-            } finally {
-                g.setColor(1F, 1F, 1F, 1F);
-                if (cut) {
-                    g.disableScissor();
-                }
-            }
+            moved(g, moving.state(age, left), () -> moving.part().span().apply(frame), draw);
         });
+    }
+
+    /**
+     * Draws something where a movement puts it, around the current origin. Moves the pose without putting it back.
+     *
+     * @param span how wide it is, asked for only when it is being uncovered
+     */
+    public static void moved(GuiGraphics g, Motion.State state, Supplier<Part.Span> span, Runnable draw) {
+        if (state.empty()) {
+            return;
+        }
+        PoseStack pose = g.pose();
+        pose.translate(state.x(), state.y(), 0F);
+        pose.scale(state.scale(), state.scale(), 1F);
+        boolean cut = state.shown() < 1F;
+        if (cut) {
+            uncover(g, span.get(), state);
+        }
+        g.setColor(1F, 1F, 1F, state.opacity());
+        try {
+            draw.run();
+        } finally {
+            g.setColor(1F, 1F, 1F, 1F);
+            if (cut) {
+                g.disableScissor();
+            }
+        }
     }
 
     /** Only lets through the uncovered part. The game wants a rectangle of the screen: the current place gives it. */
