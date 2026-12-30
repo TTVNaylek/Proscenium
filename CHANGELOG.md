@@ -2,6 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Choices** in custom screens: `choices`, a row of up to eight cards, one of which the player picks with the mouse, the keys 1 to 8 or the arrows. The cards are written in the file, no Java needed, or come from a mod through `ScreenLists`. They arrive one after the other, lift under the pointer and leave before their actions run ([guide](docs/wiki/Custom-Screens.md#choices)).
+- Development: `runCapture -Pchoices` plays the choices only.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

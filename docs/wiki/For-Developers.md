@@ -55,6 +55,9 @@ ScreenLists.register(ResourceLocation.fromNamespaceAndPath("mymod", "offers"),
 - In an [action](Screen-Actions#add-your-own), `context.screen().selected("offers")` gives the key of the selected row. Send it to
   your server, which checks it.
 - A list that throws shows empty, with one message in the log.
+- The same rows can fill a [choice](Custom-Screens#choices), a row of cards (from 0.10): the first 8 are shown, and
+  `context.screen().selected("<id>")` gives the key of the card picked. A choice cannot use a list that has a column named `index` or
+  `hover`.
 
 ## Title cards
 
