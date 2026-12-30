@@ -42,6 +42,7 @@ except ImportError:
     print("no preview: install the markdown module")
 else:
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    body = body.replace("&quot;", '"')                               # CurseForge would show the entity as it is written
     (ROOT / "build").mkdir(exist_ok=True)
     # the editor of CurseForge loses line breaks when it is filled from a browser: the same page on one line
     (ROOT / "build" / "page-line.html").write_text(re.sub(r"\s*\n\s*", "", body), encoding="utf-8", newline="\n")
