@@ -1,0 +1,13 @@
+"background": {
+ "layers": [
+  { "texture": "sky.png",
+    "depth": 0.02 },
+  { "emitter": {
+      "style": "twinkle",
+      "count": 190 } },
+  { "texture": "moon.png",
+    "depth": 0.1 },
+  { "texture":
+      "firework.png",
+    "frames": 40,
+    "additive": true }
