@@ -824,13 +824,12 @@ public final class Capture {
                  "text": {"x": 12, "y": 30, "right": 12, "bottom": 18, "wrap": 170, "lines": 3, "color": "F4E7C8"},
                  "frame": {"texture": "minecraft:textures/gui/sprites/toast/advancement.png",
                            "textureWidth": 160, "textureHeight": 32, "border": 4},
-                 "tail": {"texture": "minecraft:textures/gui/sprites/transferable_list/move_down.png", "width": 32, "height": 32,
-                          "overlap": 14},
+                 "tail": {"texture": "proscenium_capture:textures/tail.png", "width": 15, "height": 11, "overlap": 3},
                  "values": {"job": "Smith"},
                  "parts": [
                    {"type": "item", "x": 9, "y": 7, "item": "minecraft:anvil"},
                    {"type": "text", "x": 19, "y": 15, "text": "x2"},
-                   {"type": "text", "x": 32, "y": 12, "text": "{bubble:name}, {bubble:job}", "color": "FFD25A"},
+                   {"type": "text", "x": 38, "y": 12, "text": "{bubble:name}, {bubble:job}", "color": "FFD25A"},
                    {"type": "bar", "anchor": "top_right", "x": -40, "y": 13, "width": 30, "height": 5, "value": "bubble:page",
                     "max": "bubble:pages", "color": "4FD8B0", "background": "100C08"},
                    {"type": "item", "anchor": "top_right", "x": -62, "y": 7, "item": "minecraft:diamond_sword"},
@@ -854,13 +853,18 @@ public final class Capture {
 
         String words = "The river froze last night, all the way to the mill. Take the old bridge, and keep a torch in your hand: "
                 + "what sleeps under the ice does not like the light. And if you meet my brother, tell him that the forge is still warm.";
+        // the same anvil in the hotbar, to compare its light
+        commands(server, "item replace entity @p hotbar.4 with minecraft:anvil 2");
         double before = frameTime(mc);
+        check("a name shows while nothing is said", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
         say(mc, "demo_smith", "Durin", words);
         frames("bubble-enter", 20, 900);
         still("bubble-typing");
         run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
         Thread.sleep(300);
         still("bubble-near");
+        check("the bubble hides the name of its speaker only", call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))
+                && !SpeechBubbles.hidesName(speaker(mc, "Ada"))));
         note(String.format(Locale.ROOT, "cost  a speech bubble: %.3f ms per frame (%.3f without)", frameTime(mc), before));
         check("a click turns the page", call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
         run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
@@ -877,6 +881,7 @@ public final class Capture {
         run(() -> mc.options.hideGui = true);
         Thread.sleep(300);
         still("bubble-f1");
+        check("F1 leaves the name to the game", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
         run(() -> mc.options.hideGui = false);
         // a post in the middle: it hides a strip of the bubble, which shows on both sides
         String post = "fill " + (p.getX() + 1) + " " + p.getY() + " " + p.getZ() + " " + (p.getX() + 1) + " " + (p.getY() + 4) + " " + p.getZ();
@@ -898,6 +903,8 @@ public final class Capture {
         check("somebody is aimed at", call(() -> mc.crosshairPickEntity != null));
         run(() -> SpeechBubbles.close(speaker(mc, "Durin")));
         Thread.sleep(500);
+        still("bubble-closed");
+        check("the name is back once the bubble is closed", !call(() -> SpeechBubbles.hidesName(speaker(mc, "Durin"))));
         check("a closed bubble has nothing to say", !call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
         run(() -> mc.player.connection.sendCommand("proscenium bubble custom:demo_smith From the command"));
         Thread.sleep(200);
@@ -913,7 +920,7 @@ public final class Capture {
         say(mc, "demo_smith", "Durin", "In the chat, then.");
         Thread.sleep(400);
         check("speechBubbles = false writes in the chat", chatLines(mc) == lines + 1
-                && !call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+                && !call(() -> SpeechBubbles.advance(speaker(mc, "Durin")) || SpeechBubbles.hidesName(speaker(mc, "Durin"))));
         still("bubble-off");
         setting("speechBubbles", true);
         say(mc, "demo_smith", "Durin", "Farewell.");
@@ -924,7 +931,7 @@ public final class Capture {
             Files.deleteIfExists(file);
         }
         run(() -> SpeechBubbles.reload(mc.getResourceManager()));
-        commands(server, stand());
+        commands(server, "item replace entity @p hotbar.4 with minecraft:air", stand());
     }
 
     /** Median time of the bubbles alone, drawn again over the last frame. */
