@@ -26,7 +26,7 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 | Description, CurseForge | `page/description.md`, illustrated (see below) |
 | Description, Modrinth | `description.md`, with `banner.png` at its top (`python tools/make_banner.py`) |
 | Icon | `icon.png` (512x512) |
-| Gallery | the pictures in `gallery/`, in file name order, `0-six-scenes.png` first (it makes a good cover). Title each one (Modrinth requires a title): "Six title screens", "Lantern night", "Northern camp", "Neon rain", "Grand stage", "Sky islands", "Deep sea", "A HUD written in JSON", "The in-game editor", "The file and the screen", "Low health warning", "A menu written in JSON", "The menus of the game in the style of the title", "Vanilla HUD back when an element is hidden", "A boss bar and a title card written in JSON", "Cards to pick from, written in JSON", "Speech bubbles above characters", "A scene exported as a template", and the GIF "The menu opening". CurseForge refuses pictures over 2 MB: send `menu-opening-curseforge.gif` there, and `menu-opening.gif` elsewhere. Rebuild them, and the wiki pictures, with `./gradlew runCapture` then `python tools/make_store_pictures.py` after each version bump: the title screens show the version |
+| Gallery | the pictures in `gallery/`, in file name order, `0-six-scenes.png` first (it makes a good cover). Title each one (Modrinth requires a title): "Six title screens", "Lantern night", "Northern camp", "Neon rain", "Grand stage", "Sky islands", "Deep sea", "A HUD written in JSON", "The in-game editor", "The file and the screen", "Low health warning", "A menu written in JSON", "The menus of the game in the style of the title", "Vanilla HUD back when an element is hidden", "A boss bar and a title card written in JSON", "Cards to pick from, written in JSON", "Speech bubbles above characters", "A scene exported as a template", and the GIF "The menu opening". CurseForge refuses pictures over 2 MB: send `menu-opening-curseforge.gif` there, and `menu-opening.gif` elsewhere. Rebuild them, and the wiki pictures, with `./gradlew runCapture`, `./gradlew runCapture -Popening` (the GIF) then `python tools/make_store_pictures.py` after each version bump: the title screens show the version |
 | License | MIT |
 | Source / Issues | https://github.com/TTVNaylek/Proscenium and `/issues` |
 | Categories | Modrinth: Library, Decoration. CurseForge: API and Library, Cosmetic |
@@ -36,7 +36,7 @@ review. Upload `build/libs/proscenium-neoforge-1.21.1-0.2.0.jar` (not the `-sour
 `page/description.md` is generated, do not edit it by hand:
 
 1. texts in `page/source.md`, pictures drawn by `python tools/make_page_art.py [name...]` from the assets of the showcase and
-   the stills of `./gradlew runCapture`;
+   the stills of `./gradlew runCapture`; the animated banner, `banner.avif`, from `./gradlew runCapture -Popening`, needs ffmpeg;
 2. `python tools/make_page_text.py` assembles the page and a preview, `build/page.html` (needs the `markdown` module);
 3. merge into `main` first, since the page shows the pictures of that branch, **then** put the text online, in the "Markdown"
    format. From a browser tool, which loses line breaks, use `build/page-line.html` and check the page after saving.

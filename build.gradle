@@ -75,6 +75,8 @@ neoForge {
             systemProperty 'proscenium.capture.moments', project.hasProperty('moments').toString()
             // ./gradlew runCapture -Pspeech: only the speech bubbles
             systemProperty 'proscenium.capture.speech', project.hasProperty('speech').toString()
+            // ./gradlew runCapture -Popening: only the pictures of the GIF of the title screen opening
+            systemProperty 'proscenium.capture.opening', project.hasProperty('opening').toString()
             programArguments.addAll '--width', '1280', '--height', '720'
         }
     }

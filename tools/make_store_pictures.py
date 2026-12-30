@@ -1,17 +1,17 @@
 """Build the pictures of the store pages, the README and the wiki from the stills of `./gradlew runCapture`.
 
     ./gradlew runCapture
+    ./gradlew runCapture -Popening
     python tools/make_store_pictures.py
 
-Writes publishing/gallery/, docs/showcase.png, docs/themed-menus.png and docs/wiki/images/. The GIF of the menu opening needs ffmpeg on the PATH;
-without it the GIF already there is kept. Run it again after a version bump: the title screens show the version.
+Writes publishing/gallery/, docs/showcase.png, docs/themed-menus.png and docs/wiki/images/. The GIF of the menu opening needs the
+second run; without it the GIF already there is kept. Run it again after a version bump: the title screens show the version.
 """
-import shutil
-import subprocess
-import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+import smooth_gif
 
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "build" / "capture" / "screenshots"
@@ -96,25 +96,18 @@ def menus():
 
 
 def gif():
-    if shutil.which("ffmpeg") is None:
-        print("ffmpeg not found: menu-opening.gif kept as it is")
+    """The title screen opening, 33 pictures per second. CurseForge refuses pictures over 2 MB: a lighter one for its gallery."""
+    pictures = sorted((SHOTS / "opening").glob("*.png"))
+    if not pictures:
+        print("no pictures of ./gradlew runCapture -Popening: menu-opening.gif kept as it is")
         return
-    frames = SHOTS / "intro-festival"
-    with tempfile.TemporaryDirectory() as tmp:
-        palette = Path(tmp) / "palette.png"
-        scale = "fps=15,scale=720:-1:flags=neighbor"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(frames / "%04d.png"),
-                        "-vf", f"{scale},palettegen=max_colors=160", str(palette)], check=True)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(frames / "%04d.png"),
-                        "-i", str(palette), "-lavfi", f"{scale}[a];[a][1:v]paletteuse=dither=bayer:bayer_scale=4",
-                        str(GALLERY / "menu-opening.gif")], check=True)
-    # CurseForge refuses pictures over 2 MB: a lighter one for its gallery
+    # one picture per 10 ms: every third one, half the size, which is one pixel of the interface for one of the GIF
+    size = (640, 360)
+    smooth_gif.write(GALLERY / "menu-opening.gif", smooth_gif.load(pictures[::3], size, 8), 3, colours=254, hold=6)
     light = GALLERY / "menu-opening-curseforge.gif"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(frames / "%04d.png"), "-lavfi",
-                    "fps=10,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];"
-                    "[b][p]paletteuse=dither=none:diff_mode=rectangle", str(light)], check=True)
+    smooth_gif.write(light, smooth_gif.load(pictures[:396:3], size, 8), 3, colours=128, hold=18, swap=16)
     if light.stat().st_size > 2_000_000:
-        print(f"{light.name} is over 2 MB: lower its size or its colours")
+        print(f"{light.name} is over 2 MB: lower its colours or its length")
 
 
 def main():

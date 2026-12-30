@@ -1,4 +1,4 @@
-<p style="text-align:center"><img src="https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/page/images/banner.webp" alt="Proscenium. Set the stage."></p>
+<p style="text-align:center"><img src="https://raw.githubusercontent.com/TTVNaylek/Proscenium/main/publishing/page/images/banner.avif" alt="Proscenium. Set the stage."></p>
 
 <h2 style="text-align:center">Your modpack deserves an entrance.</h2>
 

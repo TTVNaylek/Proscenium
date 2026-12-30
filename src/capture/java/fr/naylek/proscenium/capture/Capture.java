@@ -2,7 +2,9 @@ package fr.naylek.proscenium.capture;
 
 import com.google.gson.Gson;
 import com.mojang.blaze3d.systems.RenderSystem;
+import fr.naylek.proscenium.ParallaxBackground;
 import fr.naylek.proscenium.TitleScreens;
+import fr.naylek.proscenium.TitleTheme;
 import fr.naylek.proscenium.hud.custom.CustomHud;
 import fr.naylek.proscenium.hud.Hud;
 import fr.naylek.proscenium.hud.editor.HudEditorScreen;
@@ -24,7 +26,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
@@ -48,6 +54,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.TimeSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -206,6 +213,11 @@ public final class Capture {
             speech(mc);
             return;
         }
+        if (Boolean.getBoolean("proscenium.capture.opening")) {
+            opening(mc);
+            sceneries(mc);
+            return;
+        }
         Index index = index(mc);
         check("showcase lists " + index.scenes().size() + " scenes", index.scenes().size() == 6);
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
@@ -320,6 +332,102 @@ public final class Capture {
         });
         run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
         Thread.sleep(1500);
+    }
+
+    /** Something to do on the render thread before each picture of a film, given the seconds since its start. */
+    private interface Step {
+        void at(double seconds) throws Exception;
+    }
+
+    /**
+     * Pictures taken at an even pace: the clock of the game moves by {@code step} ms per picture, however long a picture takes.
+     * Taken by {@link #frames}, the gaps between pictures would vary. Scenes repeat every hour of that clock, so starting at a
+     * given second of the hour, each run shows the same thing.
+     */
+    private static void film(Minecraft mc, String name, int count, int step, int second, Step first, Step each) throws Exception {
+        File folder = new File(FOLDER, "screenshots/" + name);
+        deleteTree(folder.toPath());
+        folder.mkdirs();
+        TimeSource.NanoTimeSource real = Util.timeSource;
+        AtomicLong millis = new AtomicLong((System.nanoTime() / 3_600_000_000_000L + 2) * 3_600_000L + second * 1000L);
+        try {
+            run(() -> {
+                Util.timeSource = () -> millis.get() * 1_000_000L;
+                perform(first, 0);
+            });
+            for (int i = 0; i < count; i++) {
+                String file = name + "/" + String.format("%04d", i) + ".png";
+                double seconds = i * step / 1000.0;
+                CompletableFuture<Void> drawn = new CompletableFuture<>();
+                run(() -> {
+                    perform(each, seconds);
+                    // called once the frame that follows is drawn
+                    RenderSystem.recordRenderCall(() -> {
+                        Screenshot.grab(new File(FOLDER), file, mc.getMainRenderTarget(), message -> {});
+                        millis.addAndGet(step);
+                        drawn.complete(null);
+                    });
+                });
+                drawn.get(20, TimeUnit.SECONDS);
+            }
+        } finally {
+            run(() -> Util.timeSource = real);
+        }
+        // the pictures are written by another thread
+        for (int i = 0; i < 100 && folder.list().length < count; i++) {
+            Thread.sleep(100);
+        }
+        check(count + " pictures written to " + name, folder.list().length == count);
+    }
+
+    private static void perform(Step step, double seconds) {
+        try {
+            step.at(seconds);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The first scene opening, for the GIF of the store pages. */
+    private static void opening(Minecraft mc) throws Exception {
+        Field x = MouseHandler.class.getDeclaredField("xpos");
+        Field y = MouseHandler.class.getDeclaredField("ypos");
+        Field faded = Class.forName("fr.naylek.proscenium.ThemedTitleScreen").getDeclaredField("faded");
+        for (Field field : List.of(x, y, faded)) {
+            field.setAccessible(true);
+        }
+        TitleScreens.use(ResourceLocation.fromNamespaceAndPath("proscenium", "showcase/festival.json"));
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1280, 720));
+        Thread.sleep(800);
+        // at 14 s, the dragon flies right of the title
+        film(mc, "opening", 480, 10, 14, start -> {
+            // the entrance of the title and buttons plays, without the fade from black: a store shows the first picture
+            faded.setBoolean(null, false);
+            mc.setScreen(new TitleScreen());
+            faded.setBoolean(null, true);
+        }, t -> {
+            // rests under the buttons, then glides up to the first one
+            double glide = Math.max(0, Math.min(1, (t - 1.5) / 1.7));
+            x.setDouble(mc.mouseHandler, mc.getWindow().getScreenWidth() * 0.5);
+            y.setDouble(mc.mouseHandler, mc.getWindow().getScreenHeight() * (0.93 - 0.50 * glide * glide * (3 - 2 * glide)));
+        });
+        TitleScreens.use(null);
+    }
+
+    /** The six sceneries without their menus, two pixels of the window for one of the artwork: the banner of the store page. */
+    private static void sceneries(Minecraft mc) throws Exception {
+        run(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 1024, 576));
+        Thread.sleep(800);
+        for (String name : index(mc).scenes()) {
+            TitleTheme theme = call(() -> TitleTheme.load(ResourceLocation.fromNamespaceAndPath("proscenium", "showcase/" + name + ".json")).orElseThrow());
+            film(mc, "scenery-" + name, 110, 33, 14, start -> mc.setScreen(new Screen(Component.empty()) {
+                @Override
+                public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+                    ParallaxBackground.render(graphics, theme.background(), width, height, 0, 0);
+                }
+            }), t -> {});
+        }
+        run(() -> mc.setScreen(new TitleScreen()));
     }
 
     private static String label(Index index, int i) {
