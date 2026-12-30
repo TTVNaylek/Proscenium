@@ -44,6 +44,12 @@ One file dresses the bosses you choose, by name, colour or notches. Another turn
 
 Conditions show, hide or disable each button. The rows of a scrolling list come from a mod, everything else is in the file.
 
+{{img head-voices | Choices and voices}}
+
+{{img card-voices | Pick a card. A class, a path, a gift: up to eight cards that arrive, lift under the pointer, then run your command. Next to it, a speech bubble above a character.}}
+
+The cards are written in the file, and picked with the mouse, the number keys or the arrows. **Mods can also make characters speak**, in bubbles that write letter by letter and turn their pages: a file gives them their look.
+
 {{img head-first | Your first screen}}
 
 1. Start the game with Proscenium alone, and pick the scene you like.
@@ -57,7 +63,7 @@ Conditions show, hide or disable each button. The rows of a scrolling list come 
 TitleScreens.use(ResourceLocation.fromNamespaceAndPath("yourmod", "ui/title.json"));
 ```
 
-One line for a title screen. Mods can also add their own HUD variables, button actions and lists, and show title cards. It is all in the [wiki](https://github.com/TTVNaylek/Proscenium/wiki/For-Developers).
+One line for a title screen. Mods can also add their own HUD variables, button actions and lists, show title cards, and make characters speak. It is all in the [wiki](https://github.com/TTVNaylek/Proscenium/wiki/For-Developers).
 
 {{img head-install | Before you install}}
 
@@ -73,7 +79,7 @@ One line for a title screen. Mods can also add their own HUD variables, button a
 
 **The showcase shows up in my pack.** Set your own `titleScreen`, or click **Hide the showcase** in its corner.
 
-**A player wants the vanilla look back.** `themedMenus`, `themedTooltips`, `bossBars` and `titleCards` can each be turned off in `config/proscenium-client.toml`, and every HUD element can be hidden with **F7**.
+**A player wants the vanilla look back.** `themedMenus`, `themedTooltips`, `bossBars`, `titleCards` and `speechBubbles` can each be turned off in `config/proscenium-client.toml`, and every HUD element can be hidden with **F7**.
 
 **Will it change before 1.0?** The format can still move. Each change is written in the [changelog](https://github.com/TTVNaylek/Proscenium/blob/main/CHANGELOG.md).
 

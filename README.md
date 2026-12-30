@@ -214,6 +214,8 @@ A bubble above a character of the world, with text written letter by letter and 
 SpeechBubbles.say(ResourceLocation.fromNamespaceAndPath("yourmod", "smith"), entity, entity.getDisplayName(), text);
 ```
 
+![Two villagers speaking](docs/wiki/images/speech-bubbles.png)
+
 ## Announcements
 
 Short messages shown one after the other, such as a title when the player enters a place. The library keeps the queue

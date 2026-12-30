@@ -132,6 +132,8 @@ def main():
     save(menus(), GALLERY / "13-themed-menus.png")
     save(menus().resize((1288, 725), Image.LANCZOS), ROOT / "docs" / "themed-menus.png")
     save(shot("moments-both"), GALLERY / "15-big-moments.png")
+    save(shot("choice-hover"), GALLERY / "16-choices.png")
+    save(shot("bubble-two"), GALLERY / "17-speech-bubbles.png")
     save(shot("template-export"), GALLERY / "x-template-export.png")
     gif()
 
@@ -147,6 +149,8 @@ def main():
     save(shot("screen-letter").crop((380, 230, 900, 490)), WIKI / "custom-screen-input.png")
     save(shot("screen-shop").crop((330, 174, 950, 546)), WIKI / "custom-screen-list.png")
     save(shot("moments-both"), WIKI / "big-moments.png")
+    save(shot("choice-hover").crop((240, 150, 1040, 560)), WIKI / "custom-screen-choices.png")
+    save(shot("bubble-two"), WIKI / "speech-bubbles.png")
     print("pictures written to publishing/gallery, docs and docs/wiki/images")
 
 

@@ -538,8 +538,25 @@ public final class Capture {
         Thread.sleep(800);
         screens(mc);
         moments(mc);
+        demoHud(mc, false);
         speech(mc);
+        demoHud(mc, true);
         worldMenus(mc);
+    }
+
+    /** Puts the demo HUD aside, for the pictures it would cover, then back. */
+    private static void demoHud(Minecraft mc, boolean shown) throws Exception {
+        Path elements = mc.gameDirectory.toPath().resolve("config/proscenium/elements");
+        Path aside = elements.resolveSibling("elements-aside");
+        if (Files.exists(shown ? aside : elements)) {
+            deleteTree(shown ? elements : aside);
+            Files.move(shown ? aside : elements, shown ? elements : aside);
+        }
+        run(() -> {
+            CustomHud.reload(mc.getResourceManager());
+            mc.gui.getChat().clearMessages(false);
+        });
+        Thread.sleep(300);
     }
 
     // ------------------------------------------------------------------------------------------------ boss bars and cards
@@ -1075,7 +1092,9 @@ public final class Capture {
         check("a file with a wrong argument is refused",
                 !call(() -> ScreenActions.open(ResourceLocation.fromNamespaceAndPath("proscenium_capture", "broken"))));
         shop(mc);
+        demoHud(mc, false);
         choices(mc);
+        demoHud(mc, true);
     }
 
     private static final List<String> RELICS = new java.util.concurrent.CopyOnWriteArrayList<>();
