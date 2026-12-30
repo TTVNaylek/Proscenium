@@ -12,6 +12,7 @@ import fr.naylek.proscenium.screen.ActionSpec;
 import fr.naylek.proscenium.screen.ScreenActions;
 import fr.naylek.proscenium.screen.ScreenHandle;
 import fr.naylek.proscenium.screen.ScreenLists;
+import fr.naylek.proscenium.speech.SpeechBubbles;
 import java.io.File;
 import java.io.Reader;
 import java.lang.reflect.Field;
@@ -194,6 +195,11 @@ public final class Capture {
         if (Boolean.getBoolean("proscenium.capture.moments")) {
             enterWorld(mc);
             moments(mc);
+            return;
+        }
+        if (Boolean.getBoolean("proscenium.capture.speech")) {
+            enterWorld(mc);
+            speech(mc);
             return;
         }
         Index index = index(mc);
@@ -528,6 +534,7 @@ public final class Capture {
         Thread.sleep(800);
         screens(mc);
         moments(mc);
+        speech(mc);
         worldMenus(mc);
     }
 
@@ -775,6 +782,179 @@ public final class Capture {
             return;
         }
         throw new IllegalStateException("no setting " + name);
+    }
+
+    // ------------------------------------------------------------------------------------------------ speech bubbles
+    /** The villager carrying this name, on the client. */
+    private static net.minecraft.world.entity.Entity speaker(Minecraft mc, String name) {
+        for (var entity : mc.level.entitiesForRendering()) {
+            if (entity.hasCustomName() && entity.getCustomName().getString().equals(name)) {
+                return entity;
+            }
+        }
+        throw new IllegalStateException("nobody is called " + name);
+    }
+
+    private static void say(Minecraft mc, String bubble, String name, String text) throws Exception {
+        run(() -> SpeechBubbles.say(custom(bubble), speaker(mc, name), Component.literal(name), Component.literal(text)));
+    }
+
+    /** Lines of the chat of the player. */
+    @SuppressWarnings("unchecked")
+    private static int chatLines(Minecraft mc) throws Exception {
+        Field lines = net.minecraft.client.gui.components.ChatComponent.class.getDeclaredField("allMessages");
+        lines.setAccessible(true);
+        return call(() -> {
+            try {
+                return ((List<Object>) lines.get(mc.gui.getChat())).size();
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    private static void speech(Minecraft mc) throws Exception {
+        IntegratedServer server = mc.getSingleplayerServer();
+        Path config = mc.gameDirectory.toPath().resolve("config/proscenium/bubbles");
+        Files.createDirectories(config);
+        Map<Path, String> files = Map.of(config.resolve("demo_plain.json"), "{\"version\":1,\"text\":{\"bottom\":9}}",
+                config.resolve("demo_wrong.json"), "{\"version\":1,\"text\":{},\"speed\":-1}",
+                config.resolve("demo_smith.json"), """
+                {"version": 1, "minWidth": 170,
+                 "text": {"x": 12, "y": 30, "right": 12, "bottom": 18, "wrap": 170, "lines": 3, "color": "F4E7C8"},
+                 "frame": {"texture": "minecraft:textures/gui/sprites/toast/advancement.png",
+                           "textureWidth": 160, "textureHeight": 32, "border": 4},
+                 "tail": {"texture": "minecraft:textures/gui/sprites/transferable_list/move_down.png", "width": 32, "height": 32,
+                          "overlap": 14},
+                 "values": {"job": "Smith"},
+                 "parts": [
+                   {"type": "item", "x": 9, "y": 7, "item": "minecraft:anvil"},
+                   {"type": "text", "x": 19, "y": 15, "text": "x2"},
+                   {"type": "text", "x": 32, "y": 12, "text": "{bubble:name}, {bubble:job}", "color": "FFD25A"},
+                   {"type": "bar", "anchor": "top_right", "x": -40, "y": 13, "width": 30, "height": 5, "value": "bubble:page",
+                    "max": "bubble:pages", "color": "4FD8B0", "background": "100C08"},
+                   {"type": "item", "anchor": "top_right", "x": -62, "y": 7, "item": "minecraft:diamond_sword"},
+                   {"type": "text", "anchor": "bottom_right", "x": -10, "y": -13, "align": "right", "text": "{bubble:page}/{bubble:pages}",
+                    "color": "CDB183", "when": {"var": "bubble:done", "is": 1}}
+                 ]}
+                """);
+        for (var file : files.entrySet()) {
+            Files.writeString(file.getKey(), file.getValue());
+        }
+        run(() -> SpeechBubbles.reload(mc.getResourceManager()));
+        BlockPos p = lookout;
+        String z = " " + (p.getZ() + 0.5);
+        String villager = "summon minecraft:villager ";
+        String still = " {NoAI:1b,NoGravity:1b,Invulnerable:1b,Rotation:[90f,0f],CustomName:'\"%s\"'}";
+        commands(server, "kill @e[type=minecraft:villager,distance=..40]", around(-10, -1, 6, "minecraft:air"),
+                around(-1, -1, -1, "minecraft:cherry_planks"), "tp @p " + (p.getX() + 0.5) + " " + p.getY() + z + " 270 0",
+                villager + (p.getX() + 3.5) + " " + p.getY() + z + still.formatted("Durin"),
+                villager + (p.getX() + 6.5) + " " + p.getY() + " " + (p.getZ() + 4.5) + still.formatted("Ada"));
+        Thread.sleep(1500);
+
+        String words = "The river froze last night, all the way to the mill. Take the old bridge, and keep a torch in your hand: "
+                + "what sleeps under the ice does not like the light. And if you meet my brother, tell him that the forge is still warm.";
+        double before = frameTime(mc);
+        say(mc, "demo_smith", "Durin", words);
+        frames("bubble-enter", 20, 900);
+        still("bubble-typing");
+        run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
+        Thread.sleep(300);
+        still("bubble-near");
+        note(String.format(Locale.ROOT, "cost  a speech bubble: %.3f ms per frame (%.3f without)", frameTime(mc), before));
+        check("a click turns the page", call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+        run(() -> SpeechBubbles.advance(speaker(mc, "Durin")));
+        say(mc, "demo_plain", "Ada", "I heard that.");
+        Thread.sleep(900);
+        still("bubble-two");
+        check("the last page has nothing after it", !call(() -> {
+            boolean more = true;
+            for (int i = 0; i < 9 && more; i++) {
+                more = SpeechBubbles.advance(speaker(mc, "Durin"));
+            }
+            return more;
+        }));
+        run(() -> mc.options.hideGui = true);
+        Thread.sleep(300);
+        still("bubble-f1");
+        run(() -> mc.options.hideGui = false);
+        // a post in the middle: it hides a strip of the bubble, which shows on both sides
+        String post = "fill " + (p.getX() + 1) + " " + p.getY() + " " + p.getZ() + " " + (p.getX() + 1) + " " + (p.getY() + 4) + " " + p.getZ();
+        commands(server, post + " minecraft:oak_fence");
+        say(mc, "demo_smith", "Durin", "A part of this is behind a post.");
+        Thread.sleep(1500);
+        still("bubble-wall");
+        commands(server, post + " minecraft:air",
+                "tp @e[type=minecraft:villager,name=Durin] " + (p.getX() + 11.5) + " " + p.getY() + z);
+        Thread.sleep(800);
+        say(mc, "demo_smith", "Durin", "I am much farther away now.");
+        Thread.sleep(1500);
+        still("bubble-far");
+        commands(server, "tp @e[type=minecraft:villager,name=Durin] " + (p.getX() + 2.1) + " " + p.getY() + z);
+        Thread.sleep(800);
+        say(mc, "demo_smith", "Durin", "And now, right under your nose.");
+        Thread.sleep(1500);
+        still("bubble-close");
+        check("somebody is aimed at", call(() -> mc.crosshairPickEntity != null));
+        run(() -> SpeechBubbles.close(speaker(mc, "Durin")));
+        Thread.sleep(500);
+        check("a closed bubble has nothing to say", !call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+        run(() -> mc.player.connection.sendCommand("proscenium bubble custom:demo_smith From the command"));
+        Thread.sleep(200);
+        check("the command makes the one aimed at speak", call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+        Thread.sleep(600);
+        still("bubble-command");
+        run(() -> SpeechBubbles.close(speaker(mc, "Durin")));
+        Thread.sleep(500);
+        int lines = chatLines(mc);
+        say(mc, "demo_wrong", "Durin", "Nobody reads this.");
+        check("a wrong file only drops itself", !call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))) && chatLines(mc) == lines);
+        setting("speechBubbles", false);
+        say(mc, "demo_smith", "Durin", "In the chat, then.");
+        Thread.sleep(400);
+        check("speechBubbles = false writes in the chat", chatLines(mc) == lines + 1
+                && !call(() -> SpeechBubbles.advance(speaker(mc, "Durin"))));
+        still("bubble-off");
+        setting("speechBubbles", true);
+        say(mc, "demo_smith", "Durin", "Farewell.");
+        commands(server, "tp @e[type=minecraft:villager] ~ -300 ~", "kill @e[type=minecraft:villager]");
+        Thread.sleep(1500);
+        still("bubble-gone");
+        for (Path file : files.keySet()) {
+            Files.deleteIfExists(file);
+        }
+        run(() -> SpeechBubbles.reload(mc.getResourceManager()));
+        commands(server, stand());
+    }
+
+    /** Median time of the bubbles alone, drawn again over the last frame. */
+    private static double frameTime(Minecraft mc) throws Exception {
+        return call(() -> {
+            double[] millis = new double[240];
+            var camera = mc.gameRenderer.getMainCamera();
+            var projection = mc.gameRenderer.getProjectionMatrix(70.0);
+            // the matrices of the world, as during the frame
+            RenderSystem.backupProjectionMatrix();
+            RenderSystem.setProjectionMatrix(projection, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+            var view = RenderSystem.getModelViewStack();
+            view.pushMatrix();
+            view.identity().rotate(camera.rotation().conjugate(new org.joml.Quaternionf()));
+            RenderSystem.applyModelViewMatrix();
+            mc.getMainRenderTarget().bindWrite(true);
+            for (int i = 0; i < millis.length; i++) {
+                GL11.glFinish();
+                long start = System.nanoTime();
+                SpeechBubbles.render(camera, projection, 0F);
+                GL11.glFinish();
+                millis[i] = (System.nanoTime() - start) / 1_000_000.0;
+            }
+            mc.getMainRenderTarget().unbindWrite();
+            view.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.restoreProjectionMatrix();
+            Arrays.sort(millis);
+            return millis[millis.length / 2];
+        });
     }
 
     // ------------------------------------------------------------------------------------------------ JSON screens
