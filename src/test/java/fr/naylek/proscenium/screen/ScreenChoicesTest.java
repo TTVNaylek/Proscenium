@@ -121,9 +121,12 @@ class ScreenChoicesTest {
     }
 
     @Test
-    void cardsWithoutMovementCanBePickedAtOnce() {
+    void cardsWithoutMovementOnlyWaitForADoubleClickToEnd() {
         ChoiceState time = new ChoiceState(0, 4, 0);
         time.show(true);
+        pass(time, 4);
+        assertFalse(time.pick(7, 8));
+        pass(time, 1);
         assertTrue(time.pick(7, 8));
     }
 }

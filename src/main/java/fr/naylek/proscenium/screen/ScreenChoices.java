@@ -1,5 +1,6 @@
 package fr.naylek.proscenium.screen;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import fr.naylek.proscenium.format.Motion;
 import fr.naylek.proscenium.format.MovingPart;
 import fr.naylek.proscenium.format.Part;
@@ -16,6 +17,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
 
 /** A row of cards of a JSON screen, one of which the player picks. It lives in the coordinates of the panel. */
 final class ScreenChoices extends AbstractWidget {
@@ -137,13 +139,17 @@ final class ScreenChoices extends AbstractWidget {
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         hovered = ItemStack.EMPTY;
-        if (mouseX != pointerX || mouseY != pointerY) {
-            pointerX = mouseX;
-            pointerY = mouseY;
+        if (pointerX == Integer.MIN_VALUE) {
+            // a new widget, after a resize for instance: the mouse has not moved
+            pointing = !Minecraft.getInstance().getLastInputType().isKeyboard();
+        } else if (mouseX != pointerX || mouseY != pointerY) {
             pointing = true;
-            if (time.picked() < 0 && at(mouseX, mouseY) >= 0) {
-                state.select(at(mouseX, mouseY));
-            }
+        }
+        pointerX = mouseX;
+        pointerY = mouseY;
+        // at every frame: the cards may have changed under a pointer that did not move
+        if (pointing && !locked.getAsBoolean() && at(mouseX, mouseY) >= 0) {
+            state.select(at(mouseX, mouseY));
         }
         long now = Util.getMillis();
         float step = (now - drawnAt) / HOVER_MILLIS;
@@ -157,8 +163,10 @@ final class ScreenChoices extends AbstractWidget {
                 card(g, outside, i, false, partial, mouseX, mouseY);
             }
         }
-        // last: it may cover its neighbours
+        // last, and over the items of its neighbours, which it may cover
         if (raised >= 0 && raised < state.rows().size()) {
+            g.flush();
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
             card(g, outside, raised, true, partial, mouseX, mouseY);
         }
     }
@@ -226,7 +234,8 @@ final class ScreenChoices extends AbstractWidget {
             case GLFW.GLFW_KEY_RIGHT -> state.select(state.selected() + 1);
             case GLFW.GLFW_KEY_HOME -> state.select(0);
             case GLFW.GLFW_KEY_END -> state.select(state.rows().size() - 1);
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> pick(state.selected());
+            // with no card shown as chosen, the first press only shows which one it is
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> raised() < 0 || pick(state.selected());
             default -> false;
         };
         pointing &= !used;

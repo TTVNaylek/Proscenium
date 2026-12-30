@@ -2,6 +2,9 @@ package fr.naylek.proscenium.screen;
 
 /** Where a choice stands in time: the cards arrive, wait, then leave once one is picked. In ticks, without any drawing. */
 final class ChoiceState {
+    /** Even without a movement, a double click must not pick a card that has just appeared. */
+    private static final int SHORTEST = 5;
+
     private final int entrance;
     private final int stagger;
     private final int departure;
@@ -47,9 +50,14 @@ final class ChoiceState {
         return due();
     }
 
+    /** Whether every card has arrived. */
+    boolean ready(int count) {
+        return age >= Math.max(SHORTEST, entrance == 0 ? 0 : entrance + stagger * (count - 1));
+    }
+
     /** Picks a card, once every card has arrived and if none is picked yet. */
     boolean pick(int index, int count) {
-        if (!shown || picked >= 0 || index < 0 || index >= count || age < (entrance == 0 ? 0 : entrance + stagger * (count - 1))) {
+        if (!shown || picked >= 0 || index < 0 || index >= count || !ready(count)) {
             return false;
         }
         picked = index;

@@ -1,5 +1,6 @@
 package fr.naylek.proscenium.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import fr.naylek.proscenium.format.Motion;
 import fr.naylek.proscenium.format.Part;
@@ -12,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -48,6 +51,11 @@ final class CustomScreen extends Screen implements ScreenHandle {
     private final List<ScreenList> lists = new ArrayList<>();
     private final Map<String, ChoiceState> times = new HashMap<>();
     private final List<ScreenChoices> choices = new ArrayList<>();
+    /** Keys down: the game sends a key again and again while it is held. */
+    private final Set<Integer> held = new HashSet<>();
+    private static final Set<Integer> PICKING = IntStream.concat(IntStream.of(GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE),
+            IntStream.concat(IntStream.rangeClosed(GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_8), IntStream.rangeClosed(GLFW.GLFW_KEY_KP_1, GLFW.GLFW_KEY_KP_8)))
+            .boxed().collect(Collectors.toUnmodifiableSet());
     private ScreenLayout layout = new ScreenLayout(0, 0, 1F);
 
     private CustomScreen(ResourceLocation id, ScreenModel model, CustomScreen previous) {
@@ -455,7 +463,7 @@ final class CustomScreen extends Screen implements ScreenHandle {
     // ------------------------------------------------------------------------------------------------ input
     @Override
     public boolean mouseClicked(double x, double y, int button) {
-        return super.mouseClicked(layout.localX(x), layout.localY(y), button);
+        return leaving() || super.mouseClicked(layout.localX(x), layout.localY(y), button);
     }
 
     @Override
@@ -465,12 +473,12 @@ final class CustomScreen extends Screen implements ScreenHandle {
 
     @Override
     public boolean mouseDragged(double x, double y, int button, double dragX, double dragY) {
-        return super.mouseDragged(layout.localX(x), layout.localY(y), button, dragX / layout.scale(), dragY / layout.scale());
+        return leaving() || super.mouseDragged(layout.localX(x), layout.localY(y), button, dragX / layout.scale(), dragY / layout.scale());
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        return super.mouseScrolled(layout.localX(x), layout.localY(y), scrollX, scrollY);
+        return leaving() || super.mouseScrolled(layout.localX(x), layout.localY(y), scrollX, scrollY);
     }
 
     /** The keys 1 to 8 pick a card, unless the player is typing. */
@@ -478,14 +486,43 @@ final class CustomScreen extends Screen implements ScreenHandle {
     public boolean keyPressed(int key, int scan, int modifiers) {
         int number = key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_8 ? key - GLFW.GLFW_KEY_1
                 : key >= GLFW.GLFW_KEY_KP_1 && key <= GLFW.GLFW_KEY_KP_8 ? key - GLFW.GLFW_KEY_KP_1 : -1;
-        if (number >= 0 && !(getFocused() instanceof EditBox) && !leaving()) {
-            for (ScreenChoices choice : choices) {
+        boolean repeated = !held.add(key);
+        // the actions about to run use what is chosen and typed on the screen: nothing changes until then
+        if (leaving()) {
+            return true;
+        }
+        ScreenChoices focused = getFocused() instanceof ScreenChoices choice && choice.visible ? choice : null;
+        if (repeated && (focused != null && PICKING.contains(key) || number >= 0 && !(getFocused() instanceof EditBox))) {
+            return true;
+        }
+        if (number >= 0 && !(getFocused() instanceof EditBox)) {
+            for (ScreenChoices choice : focused != null ? List.of(focused) : choices) {
                 if (choice.visible) {
                     return choice.pick(number);
                 }
             }
         }
         return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public boolean keyReleased(int key, int scan, int modifiers) {
+        held.remove(key);
+        return super.keyReleased(key, scan, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char typed, int modifiers) {
+        return leaving() || super.charTyped(typed, modifiers);
+    }
+
+    /** A key still down from the screen before does not pick here. */
+    @Override
+    public void added() {
+        super.added();
+        long window = Minecraft.getInstance().getWindow().getWindow();
+        held.clear();
+        PICKING.stream().filter(key -> InputConstants.isKeyDown(window, key)).forEach(held::add);
     }
 
     @Override

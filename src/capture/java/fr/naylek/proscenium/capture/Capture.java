@@ -897,6 +897,8 @@ public final class Capture {
         Thread.sleep(200);
         still("choice-picked");
         check("the screen waits for the cards to leave", shown(mc).equals("Choose your path"));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0));
+        check("escape does not drop the choice", shown(mc).equals("Choose your path"));
         Thread.sleep(800);
         check("a click picks a card, then its actions run", call(() -> mc.screen == null));
         run(() -> ScreenActions.open(path));
@@ -924,6 +926,10 @@ public final class Capture {
         });
         Thread.sleep(300);
         check("the keyboard picks a card once " + ACTIONS, ACTIONS.equals(List.of("star")));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0));
+        run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_ENTER, 0, 0));
+        Thread.sleep(200);
+        check("a key held down does not pick again " + ACTIONS, ACTIONS.equals(List.of("star")));
         still("choice-second-step");
         run(() -> mc.screen.keyPressed(GLFW.GLFW_KEY_KP_2, 0, 0));
         Thread.sleep(200);

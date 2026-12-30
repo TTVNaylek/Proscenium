@@ -222,8 +222,8 @@ it is the card pointed at, then the one picked. Each card also has `row:index`, 
 pointed at.
 
 **Picking.** A click, the keys 1 to 8, or Tab, the arrows and Enter. Nothing can be picked while the cards arrive, so a click meant
-for the game does not choose. Once a card is picked, the other cards and the buttons wait for its actions. If the screen is still open after
-them, the cards arrive again.
+for the game does not choose. Once a card is picked, the rest of the screen waits for its actions, Escape included. If the screen is still
+open after them, the cards arrive again. With several rows, the number keys go to the one reached with Tab, else to the first.
 
 A choice in the file only sends its actions: **the server must check** that the player may choose, and may still choose. `trigger` does
 this well, since a player can only use it once until the datapack allows it again.
